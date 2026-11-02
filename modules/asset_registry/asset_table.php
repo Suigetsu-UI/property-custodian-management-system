@@ -64,7 +64,9 @@ $deleteConfirmMsg = sprintf(
 );
 ?>
 <tr class="asset-row" data-asset-id="<?= htmlspecialchars($asset['asset_id']) ?>">
-    <td class="pcms-nowrap"><strong><?= htmlspecialchars($asset['asset_id']) ?></strong></td>
+    <td class="pcms-nowrap">
+        <span class="pcms-id-pill"><?= htmlspecialchars($asset['asset_id']) ?></span>
+    </td>
     <td>
         <span class="pcms-cell-title"><?= htmlspecialchars($asset['asset_name']) ?></span>
         <span class="pcms-cell-meta asset-category"><?= htmlspecialchars($asset['category']) ?></span>
@@ -72,9 +74,9 @@ $deleteConfirmMsg = sprintf(
     <td>
         <?php if ($custodianName !== ''): ?>
         <span class="pcms-cell-title"><?= htmlspecialchars($custodianName) ?></span>
-        <span class="pcms-cell-meta">Assigned Custodian</span>
+        <span class="pcms-cell-meta">Accountable Custodian</span>
         <?php else: ?>
-        <span class="pcms-cell-meta">Unassigned</span>
+        <span class="pcms-cell-meta">Unassigned • In Stockroom</span>
         <?php endif; ?>
     </td>
     <td class="pcms-nowrap">
@@ -96,10 +98,16 @@ $deleteConfirmMsg = sprintf(
         </span>
     </td>
     <td class="actions-cell">
-        <div class="action-buttons">
-            <a href="view_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-primary" data-asset-action="view">View</a>
+        <div class="action-buttons pcms-action-bar">
+            <a href="view_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-primary" data-asset-action="view">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+                <span>View</span>
+            </a>
             <?php if ($status !== 'Sold'): ?>
-            <a href="edit_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-warning" data-asset-action="edit">Edit</a>
+            <a href="edit_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-warning" data-asset-action="edit">
+                <i class="fas fa-pen" aria-hidden="true"></i>
+                <span>Edit</span>
+            </a>
             <?php endif; ?>
 
             <?php if ($status === 'Sold'): ?>
@@ -112,18 +120,30 @@ $deleteConfirmMsg = sprintf(
             <form method="POST" action="return_asset.php" class="pcms-inline-action" onsubmit="return confirm('Return this Asset? It will become Available again.');">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
-                <button type="submit" class="btn btn-success">Return</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                    <span>Return</span>
+                </button>
             </form>
             <?php else: ?>
-            <a href="assign_custodian.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-success" data-asset-action="assign">Assign</a>
+            <a href="assign_custodian.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-success" data-asset-action="assign">
+                <i class="fas fa-user-plus" aria-hidden="true"></i>
+                <span>Assign</span>
+            </a>
             <?php endif; ?>
 
-            <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline">Disposition</a>
+            <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline">
+                <i class="fas fa-scale-balanced" aria-hidden="true"></i>
+                <span>Disposition</span>
+            </a>
 
             <form method="POST" action="delete_asset.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
-                <button type="submit" class="btn btn-danger">Delete</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                    <span>Delete</span>
+                </button>
             </form>
         </div>
     </td>

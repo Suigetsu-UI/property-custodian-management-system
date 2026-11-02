@@ -67,16 +67,20 @@ include __DIR__ . '/../../includes/header.php';
 
 <main class="main-content account-security-page">
 
-<div class="account-security-heading">
-    <div>
-        <p class="section-heading">Account Protection</p>
-        <h1>Account Security</h1>
-        <p>Review and manage authenticator verification for your PCMS account.</p>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-shield-halved"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-lock"></i> Account Protection • TOTP Authenticator Verification
+            </span>
+            <h2>Account Security</h2>
+            <p>Review and manage time-based authenticator verification and session protection for your PCMS account.</p>
+        </div>
     </div>
-    <div class="account-security-shield" aria-hidden="true">
-        <i class="fas fa-shield-halved"></i>
-    </div>
-</div>
+</section>
 
 <?php if ($message): ?>
 <div class="error-message" role="alert">
@@ -184,6 +188,7 @@ include __DIR__ . '/../../includes/header.php';
 </section>
 
 </main>
+
 </div>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

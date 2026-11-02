@@ -31,6 +31,15 @@ $descriptions = [
         'Combined dated activity from all supported modules inside the selected reporting period.'
 ];
 
+$reportCodes = [
+    'Asset Report' => 'RPT-AST',
+    'Inventory Report' => 'RPT-INV',
+    'Maintenance Report' => 'RPT-MNT',
+    'Procurement Report' => 'RPT-PRC',
+    'Audit Report' => 'RPT-AUD',
+    'Full System Report' => 'RPT-ALL',
+];
+
 $reportRows = [];
 $defaultDateRange = getDefaultReportDateRange();
 $defaultSignatories = buildReportSignatories($_GET, $_SESSION['user'] ?? null);
@@ -60,7 +69,9 @@ foreach (getAllowedReportTypes() as $reportType) {
     }
 
     $reportRows[] = [
+        'code' => $reportCodes[$reportType] ?? 'RPT-GEN',
         'report_type' => $reportType,
+        'modules' => implode(', ', getReportEventModules($reportType)),
         'description' => $description
     ];
 }
@@ -77,7 +88,8 @@ foreach (getAllowedReportTypes() as $reportType) {
 
 <tr>
 
-<th>Report Type</th>
+<th>Code</th>
+<th>Report Type &amp; Scope</th>
 <th>Description</th>
 <th>Actions</th>
 
@@ -91,8 +103,13 @@ foreach (getAllowedReportTypes() as $reportType) {
 
 <tr class="report-row">
 
+<td class="pcms-nowrap">
+    <span class="pcms-id-pill"><?= htmlspecialchars($report['code']) ?></span>
+</td>
+
 <td>
-<span class="pcms-cell-title"><?= htmlspecialchars($report['report_type']) ?></span>
+    <span class="pcms-cell-title"><?= htmlspecialchars($report['report_type']) ?></span>
+    <span class="pcms-cell-meta">Scope: <?= htmlspecialchars($report['modules']) ?></span>
 </td>
 
 <td>
@@ -100,7 +117,7 @@ foreach (getAllowedReportTypes() as $reportType) {
 </td>
 
 <td class="actions-cell">
-<div class="action-buttons">
+<div class="action-buttons pcms-action-bar">
 
 <?php
 
@@ -125,7 +142,8 @@ $query = http_build_query([
     data-report-action="view"
     data-report-type="<?= htmlspecialchars($report['report_type']) ?>"
 >
-View
+    <i class="fas fa-eye" aria-hidden="true"></i>
+    <span>View</span>
 </a>
 
 <a
@@ -133,7 +151,8 @@ View
     class="btn btn-warning"
     data-report-action="download"
 >
-Download
+    <i class="fas fa-download" aria-hidden="true"></i>
+    <span>Download</span>
 </a>
 
 </div>
@@ -148,7 +167,7 @@ Download
 <tr>
 
 <td
-    colspan="3"
+    colspan="4"
     style="text-align:center; padding:40px;"
 >
 No reports found.

@@ -58,19 +58,65 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<header class="pcms-module-header">
-    <div>
-        <p class="section-heading">Preventive Maintenance Scheduling &amp; Corrective Repair Tracking</p>
-        <h1>Maintenance Management</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-screwdriver-wrench"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-calendar-check"></i> Stage 5A • Preventive &amp; Corrective Maintenance
+            </span>
+            <h2>Maintenance Management</h2>
+            <p>Schedule recurring preventive maintenance cycles, assign technicians, track checklists, and automatically synchronize Asset custody status during servicing.</p>
+        </div>
     </div>
-    <button
-        type="button"
-        id="openMaintenanceModal"
-        class="btn btn-primary"
-    >
-        + Add Maintenance
-    </button>
-</header>
+    <div class="pcms-module-hero-actions">
+        <button
+            type="button"
+            id="openMaintenanceModal"
+            class="btn btn-primary"
+        >
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            <span>Add Maintenance</span>
+        </button>
+    </div>
+</section>
+
+<section class="pcms-module-kpis" aria-label="Maintenance summary metrics">
+    <article class="pcms-module-kpi" data-tone="blue">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Preventive Scheduled</span>
+            <strong class="pcms-module-kpi-value"><?= $summaryCounts['preventive_scheduled'] ?></strong>
+            <span class="pcms-module-kpi-sub">Scheduled preventive cycles</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-calendar-plus"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="plum">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Upcoming Preventive Due</span>
+            <strong class="pcms-module-kpi-value"><?= $summaryCounts['upcoming_preventive_due'] ?></strong>
+            <span class="pcms-module-kpi-sub">Next recurring due dates tracked</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-clock-rotate-left"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="amber">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">In Progress</span>
+            <strong class="pcms-module-kpi-value"><?= $summaryCounts['in_progress'] ?></strong>
+            <span class="pcms-module-kpi-sub">Currently undergoing maintenance</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-gears"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="emerald">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Completed</span>
+            <strong class="pcms-module-kpi-value"><?= $summaryCounts['completed'] ?></strong>
+            <span class="pcms-module-kpi-sub">Finished maintenance logs</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+    </article>
+</section>
 
 <?php if (($_GET['error'] ?? '') === 'invalid_id'): ?>
 <div class="error-message" role="alert">
@@ -114,78 +160,69 @@ The Maintenance record could not be saved. Please check the entered values and t
 <br>
 <?php endif; ?>
 
-<div class="dashboard-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px;">
-    <div class="card" style="padding:16px;border-left:4px solid #2563eb;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
-        <div style="font-size:0.85rem;color:#6b7280;font-weight:600;text-transform:uppercase;">Preventive Scheduled</div>
-        <div style="font-size:1.75rem;font-weight:700;color:#1e3a8a;margin-top:4px;"><?= $summaryCounts['preventive_scheduled'] ?></div>
-        <small style="color:#4b5563;">Scheduled preventive cycles</small>
-    </div>
-    <div class="card" style="padding:16px;border-left:4px solid #0d9488;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
-        <div style="font-size:0.85rem;color:#6b7280;font-weight:600;text-transform:uppercase;">Upcoming Preventive Due</div>
-        <div style="font-size:1.75rem;font-weight:700;color:#115e59;margin-top:4px;"><?= $summaryCounts['upcoming_preventive_due'] ?></div>
-        <small style="color:#4b5563;">Next recurring due dates tracked</small>
-    </div>
-    <div class="card" style="padding:16px;border-left:4px solid #d97706;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
-        <div style="font-size:0.85rem;color:#6b7280;font-weight:600;text-transform:uppercase;">Active / In Progress</div>
-        <div style="font-size:1.75rem;font-weight:700;color:#92400e;margin-top:4px;"><?= $summaryCounts['in_progress'] ?></div>
-        <small style="color:#4b5563;">Currently undergoing maintenance</small>
-    </div>
-    <div class="card" style="padding:16px;border-left:4px solid #16a34a;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.08);">
-        <div style="font-size:0.85rem;color:#6b7280;font-weight:600;text-transform:uppercase;">Completed</div>
-        <div style="font-size:1.75rem;font-weight:700;color:#166534;margin-top:4px;"><?= $summaryCounts['completed'] ?></div>
-        <small style="color:#4b5563;">Finished maintenance logs</small>
-    </div>
-</div>
-
 <form
     method="GET"
     action="search_maintenance.php"
-    class="search-toolbar"
+    class="pcms-filter-card"
 >
+    <div class="pcms-filter-field pcms-filter-field--search">
+        <label for="searchInput">Search Keyword</label>
+        <input
+            type="search"
+            id="searchInput"
+            name="search"
+            placeholder="Maintenance ID, Asset Name, Technician..."
+            value="<?= htmlspecialchars($searchFilter) ?>"
+        >
+    </div>
 
-<input
-    type="search"
-    id="searchInput"
-    name="search"
-    placeholder="Search by Maintenance ID, Asset Name, Technician..."
-    value="<?= htmlspecialchars($searchFilter) ?>"
->
+    <div class="pcms-filter-field">
+        <label for="typeFilter">Maintenance Type</label>
+        <select id="typeFilter" name="maintenance_type" aria-label="Maintenance Type">
+            <option value="">All Types</option>
+            <option value="Preventive" <?= $typeFilter === 'Preventive' ? 'selected' : '' ?>>Preventive</option>
+            <option value="Corrective" <?= $typeFilter === 'Corrective' ? 'selected' : '' ?>>Corrective</option>
+        </select>
+    </div>
 
-<select id="typeFilter" name="maintenance_type" aria-label="Maintenance Type">
-    <option value="">All Types</option>
-    <option value="Preventive" <?= $typeFilter === 'Preventive' ? 'selected' : '' ?>>Preventive</option>
-    <option value="Corrective" <?= $typeFilter === 'Corrective' ? 'selected' : '' ?>>Corrective</option>
-</select>
+    <div class="pcms-filter-field">
+        <label for="frequencyFilter">Schedule Frequency</label>
+        <select id="frequencyFilter" name="frequency" aria-label="Schedule Frequency">
+            <option value="">All Frequencies</option>
+            <?php foreach (['One-Time', 'Monthly', 'Quarterly', 'Semi-Annual', 'Annual'] as $freqOption): ?>
+            <option value="<?= htmlspecialchars($freqOption) ?>" <?= $frequencyFilter === $freqOption ? 'selected' : '' ?>>
+                <?= htmlspecialchars($freqOption) ?>
+            </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
 
-<select id="frequencyFilter" name="frequency" aria-label="Schedule Frequency">
-    <option value="">All Frequencies</option>
-    <?php foreach (['One-Time', 'Monthly', 'Quarterly', 'Semi-Annual', 'Annual'] as $freqOption): ?>
-    <option value="<?= htmlspecialchars($freqOption) ?>" <?= $frequencyFilter === $freqOption ? 'selected' : '' ?>>
-        <?= htmlspecialchars($freqOption) ?>
-    </option>
-    <?php endforeach; ?>
-</select>
+    <div class="pcms-filter-field">
+        <label for="statusFilter">Workflow Status</label>
+        <select id="statusFilter" name="status" aria-label="Maintenance Status">
+            <option value="">All Status</option>
+            <option value="Scheduled" <?= $statusFilter === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
+            <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress</option>
+            <option value="Completed" <?= $statusFilter === 'Completed' ? 'selected' : '' ?>>Completed</option>
+        </select>
+    </div>
 
-<select id="statusFilter" name="status" aria-label="Maintenance Status">
-    <option value="">All Status</option>
-    <option value="Scheduled" <?= $statusFilter === 'Scheduled' ? 'selected' : '' ?>>Scheduled</option>
-    <option value="In Progress" <?= $statusFilter === 'In Progress' ? 'selected' : '' ?>>In Progress</option>
-    <option value="Completed" <?= $statusFilter === 'Completed' ? 'selected' : '' ?>>Completed</option>
-</select>
-
-<button type="submit" class="btn btn-outline">Search</button>
-<a href="index.php" class="btn btn-outline">Clear Filters</a>
-
+    <div class="pcms-filter-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Search</span>
+        </button>
+        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+    </div>
 </form>
 
 <?php include "maintenance_table.php"; ?>
-
 <?php include "maintenance_modals.php"; ?>
 
 </div>
-
 </div>
 
+<script src="<?= BASE_URL ?>assets/js/asset_typeahead.js?v=<?= filemtime(__DIR__ . '/../../assets/js/asset_typeahead.js') ?>"></script>
 <script src="<?= BASE_URL ?>assets/js/maintenance.js?v=<?= filemtime(__DIR__ . '/../../assets/js/maintenance.js') ?>"></script>
 
 <?php include "../../includes/footer.php"; ?>

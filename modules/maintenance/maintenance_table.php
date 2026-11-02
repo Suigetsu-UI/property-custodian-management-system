@@ -126,7 +126,9 @@ $deleteConfirmMsg = sprintf(
     data-status="<?= htmlspecialchars((string) ($item['status'] ?? '')) ?>"
 >
 
-<td class="pcms-nowrap"><strong><?= htmlspecialchars($item['maintenance_id']) ?></strong></td>
+<td class="pcms-nowrap">
+    <span class="pcms-id-pill"><?= htmlspecialchars($item['maintenance_id']) ?></span>
+</td>
 
 <td>
     <span class="pcms-cell-title"><?= htmlspecialchars($item['current_asset_name']) ?></span>
@@ -146,7 +148,10 @@ $deleteConfirmMsg = sprintf(
 
 <td class="pcms-nowrap">
     <?php if ($nextDueLabel !== ''): ?>
-        <strong><?= htmlspecialchars($nextDueLabel) ?></strong>
+        <span class="pcms-due-badge">
+            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+            <?= htmlspecialchars($nextDueLabel) ?>
+        </span>
     <?php elseif (($item['maintenance_type'] ?? '') === 'Preventive'): ?>
         <span class="pcms-cell-meta">Pending Schedule</span>
     <?php else: ?>
@@ -163,13 +168,14 @@ $deleteConfirmMsg = sprintf(
 </td>
 
 <td class="actions-cell">
-    <div class="action-buttons">
+    <div class="action-buttons pcms-action-bar">
         <a
             href="view_maintenance.php?id=<?= (int) $item['id'] ?>"
             class="btn btn-primary"
             data-maintenance-action="view"
         >
-            View
+            <i class="fas fa-eye" aria-hidden="true"></i>
+            <span>View</span>
         </a>
 
         <a
@@ -177,7 +183,8 @@ $deleteConfirmMsg = sprintf(
             class="btn btn-warning"
             data-maintenance-action="edit"
         >
-            Edit
+            <i class="fas fa-pen" aria-hidden="true"></i>
+            <span>Edit</span>
         </a>
 
         <form
@@ -192,7 +199,10 @@ $deleteConfirmMsg = sprintf(
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <button type="submit" class="btn btn-danger" data-maintenance-action="delete">Delete</button>
+            <button type="submit" class="btn btn-danger" data-maintenance-action="delete">
+                <i class="fas fa-trash-can" aria-hidden="true"></i>
+                <span>Delete</span>
+            </button>
         </form>
     </div>
 </td>

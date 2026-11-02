@@ -18,6 +18,21 @@ $users = $stmt->fetchAll();
 $currentUserID = (int) ($_SESSION['user']['id'] ?? 0);
 $csrfToken = getAccessCsrfToken();
 
+$activeCount = 0;
+$adminCount = 0;
+$mfaEnabledCount = 0;
+foreach ($users as $u) {
+    if (isUserAccountActive($u['is_active'])) {
+        $activeCount++;
+    }
+    if (strtolower(trim((string) ($u['role'] ?? ''))) === 'administrator') {
+        $adminCount++;
+    }
+    if (isUserAccountActive($u['mfa_enabled'])) {
+        $mfaEnabledCount++;
+    }
+}
+
 $messages = [
     'created' => ['success', 'The user account was created successfully.'],
     'updated' => ['success', 'The user account and access settings were updated.'],
@@ -46,11 +61,61 @@ include "../../includes/header.php";
 
 <main class="main-content">
 
-<h1>User Management</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-users-gear"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-user-shield"></i> System Administrator Access Control • RBAC &amp; MFA
+            </span>
+            <h2>User Management</h2>
+            <p>Manage institutional accounts, enforce role-based access control, and perform step-up verified MFA resets with automatic session revocation.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <button type="button" id="openAddUserModal" class="btn btn-primary">
+            <i class="fas fa-user-plus" aria-hidden="true"></i>
+            <span>Add User</span>
+        </button>
+    </div>
+</section>
 
-<hr>
-
-<br>
+<section class="pcms-module-kpis" aria-label="User account summary metrics">
+    <article class="pcms-module-kpi" data-tone="plum">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Total Accounts</span>
+            <strong class="pcms-module-kpi-value"><?= count($users) ?></strong>
+            <span class="pcms-module-kpi-sub">Registered PCMS personnel</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-id-card"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="emerald">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Active Accounts</span>
+            <strong class="pcms-module-kpi-value"><?= $activeCount ?></strong>
+            <span class="pcms-module-kpi-sub">Authorized for system sign-in</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="blue">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Administrators</span>
+            <strong class="pcms-module-kpi-value"><?= $adminCount ?></strong>
+            <span class="pcms-module-kpi-sub">System governance privileges</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-user-tie"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="amber">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">TOTP MFA Enrolled</span>
+            <strong class="pcms-module-kpi-value"><?= $mfaEnabledCount ?></strong>
+            <span class="pcms-module-kpi-sub">Protected by 2-step verification</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-shield-halved"></i></span>
+    </article>
+</section>
 
 <?php if ($message): ?>
 
@@ -62,22 +127,28 @@ include "../../includes/header.php";
 
 <?php endif; ?>
 
-<div class="search-toolbar">
-    <input type="text" id="userSearchInput" placeholder="Search users..." aria-label="Search users">
-    <select id="userRoleFilter" aria-label="Filter users by role">
-        <option value="">All Roles</option>
-        <?php foreach (getAllowedUserRoles() as $role): ?>
-        <option value="<?= htmlspecialchars($role) ?>"><?= htmlspecialchars(userRoleLabel($role)) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <select id="userStatusFilter" aria-label="Filter users by status">
-        <option value="">All Status</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-    </select>
-    <button type="button" id="openAddUserModal" class="btn btn-primary">
-        Add User
-    </button>
+<div class="pcms-filter-card">
+    <div class="pcms-filter-field pcms-filter-field--search">
+        <label for="userSearchInput">Search Personnel</label>
+        <input type="text" id="userSearchInput" placeholder="Search Employee ID or Full Name..." aria-label="Search users">
+    </div>
+    <div class="pcms-filter-field">
+        <label for="userRoleFilter">System Role</label>
+        <select id="userRoleFilter" aria-label="Filter users by role">
+            <option value="">All Roles</option>
+            <?php foreach (getAllowedUserRoles() as $role): ?>
+            <option value="<?= htmlspecialchars($role) ?>"><?= htmlspecialchars(userRoleLabel($role)) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="pcms-filter-field">
+        <label for="userStatusFilter">Account Status</label>
+        <select id="userStatusFilter" aria-label="Filter users by status">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
+    </div>
 </div>
 
 <div class="asset-filter-summary">
@@ -139,16 +210,18 @@ $status = isUserAccountActive($user['is_active']) ? 'Active' : 'Inactive';
 ?>
 
 <tr class="user-row" data-record="<?= $userPayload ?>">
-    <td><strong><?= htmlspecialchars($user['employee_id']) ?></strong></td>
+    <td class="pcms-nowrap">
+        <span class="pcms-id-pill"><?= htmlspecialchars($user['employee_id']) ?></span>
+    </td>
     <td>
-        <?= htmlspecialchars($user['full_name']) ?>
+        <span class="pcms-cell-title"><?= htmlspecialchars($user['full_name']) ?></span>
         <?php if ($isSelf): ?>
-        <br><small>Current account</small>
+        <span class="pcms-cell-meta">Current account</span>
         <?php endif; ?>
     </td>
-    <td><?= htmlspecialchars(userRoleLabel($user['role'])) ?></td>
-    <td><span class="pcms-status-badge" data-status="<?= strtolower($status) ?>"><?= $status ?></span></td>
-    <td>
+    <td class="pcms-nowrap"><?= htmlspecialchars(userRoleLabel($user['role'])) ?></td>
+    <td class="pcms-nowrap"><span class="pcms-status-badge" data-status="<?= strtolower($status) ?>"><?= $status ?></span></td>
+    <td class="pcms-nowrap">
         <span
             class="pcms-status-badge"
             data-status="<?= $mfaEnabled ? 'active' : ($mfaHasState ? 'pending' : 'inactive') ?>"
@@ -156,18 +229,22 @@ $status = isUserAccountActive($user['is_active']) ? 'Active' : 'Inactive';
             <?= htmlspecialchars($mfaStatus) ?>
         </span>
     </td>
-    <td><?= htmlspecialchars((new DateTimeImmutable($user['created_at']))->format('M j, Y')) ?></td>
-    <td>
-        <button type="button" class="btn btn-warning" data-user-action="edit">
-            Edit Access
-        </button>
-        <?php if ($mfaHasState && !$isSelf): ?>
-        <button type="button" class="btn btn-danger" data-user-action="reset-mfa">
-            Reset MFA
-        </button>
-        <?php elseif ($mfaHasState && $isSelf): ?>
-        <small class="user-mfa-self-notice">Self-reset is not permitted.</small>
-        <?php endif; ?>
+    <td class="pcms-nowrap"><?= htmlspecialchars((new DateTimeImmutable($user['created_at']))->format('M j, Y')) ?></td>
+    <td class="actions-cell">
+        <div class="action-buttons pcms-action-bar">
+            <button type="button" class="btn btn-warning" data-user-action="edit">
+                <i class="fas fa-user-pen" aria-hidden="true"></i>
+                <span>Edit Access</span>
+            </button>
+            <?php if ($mfaHasState && !$isSelf): ?>
+            <button type="button" class="btn btn-danger" data-user-action="reset-mfa">
+                <i class="fas fa-key" aria-hidden="true"></i>
+                <span>Reset MFA</span>
+            </button>
+            <?php elseif ($mfaHasState && $isSelf): ?>
+            <small class="user-mfa-self-notice">Self-reset is not permitted.</small>
+            <?php endif; ?>
+        </div>
     </td>
 </tr>
 
@@ -184,7 +261,7 @@ $status = isUserAccountActive($user['is_active']) ? 'Active' : 'Inactive';
 </table>
 </div>
 
-<?php include __DIR__ . '/user_modals.php'; ?>
+<?php include "user_modals.php"; ?>
 
 </main>
 

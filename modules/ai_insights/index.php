@@ -43,19 +43,26 @@ include '../../includes/header.php';
 
 <main class="main-content">
 
-<div class="ai-page-heading">
-    <div>
-        <p class="section-heading">Explainable Decision Support</p>
-        <h1>AI-Assisted Asset Insights</h1>
-        <p class="ai-analysis-date">
-            Analysis Date: <?= htmlspecialchars($analysisDateLabel) ?>
-            <span aria-hidden="true">&bull;</span>
-            Score: <?= htmlspecialchars(AI_INSIGHT_RULE_VERSION) ?>
-            <span aria-hidden="true">&bull;</span>
-            Interpretation: <?= htmlspecialchars(AI_V2_INTERPRETATION_VERSION) ?>
-        </p>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-wand-magic-sparkles"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-scale-balanced"></i> Explainable Decision Support • <?= htmlspecialchars(AI_INSIGHT_RULE_VERSION) ?> &bull; <?= htmlspecialchars(AI_V2_INTERPRETATION_VERSION) ?>
+            </span>
+            <h2>AI-Assisted Asset Insights</h2>
+            <p>Deterministic, read-only Asset Attention scoring, Straight-Line Depreciation valuation, and What-If scenario modeling as of <?= htmlspecialchars($analysisDateLabel) ?>.</p>
+        </div>
     </div>
-</div>
+    <div class="pcms-module-hero-actions">
+        <a href="<?= BASE_URL ?>modules/asset_registry/index.php" class="btn btn-outline">
+            <i class="fas fa-barcode" aria-hidden="true"></i>
+            <span>Open Asset Registry</span>
+        </a>
+    </div>
+</section>
 
 <div class="ai-advisory-notice" role="note">
     <i class="fas fa-circle-info" aria-hidden="true"></i>
@@ -65,6 +72,41 @@ include '../../includes/header.php';
         records; every final decision remains with an authorized person.
     </p>
 </div>
+
+<section class="pcms-module-kpis" aria-label="Portfolio Valuation and Depreciation KPIs">
+    <article class="pcms-module-kpi" data-tone="plum">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Total Original Asset Value</span>
+            <strong class="pcms-module-kpi-value"><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_original_value'] ?? 0.0))) ?></strong>
+            <span class="pcms-module-kpi-sub"><?= (int) ($depreciationSummary['valued_asset_count'] ?? 0) ?> valued active Assets in portfolio</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-coins"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="amber">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Accumulated Depreciation</span>
+            <strong class="pcms-module-kpi-value"><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_accumulated_depreciation'] ?? 0.0))) ?></strong>
+            <span class="pcms-module-kpi-sub">Straight-line useful-life consumption</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-arrow-trend-down"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="emerald">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Current Net Book Value</span>
+            <strong class="pcms-module-kpi-value"><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['current_portfolio_book_value'] ?? 0.0))) ?></strong>
+            <span class="pcms-module-kpi-sub">Remaining carrying value of active Assets</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-scale-balanced"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="rose">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Near / At Full Depreciation</span>
+            <strong class="pcms-module-kpi-value"><?= (int) ($depreciationSummary['near_or_full_depreciation_count'] ?? 0) ?></strong>
+            <span class="pcms-module-kpi-sub">&ge;80% useful-life cost consumed</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-end"></i></span>
+    </article>
+</section>
 
 <section class="ai-summary-grid ai-summary-grid--portfolio" aria-label="AI portfolio summary">
 <?php
@@ -104,79 +146,57 @@ $summaryCards = [
     </div>
 </section>
 
-<section class="ai-valuation-summary" aria-label="Portfolio Valuation &amp; Depreciation Summary">
-    <div class="ai-valuation-header">
-        <div>
-            <span class="pcms-modal-eyebrow">Straight-Line Valuation Model</span>
-            <h2>Portfolio Valuation &amp; Depreciation Summary</h2>
-        </div>
-        <small>Deterministic straight-line calculation from recorded purchase cost, acquisition date, and category useful life</small>
+<div class="pcms-filter-card ai-insight-toolbar">
+    <div class="pcms-filter-field pcms-filter-field--search">
+        <label for="aiInsightSearch">Search Keyword</label>
+        <input type="search" id="aiInsightSearch"
+            placeholder="Asset ID, Name, Custodian, Status, or Reason..."
+            aria-label="Search analyzed Assets" autocomplete="off">
     </div>
-    <div class="ai-summary-grid ai-summary-grid--portfolio">
-        <article class="ai-summary-card" data-level="total">
-            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-coins"></i></div>
-            <div>
-                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_original_value'] ?? 0.0))) ?></strong>
-                <span>Total Original Asset Value</span>
-            </div>
-        </article>
-        <article class="ai-summary-card" data-level="moderate">
-            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-down"></i></div>
-            <div>
-                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_accumulated_depreciation'] ?? 0.0))) ?></strong>
-                <span>Total Accumulated Depreciation</span>
-            </div>
-        </article>
-        <article class="ai-summary-card" data-level="low">
-            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-scale-balanced"></i></div>
-            <div>
-                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['current_portfolio_book_value'] ?? 0.0))) ?></strong>
-                <span>Current Portfolio Book Value</span>
-            </div>
-        </article>
-        <article class="ai-summary-card" data-level="high">
-            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-hourglass-end"></i></div>
-            <div>
-                <strong><?= (int) ($depreciationSummary['near_or_full_depreciation_count'] ?? 0) ?></strong>
-                <span>Assets Near/At Full Depreciation (&ge;80%)</span>
-            </div>
-        </article>
+    <div class="pcms-filter-field">
+        <label for="aiInsightLevelFilter">Attention Level</label>
+        <select id="aiInsightLevelFilter" aria-label="Filter by attention level">
+            <option value="">All Attention Levels</option>
+            <option value="critical">Critical</option><option value="high">High</option>
+            <option value="moderate">Moderate</option><option value="low">Low</option>
+        </select>
     </div>
-</section>
-
-<div class="search-toolbar ai-insight-toolbar">
-    <input type="search" id="aiInsightSearch"
-        placeholder="Search Asset, custodian, status, or reason..."
-        aria-label="Search analyzed Assets" autocomplete="off">
-    <select id="aiInsightLevelFilter" aria-label="Filter by attention level">
-        <option value="">All Attention Levels</option>
-        <option value="critical">Critical</option><option value="high">High</option>
-        <option value="moderate">Moderate</option><option value="low">Low</option>
-    </select>
-    <select id="aiInsightStatusFilter" aria-label="Filter by current Asset status">
-        <option value="">All Asset Statuses</option>
-        <?php foreach (['Available', 'Assigned', 'Under Maintenance', 'Lost'] as $status): ?>
-        <option value="<?= htmlspecialchars(strtolower(str_replace(' ', '-', $status))) ?>"><?= htmlspecialchars($status) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <select id="aiInsightConcernFilter" aria-label="Filter by main reason for attention">
-        <option value="">All Reasons for Attention</option>
-        <?php foreach (['Audit / Condition', 'Maintenance', 'Recurring Maintenance', 'Asset Status', 'Asset Age', 'Multiple Concerns', 'No Significant Concern'] as $concern): ?>
-        <?php $concernPresentation = getAiConcernPresentation($concern, ['evidence_summary' => ['condition_code' => 'normal']]); ?>
-        <option value="<?= htmlspecialchars(strtolower(str_replace([' ', '/'], ['-', ''], $concern))) ?>"><?= htmlspecialchars($concernPresentation['label']) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <select id="aiInsightCoverageFilter" aria-label="Filter by available Asset history">
-        <option value="">All Available History</option>
-        <option value="strong">Good amount of information</option>
-        <option value="moderate">Some useful information</option>
-        <option value="limited">Only a small amount of history</option>
-    </select>
-    <select id="aiInsightSort" aria-label="Sort analyzed Assets">
-        <option value="score">Highest Attention</option>
-        <option value="recent">Most Recent Evidence</option>
-        <option value="asset">Asset ID</option>
-    </select>
+    <div class="pcms-filter-field">
+        <label for="aiInsightStatusFilter">Custody Status</label>
+        <select id="aiInsightStatusFilter" aria-label="Filter by current Asset status">
+            <option value="">All Asset Statuses</option>
+            <?php foreach (['Available', 'Assigned', 'Under Maintenance', 'Lost'] as $status): ?>
+            <option value="<?= htmlspecialchars(strtolower(str_replace(' ', '-', $status))) ?>"><?= htmlspecialchars($status) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="pcms-filter-field">
+        <label for="aiInsightConcernFilter">Primary Concern</label>
+        <select id="aiInsightConcernFilter" aria-label="Filter by main reason for attention">
+            <option value="">All Reasons for Attention</option>
+            <?php foreach (['Audit / Condition', 'Maintenance', 'Recurring Maintenance', 'Asset Status', 'Asset Age', 'Multiple Concerns', 'No Significant Concern'] as $concern): ?>
+            <?php $concernPresentation = getAiConcernPresentation($concern, ['evidence_summary' => ['condition_code' => 'normal']]); ?>
+            <option value="<?= htmlspecialchars(strtolower(str_replace([' ', '/'], ['-', ''], $concern))) ?>"><?= htmlspecialchars($concernPresentation['label']) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+    <div class="pcms-filter-field">
+        <label for="aiInsightCoverageFilter">Available History</label>
+        <select id="aiInsightCoverageFilter" aria-label="Filter by available Asset history">
+            <option value="">All Available History</option>
+            <option value="strong">Good amount of information</option>
+            <option value="moderate">Some useful information</option>
+            <option value="limited">Only a small amount of history</option>
+        </select>
+    </div>
+    <div class="pcms-filter-field">
+        <label for="aiInsightSort">Sort Order</label>
+        <select id="aiInsightSort" aria-label="Sort analyzed Assets">
+            <option value="score">Highest Attention</option>
+            <option value="recent">Most Recent Evidence</option>
+            <option value="asset">Asset ID</option>
+        </select>
+    </div>
 </div>
 
 <div class="asset-filter-summary ai-filter-summary">
@@ -224,6 +244,7 @@ $monthlyDepVal = $dep['monthly_depreciation'] ?? null;
 $accumDepVal = $dep['accumulated_depreciation'] ?? null;
 $bookVal = $dep['current_book_value'] ?? null;
 $depRateVal = $dep['depreciation_rate_percent'] ?? null;
+$depPercentClamped = max(0, min(100, (int) round((float) ($depRateVal ?? 0))));
 ?>
 <tr class="ai-insight-row"
     data-asset-id="<?= htmlspecialchars($analysis['asset_id']) ?>"
@@ -243,11 +264,23 @@ $depRateVal = $dep['depreciation_rate_percent'] ?? null;
     data-record="<?= $analysisPayload ?>">
     <td class="pcms-nowrap"><input type="checkbox" class="ai-compare-checkbox" data-ai-compare aria-label="Compare <?= htmlspecialchars($analysis['asset_id']) ?>"></td>
     <td>
-        <span class="pcms-cell-title"><?= htmlspecialchars($analysis['asset_id']) ?> — <?= htmlspecialchars($analysis['asset_name']) ?></span>
+        <div style="margin-bottom:3px;">
+            <span class="pcms-id-pill"><?= htmlspecialchars($analysis['asset_id']) ?></span>
+        </div>
+        <span class="pcms-cell-title"><?= htmlspecialchars($analysis['asset_name']) ?></span>
         <span class="pcms-cell-meta"><?= htmlspecialchars($assetLabel !== '' ? $assetLabel : ($analysis['custodian'] ?: 'Not assigned')) ?></span>
     </td>
     <td class="pcms-nowrap"><span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusKey) ?>"><?= htmlspecialchars($analysis['current_status']) ?></span></td>
-    <td class="pcms-nowrap"><strong class="ai-score-value"><?= (int) $analysis['score'] ?> / 100</strong></td>
+    <td class="pcms-nowrap">
+        <div class="pcms-score-widget">
+            <div class="pcms-score-top">
+                <strong class="ai-score-value"><?= (int) $analysis['score'] ?> / 100</strong>
+            </div>
+            <div class="pcms-score-track" aria-hidden="true">
+                <div class="pcms-score-fill" data-level="<?= htmlspecialchars($levelKey) ?>" style="width: <?= max(4, min(100, (int) $analysis['score'])) ?>%;"></div>
+            </div>
+        </div>
+    </td>
     <td class="pcms-nowrap"><span class="ai-level-badge" data-level="<?= htmlspecialchars($levelKey) ?>"><?= htmlspecialchars($analysis['level']) ?></span></td>
     <td>
         <span class="pcms-cell-title"><?= htmlspecialchars($analysis['presentation']['concern']['label']) ?></span>
@@ -260,6 +293,11 @@ $depRateVal = $dep['depreciation_rate_percent'] ?? null;
             <small style="font-weight:400;color:#6b7280;">(of <?= htmlspecialchars(formatAiCurrency((float) $purchaseCostVal)) ?>)</small>
             <?php endif; ?>
         </span>
+        <?php if ($depRateVal !== null): ?>
+        <div class="pcms-depr-bar" aria-hidden="true">
+            <div class="pcms-depr-fill" style="width: <?= $depPercentClamped ?>%;"></div>
+        </div>
+        <?php endif; ?>
         <span class="pcms-cell-meta">
             <?= htmlspecialchars($depRateVal !== null ? ((int) $depRateVal) . '% Depreciated' : '—') ?>
             &middot;
@@ -268,9 +306,15 @@ $depRateVal = $dep['depreciation_rate_percent'] ?? null;
     </td>
     <td class="pcms-nowrap"><span class="ai-coverage-badge" data-coverage="<?= htmlspecialchars($coverageKey) ?>"><?= htmlspecialchars($analysis['presentation']['coverage']['label']) ?></span></td>
     <td class="actions-cell">
-        <div class="action-buttons">
-            <button type="button" class="btn btn-primary" data-ai-analysis>View</button>
-            <button type="button" class="btn btn-outline" data-ai-analysis data-ai-scroll-scenario="true">What-If</button>
+        <div class="action-buttons pcms-action-bar">
+            <button type="button" class="btn btn-primary" data-ai-analysis>
+                <i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i>
+                <span>Inspect Evidence</span>
+            </button>
+            <button type="button" class="btn btn-outline" data-ai-analysis data-ai-scroll-scenario="true">
+                <i class="fas fa-flask" aria-hidden="true"></i>
+                <span>What-If</span>
+            </button>
         </div>
     </td>
 </tr>

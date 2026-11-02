@@ -4359,3 +4359,565 @@ body.pcms-modal-open {
         padding: 3px;
     }
 }
+
+
+/* ==========================================================================
+   9. Inner Modules SaaS Design System (Hero Banner, 4-KPI Strip, Labeled Filters,
+      Business ID Pills, Step Progress, Score Bars & Printable Certificates)
+   ========================================================================== */
+
+/* Module Hero Banner */
+.pcms-module-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2b1222 0%, #3a0a2e 55%, #4c1d4b 100%);
+    color: #ffffff;
+    box-shadow: 0 12px 28px rgba(43, 18, 34, 0.16);
+    border: 1px solid rgba(244, 114, 182, 0.22);
+    position: relative;
+    overflow: hidden;
+}
+
+.pcms-module-hero::after {
+    content: '';
+    position: absolute;
+    right: -40px;
+    top: -50px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.18) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.pcms-module-hero-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 260px;
+    flex: 1 1 420px;
+    position: relative;
+    z-index: 1;
+}
+
+.pcms-module-hero-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(244, 114, 182, 0.18);
+    border: 1px solid rgba(244, 114, 182, 0.35);
+    color: #f472b6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.pcms-module-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pcms-module-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(244, 114, 182, 0.32);
+    color: #fbcfe8;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.pcms-module-hero-copy h2 {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.pcms-module-hero-copy p {
+    margin: 0;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.84);
+    line-height: 1.45;
+    max-width: 72ch;
+}
+
+.pcms-module-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.pcms-module-hero-actions .btn,
+.pcms-module-hero-actions button.btn {
+    height: 42px;
+    padding: 0 18px !important;
+    border-radius: 11px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px;
+    background: linear-gradient(135deg, #db2777 0%, #be185d 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 6px 16px rgba(190, 24, 93, 0.35) !important;
+    white-space: nowrap;
+}
+
+.pcms-module-hero-actions .btn:hover,
+.pcms-module-hero-actions button.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(190, 24, 93, 0.45) !important;
+}
+
+.pcms-module-hero-actions .btn-outline,
+.pcms-module-hero-actions a.btn-outline {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: none !important;
+}
+
+.pcms-module-hero-actions .btn-outline:hover,
+.pcms-module-hero-actions a.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* 4-Card KPI Summary Strip */
+.pcms-module-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.pcms-module-kpi {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid #eadfd6;
+    box-shadow: 0 6px 18px rgba(43, 18, 34, 0.05);
+    position: relative;
+    overflow: hidden;
+}
+
+.pcms-module-kpi::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #6b215c;
+}
+
+.pcms-module-kpi[data-tone="emerald"]::before { background: #16a34a; }
+.pcms-module-kpi[data-tone="blue"]::before { background: #2563eb; }
+.pcms-module-kpi[data-tone="amber"]::before { background: #d97706; }
+.pcms-module-kpi[data-tone="rose"]::before { background: #e11d48; }
+.pcms-module-kpi[data-tone="plum"]::before { background: #6b215c; }
+
+.pcms-module-kpi-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.pcms-module-kpi-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+}
+
+.pcms-module-kpi-value {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1f2937;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.pcms-module-kpi-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    line-height: 1.3;
+}
+
+.pcms-module-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #fdf2f8;
+    color: #9d174d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.pcms-module-kpi[data-tone="emerald"] .pcms-module-kpi-icon { background: #ecfdf5; color: #15803d; }
+.pcms-module-kpi[data-tone="blue"] .pcms-module-kpi-icon { background: #eff6ff; color: #1d4ed8; }
+.pcms-module-kpi[data-tone="amber"] .pcms-module-kpi-icon { background: #fffbeb; color: #b45309; }
+.pcms-module-kpi[data-tone="rose"] .pcms-module-kpi-icon { background: #fff1f2; color: #be123c; }
+
+/* Labeled Filter Card (.pcms-filter-card) */
+.pcms-filter-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    border-radius: 15px;
+    background: #ffffff;
+    border: 1px solid #eadfd6;
+    box-shadow: 0 6px 18px rgba(43, 18, 34, 0.04);
+}
+
+.pcms-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 160px;
+    min-width: 145px;
+}
+
+.pcms-filter-field--search {
+    flex: 2 1 240px;
+    min-width: 210px;
+}
+
+.pcms-filter-field--date {
+    flex: 0 1 155px;
+    min-width: 142px;
+}
+
+.pcms-filter-field label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #5b4b56;
+    margin: 0;
+    line-height: 1.1;
+}
+
+.pcms-filter-field input[type="text"],
+.pcms-filter-field input[type="search"],
+.pcms-filter-field input[type="date"],
+.pcms-filter-field select {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    font-size: 13.5px !important;
+    border-radius: 10px !important;
+    border: 1px solid #dfd3c8 !important;
+    background: #fcfbfa !important;
+    color: #1f2937 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+.pcms-filter-field input:focus,
+.pcms-filter-field select:focus {
+    outline: none !important;
+    border-color: #6b215c !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 0 3px rgba(107, 33, 92, 0.12) !important;
+}
+
+.pcms-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.pcms-filter-actions .btn,
+.pcms-filter-actions button {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+    white-space: nowrap !important;
+    margin: 0 !important;
+}
+
+.pcms-filter-actions .btn-outline {
+    background: #ffffff !important;
+    color: #4b5563 !important;
+    border: 1px solid #dfd3c8 !important;
+}
+
+.pcms-filter-actions .btn-outline:hover {
+    background: #faf7f4 !important;
+    border-color: #6b215c !important;
+    color: #4c1d4b !important;
+}
+
+/* Monospace Business ID Pill (.pcms-id-pill) */
+.pcms-id-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 7px;
+    background: #f6f1eb;
+    border: 1px solid #e5dcd1;
+    color: #3a0a2e;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+/* Single-Row Horizontal Action Bar (.pcms-action-bar) */
+.pcms-action-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.pcms-action-bar .btn,
+.pcms-action-bar button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+}
+
+/* Procurement 3-Step Request Progression Bar */
+.pcms-step-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+}
+
+.pcms-step-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.pcms-step-node.is-done {
+    background: #ecfdf5;
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.pcms-step-node.is-active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.pcms-step-node.is-rejected {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+/* Maintenance Next Preventive Due Badge */
+.pcms-due-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fdf2f8;
+    color: #9d174d;
+    border: 1px solid #fbcfe8;
+    white-space: nowrap;
+}
+
+.pcms-due-badge--overdue {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+}
+
+/* AI Insights Mini Score Bar & Depreciation Progress Bar */
+.pcms-score-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 115px;
+}
+
+.pcms-score-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.pcms-score-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: #f1ece6;
+    overflow: hidden;
+}
+
+.pcms-score-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #16a34a;
+}
+
+.pcms-score-fill[data-level="critical"] { background: #dc2626; }
+.pcms-score-fill[data-level="high"] { background: #ea580c; }
+.pcms-score-fill[data-level="moderate"] { background: #d97706; }
+.pcms-score-fill[data-level="low"] { background: #16a34a; }
+
+.pcms-depr-bar {
+    width: 100%;
+    max-width: 160px;
+    height: 5px;
+    border-radius: 999px;
+    background: #efe9e1;
+    overflow: hidden;
+    margin-top: 4px;
+}
+
+.pcms-depr-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #6b215c 0%, #db2777 100%);
+}
+
+/* Executive Printable Certificate Layout for Reports */
+.pcms-report-certificate {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pcms-cert-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #faf7f4 0%, #f5efe8 100%);
+    border: 1px solid #e4d8cb;
+}
+
+.pcms-cert-school {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pcms-cert-school-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #831843;
+}
+
+.pcms-cert-school h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: #2b1222;
+}
+
+.pcms-cert-school p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #5b4b56;
+}
+
+.pcms-cert-control {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e4d8cb;
+}
+
+.pcms-cert-control span {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+}
+
+.pcms-cert-control strong {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: #3a0a2e;
+}

@@ -90,20 +90,55 @@ include __DIR__ . '/../../includes/header.php';
 <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
 <main class="main-content lifecycle-settings-page">
-    <header class="lifecycle-settings-heading">
-        <div>
-            <p class="section-heading">System Administrator Configuration</p>
-            <h1>Asset Lifecycle Settings</h1>
-            <p>
-                Configure when Assets enter the Aging stage and set their expected
-                service lifespan by category. These settings provide decision
-                support and never authorize disposal automatically.
-            </p>
+    <section class="pcms-module-hero">
+        <div class="pcms-module-hero-main">
+            <span class="pcms-module-hero-icon" aria-hidden="true">
+                <i class="fas fa-hourglass-half"></i>
+            </span>
+            <div class="pcms-module-hero-copy">
+                <span class="pcms-module-eyebrow">
+                    <i class="fas fa-sliders"></i> System Administrator Governance • Useful-Life Policy
+                </span>
+                <h2>Asset Lifecycle Settings</h2>
+                <p>Configure when Assets enter the Aging stage and set their expected service lifespan by category for straight-line depreciation and AI scoring.</p>
+            </div>
         </div>
-        <div class="lifecycle-settings-icon" aria-hidden="true">
-            <i class="fas fa-hourglass-half"></i>
-        </div>
-    </header>
+    </section>
+
+    <section class="pcms-module-kpis" aria-label="Lifecycle configuration metrics">
+        <article class="pcms-module-kpi" data-tone="amber">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Aging Threshold</span>
+                <strong class="pcms-module-kpi-value"><?= $agingThreshold ?>%</strong>
+                <span class="pcms-module-kpi-sub">Triggers Aging classification</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-gauge-high"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="plum">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Configured Categories</span>
+                <strong class="pcms-module-kpi-value"><?= count($configuredCategories) ?></strong>
+                <span class="pcms-module-kpi-sub">Active useful-life policies</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="rose">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Retirement Review</span>
+                <strong class="pcms-module-kpi-value">100%</strong>
+                <span class="pcms-module-kpi-sub">Full useful-life threshold</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-scale-balanced"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="blue">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Audit Trail Events</span>
+                <strong class="pcms-module-kpi-value"><?= count($configuration['history'] ?? []) ?></strong>
+                <span class="pcms-module-kpi-sub">Logged policy updates</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-clock-rotate-left"></i></span>
+        </article>
+    </section>
 
     <?php if (!$serviceAvailable): ?>
     <div class="error-message" role="alert">
@@ -241,7 +276,7 @@ include __DIR__ . '/../../includes/header.php';
                     $totalMonths = (int) ($row['useful_life_months'] ?? 0);
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars((string) ($row['category'] ?? '')) ?></td>
+                        <td><strong><?= htmlspecialchars((string) ($row['category'] ?? '')) ?></strong></td>
                         <td><strong><?= htmlspecialchars($formatLifecycleDuration($totalMonths)) ?></strong><br><small><?= $totalMonths ?> months total</small></td>
                         <td><?= htmlspecialchars((string) ($row['remarks'] ?? '—')) ?></td>
                         <td><?= htmlspecialchars((string) ($row['updated_by'] ?? '—')) ?></td>

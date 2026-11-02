@@ -76,7 +76,7 @@ $auditRows = $stmt->fetchAll();
 <thead>
 <tr>
     <th>Audit ID</th>
-    <th>Asset &amp; Location</th>
+    <th>Asset &amp; Inspected Location</th>
     <th>Verification Checks &amp; Findings</th>
     <th>Auditor &amp; Date</th>
     <th>Status</th>
@@ -123,7 +123,9 @@ $deleteConfirmMsg = sprintf(
     data-result="<?= htmlspecialchars((string) ($item['result'] ?? '')) ?>"
 >
 
-<td class="pcms-nowrap"><strong><?= htmlspecialchars($item['audit_id']) ?></strong></td>
+<td class="pcms-nowrap">
+    <span class="pcms-id-pill"><?= htmlspecialchars($item['audit_id']) ?></span>
+</td>
 
 <td>
     <span class="pcms-cell-title"><?= htmlspecialchars($item['asset_name_snap']) ?></span>
@@ -161,13 +163,14 @@ $deleteConfirmMsg = sprintf(
 </td>
 
 <td class="actions-cell">
-    <div class="action-buttons">
+    <div class="action-buttons pcms-action-bar">
         <a
             href="view_audit.php?id=<?= (int) $item['id'] ?>"
             class="btn btn-primary"
             data-audit-action="view"
         >
-            View
+            <i class="fas fa-eye" aria-hidden="true"></i>
+            <span>View</span>
         </a>
 
         <a
@@ -175,18 +178,26 @@ $deleteConfirmMsg = sprintf(
             class="btn btn-warning"
             data-audit-action="edit"
         >
-            Edit
+            <i class="fas fa-pen" aria-hidden="true"></i>
+            <span>Edit</span>
         </a>
 
         <form
             method="POST"
             action="delete_audit.php"
             class="pcms-inline-action"
+            data-delete-policy-form="audit"
+            data-business-id="<?= htmlspecialchars($item['audit_id']) ?>"
+            data-record-name="<?= htmlspecialchars($item['asset_name_snap']) ?>"
+            data-record-status="<?= htmlspecialchars($item['status']) ?>"
             onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <button type="submit" class="btn btn-danger" data-audit-action="delete">Delete</button>
+            <button type="submit" class="btn btn-danger" data-audit-action="delete">
+                <i class="fas fa-trash-can" aria-hidden="true"></i>
+                <span>Delete</span>
+            </button>
         </form>
     </div>
 </td>

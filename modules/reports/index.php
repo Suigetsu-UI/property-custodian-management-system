@@ -4,6 +4,12 @@ require_once "../../auth/check_auth.php";
 require_once __DIR__ . "/../../includes/report_functions.php";
 
 $signatories = buildReportSignatories($_GET, $_SESSION['user'] ?? null);
+$defaultRange = getDefaultReportDateRange();
+$defaultHistory = generateHistoricalActivityReport(
+    'Full System Report',
+    $defaultRange['start_date'],
+    $defaultRange['end_date']
+);
 
 include "../../includes/header.php";
 
@@ -15,19 +21,65 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<header class="pcms-module-header">
-    <div>
-        <p class="section-heading">Period-Bounded Historical Activity Reports &amp; Official Institutional Signatories</p>
-        <h1>Reports Management</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-file-contract"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-stamp"></i> Institutional Accountability &amp; Historical Activity
+            </span>
+            <h2>Reports Management</h2>
+            <p>Generate period-bounded historical activity reports across all 5 property lifecycle domains with official St. Agnes Academy of Caloocan signatories.</p>
+        </div>
     </div>
-    <button
-        type="button"
-        id="openReportModal"
-        class="btn btn-primary"
-    >
-        + Generate Report
-    </button>
-</header>
+    <div class="pcms-module-hero-actions">
+        <button
+            type="button"
+            id="openReportModal"
+            class="btn btn-primary"
+        >
+            <i class="fas fa-plus" aria-hidden="true"></i>
+            <span>Generate Report</span>
+        </button>
+    </div>
+</section>
+
+<section class="pcms-module-kpis" aria-label="Reports summary metrics">
+    <article class="pcms-module-kpi" data-tone="plum">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Report Domains</span>
+            <strong class="pcms-module-kpi-value"><?= count(getAllowedReportTypes()) ?></strong>
+            <span class="pcms-module-kpi-sub">Asset, Inventory, Maint, Proc, Audit &amp; Full</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-folder-tree"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="emerald">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Current Month Events</span>
+            <strong class="pcms-module-kpi-value"><?= (int) ($defaultHistory['total_events'] ?? 0) ?></strong>
+            <span class="pcms-module-kpi-sub"><?= htmlspecialchars($defaultRange['start_date']) ?> to <?= htmlspecialchars($defaultRange['end_date']) ?></span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="blue">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Signatory Blocks</span>
+            <strong class="pcms-module-kpi-value">3</strong>
+            <span class="pcms-module-kpi-sub">Prepared • Verified • Approved</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-signature"></i></span>
+    </article>
+    <article class="pcms-module-kpi" data-tone="amber">
+        <div class="pcms-module-kpi-copy">
+            <span class="pcms-module-kpi-label">Document Control</span>
+            <strong class="pcms-module-kpi-value" style="font-size:16px;padding-top:4px;"><?= htmlspecialchars($signatories['control_number']) ?></strong>
+            <span class="pcms-module-kpi-sub">Deterministic audit trail control code</span>
+        </div>
+        <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-shield-check"></i></span>
+    </article>
+</section>
 
 <?php if (($_GET['error'] ?? '') === 'invalid_report'): ?>
 <div class="error-message" role="alert">
@@ -43,29 +95,29 @@ Please provide a valid activity date range with the Start Date on or before the 
 <br>
 <?php endif; ?>
 
-<div class="card" style="padding:16px 20px;margin-bottom:20px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+<div class="card" style="padding:18px 22px;margin-bottom:18px;background:#ffffff;border:1px solid #eadfd6;border-radius:15px;box-shadow:0 6px 18px rgba(43,18,34,0.04);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
         <div>
-            <strong style="color:#1e3a8a;">Official Report Signatories &amp; Validity Details</strong>
-            <div style="font-size:0.85rem;color:#475569;">Applied automatically to all generated, printed, and downloaded reports for St. Agnes Academy of Caloocan.</div>
+            <strong style="color:#3a0a2e;font-size:14.5px;">Official Report Signatories &amp; Validity Details</strong>
+            <div style="font-size:12.5px;color:#6b7280;">Applied automatically to all generated, printed, and downloaded reports for St. Agnes Academy of Caloocan.</div>
         </div>
-        <span style="font-size:0.8rem;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-weight:600;">Institutional Accountability Active</span>
+        <span class="pcms-status-badge" data-status="completed">Institutional Accountability Active</span>
     </div>
     <div id="quickSignatoriesBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-        <div>
-            <label for="quickPreparedByName" style="display:block;font-size:0.8rem;font-weight:600;color:#334155;">Prepared By (Name &amp; Designation)</label>
-            <input type="text" id="quickPreparedByName" value="<?= htmlspecialchars($signatories['prepared_by_name']) ?>" style="width:100%;margin-bottom:4px;" placeholder="Prepared By Name">
-            <input type="text" id="quickPreparedByTitle" value="<?= htmlspecialchars($signatories['prepared_by_title']) ?>" style="width:100%;font-size:0.85rem;" placeholder="Role / Designation">
+        <div class="pcms-filter-field">
+            <label for="quickPreparedByName">Prepared By (Name &amp; Designation)</label>
+            <input type="text" id="quickPreparedByName" value="<?= htmlspecialchars($signatories['prepared_by_name']) ?>" style="margin-bottom:6px !important;" placeholder="Prepared By Name">
+            <input type="text" id="quickPreparedByTitle" value="<?= htmlspecialchars($signatories['prepared_by_title']) ?>" placeholder="Role / Designation">
         </div>
-        <div>
-            <label for="quickVerifiedByName" style="display:block;font-size:0.8rem;font-weight:600;color:#334155;">Verified / Checked By (Name &amp; Designation)</label>
-            <input type="text" id="quickVerifiedByName" value="<?= htmlspecialchars($signatories['verified_by_name']) ?>" style="width:100%;margin-bottom:4px;" placeholder="Property Custodian Name">
-            <input type="text" id="quickVerifiedByTitle" value="<?= htmlspecialchars($signatories['verified_by_title']) ?>" style="width:100%;font-size:0.85rem;" placeholder="Property Custodian">
+        <div class="pcms-filter-field">
+            <label for="quickVerifiedByName">Verified / Checked By (Name &amp; Designation)</label>
+            <input type="text" id="quickVerifiedByName" value="<?= htmlspecialchars($signatories['verified_by_name']) ?>" style="margin-bottom:6px !important;" placeholder="Property Custodian Name">
+            <input type="text" id="quickVerifiedByTitle" value="<?= htmlspecialchars($signatories['verified_by_title']) ?>" placeholder="Property Custodian">
         </div>
-        <div>
-            <label for="quickApprovedByName" style="display:block;font-size:0.8rem;font-weight:600;color:#334155;">Approved / Noted By (Name &amp; Designation)</label>
-            <input type="text" id="quickApprovedByName" value="<?= htmlspecialchars($signatories['approved_by_name']) ?>" style="width:100%;margin-bottom:4px;" placeholder="School Director / Principal Name">
-            <input type="text" id="quickApprovedByTitle" value="<?= htmlspecialchars($signatories['approved_by_title']) ?>" style="width:100%;font-size:0.85rem;" placeholder="School Director / Principal">
+        <div class="pcms-filter-field">
+            <label for="quickApprovedByName">Approved / Noted By (Name &amp; Designation)</label>
+            <input type="text" id="quickApprovedByName" value="<?= htmlspecialchars($signatories['approved_by_name']) ?>" style="margin-bottom:6px !important;" placeholder="School Director / Principal Name">
+            <input type="text" id="quickApprovedByTitle" value="<?= htmlspecialchars($signatories['approved_by_title']) ?>" placeholder="School Director / Principal">
         </div>
     </div>
 </div>
@@ -73,57 +125,57 @@ Please provide a valid activity date range with the Start Date on or before the 
 <form
     method="GET"
     action="search_reports.php"
-    class="search-toolbar"
+    class="pcms-filter-card"
 >
+    <div class="pcms-filter-field pcms-filter-field--search">
+        <label for="searchInput">Search Keyword</label>
+        <input
+            type="search"
+            id="searchInput"
+            name="search"
+            placeholder="Search report domain or description..."
+            value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
+        >
+    </div>
 
-<input
-    type="search"
-    id="searchInput"
-    name="search"
-    placeholder="Search Reports..."
-    value="<?= htmlspecialchars($_GET['search'] ?? '') ?>"
->
+    <div class="pcms-filter-field">
+        <label for="reportType">Report Domain</label>
+        <select
+            id="reportType"
+            name="report_type"
+        >
+            <option value="">All Report Types</option>
+            <?php foreach (getAllowedReportTypes() as $reportType): ?>
+            <option
+                value="<?= htmlspecialchars($reportType) ?>"
+                <?= (($_GET['report_type'] ?? '') === $reportType) ? 'selected' : '' ?>
+            >
+                <?= htmlspecialchars($reportType) ?>
+            </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
 
-<select
-    id="reportType"
-    name="report_type"
->
-
-<option value="">
-All Report Types
-</option>
-
-<?php foreach (getAllowedReportTypes() as $reportType): ?>
-
-<option
-    value="<?= htmlspecialchars($reportType) ?>"
-    <?= (($_GET['report_type'] ?? '') === $reportType) ? 'selected' : '' ?>
->
-<?= htmlspecialchars($reportType) ?>
-</option>
-
-<?php endforeach; ?>
-
-</select>
-
-<button
-    type="submit"
-    class="btn btn-outline"
->
-Search
-</button>
-<a href="index.php" class="btn btn-outline">Clear Filters</a>
-
+    <div class="pcms-filter-actions">
+        <button
+            type="submit"
+            class="btn btn-primary"
+        >
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Search</span>
+        </button>
+        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+    </div>
 </form>
 
 <?php include "reports_table.php"; ?>
 
-<?php include "report_modals.php"; ?>
+<?php include "reports_modals.php"; ?>
 
 </div>
 
 </div>
 
-<script src="<?= BASE_URL ?>assets/js/reports.js?v=<?= filemtime(__DIR__ . '/../../assets/js/reports.js') ?>"></script>
+<script src="../../assets/js/reports.js"></script>
 
 <?php include "../../includes/footer.php"; ?>

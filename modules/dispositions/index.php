@@ -40,6 +40,21 @@ $statusStyleMap = [
     'Rejected' => 'rejected',
     'Cancelled' => 'cancelled',
 ];
+
+$pendingCount = 0;
+$approvedCount = 0;
+$soldCount = 0;
+foreach ($records as $r) {
+    $st = (string) ($r['status'] ?? '');
+    if ($st === 'Pending Institutional Approval') {
+        $pendingCount++;
+    } elseif ($st === 'Approved for Sale/Bidding') {
+        $approvedCount++;
+    } elseif ($st === 'Sold') {
+        $soldCount++;
+    }
+}
+
 $pageUrl = static function (int $page) use ($filters): string {
     $query = array_filter(
         array_merge($filters, ['page' => $page]),
@@ -55,14 +70,61 @@ include __DIR__ . '/../../includes/header.php';
 <div class="layout">
 <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 <main class="main-content disposition-page">
-    <header class="disposition-heading">
-        <div>
-            <p class="section-heading">Asset Lifecycle Accountability</p>
-            <h1>Disposition Reviews</h1>
-            <p>Track externally authorized sale or bidding reviews without granting institutional approval inside Smart AssetTrack.</p>
+    <section class="pcms-module-hero">
+        <div class="pcms-module-hero-main">
+            <span class="pcms-module-hero-icon" aria-hidden="true">
+                <i class="fas fa-gavel"></i>
+            </span>
+            <div class="pcms-module-hero-copy">
+                <span class="pcms-module-eyebrow">
+                    <i class="fas fa-scale-balanced"></i> Asset Lifecycle Accountability • Property Core
+                </span>
+                <h2>Disposition Reviews</h2>
+                <p>Track externally authorized sale or bidding reviews for retired school property without granting autonomous approval inside Smart AssetTrack.</p>
+            </div>
         </div>
-        <a class="btn btn-outline" href="<?= BASE_URL ?>modules/asset_registry/index.php?sort=highest_usage">Find Aging Assets</a>
-    </header>
+        <div class="pcms-module-hero-actions">
+            <a class="btn btn-primary" href="<?= BASE_URL ?>modules/asset_registry/index.php?sort=highest_usage">
+                <i class="fas fa-hourglass-end" aria-hidden="true"></i>
+                <span>Find Aging Assets</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="pcms-module-kpis" aria-label="Disposition summary metrics">
+        <article class="pcms-module-kpi" data-tone="plum">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Matching Reviews</span>
+                <strong class="pcms-module-kpi-value"><?= $total ?></strong>
+                <span class="pcms-module-kpi-sub">Recorded disposition workflows</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-file-signature"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="amber">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Pending Approval</span>
+                <strong class="pcms-module-kpi-value"><?= $pendingCount ?></strong>
+                <span class="pcms-module-kpi-sub">Awaiting external school authorization</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="blue">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Approved for Sale / Bid</span>
+                <strong class="pcms-module-kpi-value"><?= $approvedCount ?></strong>
+                <span class="pcms-module-kpi-sub">Cleared by institutional resolution</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-stamp"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="emerald">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Completed Sales</span>
+                <strong class="pcms-module-kpi-value"><?= $soldCount ?></strong>
+                <span class="pcms-module-kpi-sub">Retained as terminal historical records</span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+        </article>
+    </section>
 
     <?php if (!isPropertyCustodian()): ?>
     <div class="pcms-form-notice" role="note">
@@ -74,33 +136,59 @@ include __DIR__ . '/../../includes/header.php';
     <div class="error-message" role="alert">Property Core service is temporarily unavailable. Disposition records cannot be loaded.</div>
     <?php endif; ?>
 
-    <form method="GET" class="search-toolbar">
-        <input type="search" name="search" maxlength="200" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="Search disposition, Asset, or approval reference">
-        <select name="status" aria-label="Filter disposition status">
-            <option value="">All Statuses</option>
-            <?php foreach ($statuses as $status): ?>
-            <option value="<?= htmlspecialchars($status) ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($status) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <button class="btn btn-outline" type="submit">Search</button>
-        <a class="btn btn-outline" href="index.php">Clear Filters</a>
+    <form method="GET" class="pcms-filter-card">
+        <div class="pcms-filter-field pcms-filter-field--search">
+            <label for="dispositionSearch">Search Keyword</label>
+            <input id="dispositionSearch" type="search" name="search" maxlength="200" value="<?= htmlspecialchars($filters['search']) ?>" placeholder="Disposition ID, Asset, or approval reference...">
+        </div>
+        <div class="pcms-filter-field">
+            <label for="dispositionStatus">Disposition Status</label>
+            <select id="dispositionStatus" name="status" aria-label="Filter disposition status">
+                <option value="">All Statuses</option>
+                <?php foreach ($statuses as $status): ?>
+                <option value="<?= htmlspecialchars($status) ?>" <?= $filters['status'] === $status ? 'selected' : '' ?>><?= htmlspecialchars($status) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="pcms-filter-actions">
+            <button class="btn btn-primary" type="submit">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <span>Search</span>
+            </button>
+            <a class="btn btn-outline" href="index.php">Clear Filters</a>
+        </div>
     </form>
 
     <p class="pcms-results-summary">Showing <?= $total ?> disposition record<?= $total === 1 ? '' : 's' ?></p>
     <div class="pcms-table-scroll pcms-card-table-shell" role="region" aria-label="Asset disposition records" tabindex="0">
     <table class="asset-table pcms-mobile-card-table" id="dispositionTable">
-        <thead><tr><th>Disposition</th><th>Asset</th><th>Method</th><th>Status</th><th>Requested</th><th>Approval Reference</th><th>Action</th></tr></thead>
+        <thead><tr><th>Disposition ID</th><th>Asset</th><th>Method</th><th>Status</th><th>Requested</th><th>Approval Reference</th><th>Action</th></tr></thead>
         <tbody>
         <?php foreach ($records as $record): ?>
         <tr>
-            <td><?= htmlspecialchars((string) ($record['disposition_id'] ?? '')) ?></td>
-            <td><strong><?= htmlspecialchars((string) ($record['asset_business_id'] ?? '')) ?></strong><br><small><?= htmlspecialchars((string) ($record['asset_name'] ?? '')) ?></small></td>
-            <td><?= htmlspecialchars((string) ($record['proposed_method'] ?? '')) ?></td>
+            <td class="pcms-nowrap">
+                <span class="pcms-id-pill"><?= htmlspecialchars((string) ($record['disposition_id'] ?? '')) ?></span>
+            </td>
+            <td>
+                <span class="pcms-cell-title"><?= htmlspecialchars((string) ($record['asset_name'] ?? '')) ?></span>
+                <span class="pcms-cell-meta"><?= htmlspecialchars((string) ($record['asset_business_id'] ?? '')) ?></span>
+            </td>
+            <td class="pcms-nowrap"><?= htmlspecialchars((string) ($record['proposed_method'] ?? '')) ?></td>
             <?php $recordStatus = (string) ($record['status'] ?? ''); ?>
-            <td><span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusStyleMap[$recordStatus] ?? 'inactive') ?>"><?= htmlspecialchars($recordStatus) ?></span></td>
-            <td><?= htmlspecialchars((string) ($record['requested_at'] ?? '')) ?><br><small><?= htmlspecialchars((string) ($record['requested_by'] ?? '')) ?></small></td>
+            <td class="pcms-nowrap"><span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusStyleMap[$recordStatus] ?? 'inactive') ?>"><?= htmlspecialchars($recordStatus) ?></span></td>
+            <td class="pcms-nowrap">
+                <span class="pcms-cell-title"><?= htmlspecialchars((string) ($record['requested_at'] ?? '')) ?></span>
+                <span class="pcms-cell-meta"><?= htmlspecialchars((string) ($record['requested_by'] ?? '')) ?></span>
+            </td>
             <td><?= htmlspecialchars((string) ($record['institutional_approval_reference'] ?? '—')) ?></td>
-            <td><a class="btn btn-primary" href="review.php?asset_id=<?= rawurlencode((string) ($record['asset_business_id'] ?? '')) ?>">View Review</a></td>
+            <td class="actions-cell">
+                <div class="action-buttons pcms-action-bar">
+                    <a class="btn btn-primary" href="review.php?asset_id=<?= rawurlencode((string) ($record['asset_business_id'] ?? '')) ?>">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                        <span>View Review</span>
+                    </a>
+                </div>
+            </td>
         </tr>
         <?php endforeach; ?>
         <?php if ($records === []): ?>

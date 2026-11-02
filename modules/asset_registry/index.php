@@ -32,12 +32,21 @@ $assetFilterOptions = [
         'Useful Life Not Configured', 'Age Not Recorded',
     ],
 ];
+$assetSummary = [
+    'total' => 0,
+    'available' => 0,
+    'assigned' => 0,
+    'under_maintenance' => 0,
+    'lost' => 0,
+    'sold' => 0,
+];
 $assetServiceAvailable = true;
 
 try {
     $client = getPropertyCoreServiceClient();
     $assetPage = $client->listAssets($assetFilters);
     $assetFilterOptions = $client->assetFilters();
+    $assetSummary = array_replace($assetSummary, $client->assetSummary());
 } catch (Throwable $error) {
     $assetServiceAvailable = false;
 }
@@ -65,20 +74,66 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <header class="pcms-module-header">
-            <div>
-                <p class="section-heading">Property Core Custody &amp; Lifecycle</p>
-                <h1>Asset Registry</h1>
+        <section class="pcms-module-hero">
+            <div class="pcms-module-hero-main">
+                <span class="pcms-module-hero-icon" aria-hidden="true">
+                    <i class="fas fa-barcode"></i>
+                </span>
+                <div class="pcms-module-hero-copy">
+                    <span class="pcms-module-eyebrow">
+                        <i class="fas fa-shield-halved"></i> Stage 3 &amp; 4 • Property Core Custody &amp; Lifecycle
+                    </span>
+                    <h2>Asset Registry</h2>
+                    <p>Register serialized school property from stockroom inventory, assign accountable custodians, and track useful-life aging and straight-line depreciation.</p>
+                </div>
             </div>
-            <button
-                type="button"
-                id="openAssetModal"
-                class="btn btn-primary"
-                <?= !$assetServiceAvailable ? 'disabled' : '' ?>
-            >
-                + Register Asset
-            </button>
-        </header>
+            <div class="pcms-module-hero-actions">
+                <button
+                    type="button"
+                    id="openAssetModal"
+                    class="btn btn-primary"
+                    <?= !$assetServiceAvailable ? 'disabled' : '' ?>
+                >
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span>Register Asset</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="pcms-module-kpis" aria-label="Asset Registry summary metrics">
+            <article class="pcms-module-kpi" data-tone="plum">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Total Registered Assets</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['total'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Tagged school property records</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-tags"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="emerald">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Available Ready</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['available'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Unassigned &amp; ready for issuance</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="blue">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Assigned in Custody</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['assigned'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Issued to accountable custodians</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-user-check"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="amber">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Maintenance / Lost / Sold</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['under_maintenance'] + (int) $assetSummary['lost'] + (int) $assetSummary['sold'] ?></strong>
+                    <span class="pcms-module-kpi-sub"><?= (int) $assetSummary['under_maintenance'] ?> maint • <?= (int) $assetSummary['lost'] ?> lost • <?= (int) $assetSummary['sold'] ?> sold</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-screwdriver-wrench"></i></span>
+            </article>
+        </section>
 
         <?php if (!$assetServiceAvailable): ?>
         <div class="error-message" role="alert">

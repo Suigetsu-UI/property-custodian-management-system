@@ -22,11 +22,23 @@ $inventoryPage = [
     ],
     'filters' => $inventoryFilters,
 ];
+$inventorySummary = [
+    'total_items' => 0,
+    'total_quantity' => 0,
+    'available_items' => 0,
+    'low_stock_items' => 0,
+    'zero_stock_items' => 0,
+];
 $inventoryServiceAvailable = true;
 
 try {
-    $inventoryPage = getPropertyCoreServiceClient()->listInventory(
+    $client = getPropertyCoreServiceClient();
+    $inventoryPage = $client->listInventory(
         $inventoryFilters
+    );
+    $inventorySummary = array_replace(
+        $inventorySummary,
+        $client->inventorySummary()
     );
 } catch (Throwable $error) {
     $inventoryServiceAvailable = false;
@@ -49,20 +61,66 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <header class="pcms-module-header">
-            <div>
-                <p class="section-heading">Property Core Stock Control</p>
-                <h1>Inventory Management</h1>
+        <section class="pcms-module-hero">
+            <div class="pcms-module-hero-main">
+                <span class="pcms-module-hero-icon" aria-hidden="true">
+                    <i class="fas fa-boxes-stacked"></i>
+                </span>
+                <div class="pcms-module-hero-copy">
+                    <span class="pcms-module-eyebrow">
+                        <i class="fas fa-Microchip"></i> Stage 2 • Property Core Stockroom
+                    </span>
+                    <h2>Inventory Management</h2>
+                    <p>Track stockroom item lines, brand/model specifications, unit balances, and physical condition before registering individual tagged school assets.</p>
+                </div>
             </div>
-            <button
-                type="button"
-                id="openInventoryModal"
-                class="btn btn-primary"
-                <?= !$inventoryServiceAvailable ? 'disabled' : '' ?>
-            >
-                + Add Inventory
-            </button>
-        </header>
+            <div class="pcms-module-hero-actions">
+                <button
+                    type="button"
+                    id="openInventoryModal"
+                    class="btn btn-primary"
+                    <?= !$inventoryServiceAvailable ? 'disabled' : '' ?>
+                >
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span>Add Inventory</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="pcms-module-kpis" aria-label="Inventory summary metrics">
+            <article class="pcms-module-kpi" data-tone="plum">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Stock Item Lines</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['total_items'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Registered catalog items in stockroom</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="blue">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Total Units on Hand</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['total_quantity'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Combined physical units across all items</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-cubes"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="emerald">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Available Stock Lines</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['available_items'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Ready for Asset Registry tagging</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="amber">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Low / Depleted Stock</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['low_stock_items'] + (int) $inventorySummary['zero_stock_items'] ?></strong>
+                    <span class="pcms-module-kpi-sub"><?= (int) $inventorySummary['low_stock_items'] ?> low (1–5) • <?= (int) $inventorySummary['zero_stock_items'] ?> zero stock</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-triangle-exclamation"></i></span>
+            </article>
+        </section>
 
         <?php if (!$inventoryServiceAvailable): ?>
         <div class="error-message" role="alert">
@@ -76,59 +134,81 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <br>
         <?php endif; ?>
 
-        <form method="GET" action="index.php" class="search-toolbar" id="inventorySearchForm">
-            <input
-                type="search"
-                id="searchInput"
-                name="search"
-                placeholder="Search Inventory ID, Item, Brand, Model, Specs..."
-                value="<?= htmlspecialchars($inventoryFilters['search']) ?>"
-            >
+        <form method="GET" action="index.php" class="pcms-filter-card" id="inventorySearchForm">
+            <div class="pcms-filter-field pcms-filter-field--search">
+                <label for="searchInput">Search Keyword</label>
+                <input
+                    type="search"
+                    id="searchInput"
+                    name="search"
+                    placeholder="Inventory ID, Item, Brand, Model, Specs..."
+                    value="<?= htmlspecialchars($inventoryFilters['search']) ?>"
+                >
+            </div>
 
-            <select id="categoryFilter" name="category">
-                <option value="">All Categories</option>
-                <?php foreach (['Computer', 'ICT Equipment', 'Furniture', 'Office Equipment', 'Laboratory Equipment', 'Electronics'] as $category): ?>
-                <option value="<?= htmlspecialchars($category) ?>" <?= $inventoryFilters['category'] === $category ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($category) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="pcms-filter-field">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter" name="category">
+                    <option value="">All Categories</option>
+                    <?php foreach (['Computer', 'ICT Equipment', 'Furniture', 'Office Equipment', 'Laboratory Equipment', 'Electronics'] as $category): ?>
+                    <option value="<?= htmlspecialchars($category) ?>" <?= $inventoryFilters['category'] === $category ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($category) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <select id="conditionFilter" name="condition">
-                <option value="">All Conditions</option>
-                <?php foreach (['Good', 'Fair', 'Needs Repair', 'Unserviceable'] as $condition): ?>
-                <option value="<?= htmlspecialchars($condition) ?>" <?= $inventoryFilters['condition'] === $condition ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($condition) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="pcms-filter-field">
+                <label for="conditionFilter">Condition</label>
+                <select id="conditionFilter" name="condition">
+                    <option value="">All Conditions</option>
+                    <?php foreach (['Good', 'Fair', 'Needs Repair', 'Unserviceable'] as $condition): ?>
+                    <option value="<?= htmlspecialchars($condition) ?>" <?= $inventoryFilters['condition'] === $condition ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($condition) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <input
-                type="date"
-                id="startDateFilter"
-                name="start_date"
-                aria-label="From Date"
-                title="From Date"
-                value="<?= htmlspecialchars($inventoryFilters['start_date']) ?>"
-            >
+            <div class="pcms-filter-field pcms-filter-field--date">
+                <label for="startDateFilter">From Date</label>
+                <input
+                    type="date"
+                    id="startDateFilter"
+                    name="start_date"
+                    aria-label="From Date"
+                    title="From Date"
+                    value="<?= htmlspecialchars($inventoryFilters['start_date']) ?>"
+                >
+            </div>
 
-            <input
-                type="date"
-                id="endDateFilter"
-                name="end_date"
-                aria-label="To Date"
-                title="To Date"
-                value="<?= htmlspecialchars($inventoryFilters['end_date']) ?>"
-            >
+            <div class="pcms-filter-field pcms-filter-field--date">
+                <label for="endDateFilter">To Date</label>
+                <input
+                    type="date"
+                    id="endDateFilter"
+                    name="end_date"
+                    aria-label="To Date"
+                    title="To Date"
+                    value="<?= htmlspecialchars($inventoryFilters['end_date']) ?>"
+                >
+            </div>
 
-            <button type="submit" class="btn btn-outline">Search</button>
-            <a href="index.php" class="btn btn-outline">Clear Filters</a>
+            <div class="pcms-filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Search</span>
+                </button>
+                <a href="index.php" class="btn btn-outline">Clear Filters</a>
+            </div>
         </form>
 
         <?php include __DIR__ . '/inventory_table.php'; ?>
-        <?php include __DIR__ . '/inventory_modals.php'; ?>
     </div>
 </div>
 
-<script src="<?= BASE_URL ?>assets/js/inventory.js?v=<?= filemtime(__DIR__ . '/../../assets/js/inventory.js') ?>"></script>
+<?php include __DIR__ . '/inventory_modals.php'; ?>
+
+<script src="../../assets/js/inventory.js"></script>
+
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

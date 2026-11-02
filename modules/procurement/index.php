@@ -20,11 +20,23 @@ $procurementPage = [
     ],
     'filters' => $procurementFilters + ['suppliers' => []],
 ];
+$procurementSummary = [
+    'total' => 0,
+    'pending' => 0,
+    'approved' => 0,
+    'delivered' => 0,
+    'rejected' => 0,
+];
 $procurementServiceAvailable = true;
 
 try {
-    $procurementPage = getProcurementServiceClient()->list(
+    $client = getProcurementServiceClient();
+    $procurementPage = $client->list(
         $procurementFilters
+    );
+    $procurementSummary = array_replace(
+        $procurementSummary,
+        $client->summary()
     );
 } catch (Throwable $error) {
     $procurementServiceAvailable = false;
@@ -50,20 +62,66 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <header class="pcms-module-header">
-            <div>
-                <p class="section-heading">Procurement Request &amp; Acquisition Coordination</p>
-                <h1>Procurement Management</h1>
+        <section class="pcms-module-hero">
+            <div class="pcms-module-hero-main">
+                <span class="pcms-module-hero-icon" aria-hidden="true">
+                    <i class="fas fa-cart-flatbed"></i>
+                </span>
+                <div class="pcms-module-hero-copy">
+                    <span class="pcms-module-eyebrow">
+                        <i class="fas fa-file-signature"></i> Stage 1 • Procurement Microservice
+                    </span>
+                    <h2>Procurement Management</h2>
+                    <p>Submit school acquisition requests, coordinate administrative approval with supplier details, and automatically replenish stockroom inventory upon delivery.</p>
+                </div>
             </div>
-            <button
-                type="button"
-                id="openProcurementModal"
-                class="btn btn-primary"
-                <?= !$procurementServiceAvailable ? 'disabled' : '' ?>
-            >
-                + New Procurement Request
-            </button>
-        </header>
+            <div class="pcms-module-hero-actions">
+                <button
+                    type="button"
+                    id="openProcurementModal"
+                    class="btn btn-primary"
+                    <?= !$procurementServiceAvailable ? 'disabled' : '' ?>
+                >
+                    <i class="fas fa-plus" aria-hidden="true"></i>
+                    <span>New Procurement Request</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="pcms-module-kpis" aria-label="Procurement summary metrics">
+            <article class="pcms-module-kpi" data-tone="plum">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Total Requests</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['total'] ?></strong>
+                    <span class="pcms-module-kpi-sub">All recorded acquisition requests</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-clipboard-list"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="amber">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Pending Review</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['pending'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Awaiting administrative approval</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="blue">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Approved Orders</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['approved'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Authorized for supplier delivery</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-stamp"></i></span>
+            </article>
+            <article class="pcms-module-kpi" data-tone="emerald">
+                <div class="pcms-module-kpi-copy">
+                    <span class="pcms-module-kpi-label">Delivered to Stock</span>
+                    <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['delivered'] ?></strong>
+                    <span class="pcms-module-kpi-sub">Received &amp; synced into Inventory</span>
+                </div>
+                <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-truck-ramp-box"></i></span>
+            </article>
+        </section>
 
         <?php if (!$procurementServiceAvailable): ?>
         <div class="error-message" role="alert">
@@ -77,35 +135,49 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <br>
         <?php endif; ?>
 
-        <form method="GET" action="index.php" class="search-toolbar" id="procurementFilterForm">
-            <input
-                type="search"
-                id="searchInput"
-                name="search"
-                value="<?= htmlspecialchars($procurementFilters['search']) ?>"
-                placeholder="Search by Request ID, Item, Brand, Supplier..."
-            >
+        <form method="GET" action="index.php" class="pcms-filter-card" id="procurementFilterForm">
+            <div class="pcms-filter-field pcms-filter-field--search">
+                <label for="searchInput">Search Keyword</label>
+                <input
+                    type="search"
+                    id="searchInput"
+                    name="search"
+                    value="<?= htmlspecialchars($procurementFilters['search']) ?>"
+                    placeholder="Request ID, Item, Brand, Supplier..."
+                >
+            </div>
 
-            <select id="statusFilter" name="status">
-                <option value="">All Status</option>
-                <?php foreach (['Pending', 'Approved', 'Rejected', 'Delivered'] as $status): ?>
-                <option value="<?= htmlspecialchars($status) ?>" <?= $procurementFilters['status'] === $status ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($status) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="pcms-filter-field">
+                <label for="statusFilter">Workflow Status</label>
+                <select id="statusFilter" name="status">
+                    <option value="">All Status</option>
+                    <?php foreach (['Pending', 'Approved', 'Rejected', 'Delivered'] as $status): ?>
+                    <option value="<?= htmlspecialchars($status) ?>" <?= $procurementFilters['status'] === $status ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($status) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <select id="supplierFilter" name="supplier">
-                <option value="">All Suppliers</option>
-                <?php foreach (($procurementPage['filters']['suppliers'] ?? []) as $supplier): ?>
-                <option value="<?= htmlspecialchars($supplier) ?>" <?= $procurementFilters['supplier'] === $supplier ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($supplier) ?>
-                </option>
-                <?php endforeach; ?>
-            </select>
+            <div class="pcms-filter-field">
+                <label for="supplierFilter">Supplier</label>
+                <select id="supplierFilter" name="supplier">
+                    <option value="">All Suppliers</option>
+                    <?php foreach (($procurementPage['filters']['suppliers'] ?? []) as $supplier): ?>
+                    <option value="<?= htmlspecialchars($supplier) ?>" <?= $procurementFilters['supplier'] === $supplier ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($supplier) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-            <button type="submit" class="btn btn-outline">Search</button>
-            <a href="index.php" class="btn btn-outline">Clear Filters</a>
+            <div class="pcms-filter-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Search</span>
+                </button>
+                <a href="index.php" class="btn btn-outline">Clear Filters</a>
+            </div>
         </form>
 
         <?php include __DIR__ . '/procurement_table.php'; ?>
