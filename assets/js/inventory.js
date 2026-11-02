@@ -12,12 +12,21 @@
     var searchInput = document.getElementById('searchInput');
     var categoryFilter = document.getElementById('categoryFilter');
     var conditionFilter = document.getElementById('conditionFilter');
+    var startDateFilter = document.getElementById('startDateFilter');
+    var endDateFilter = document.getElementById('endDateFilter');
     var currentRecord = null;
     var searchTimer = null;
 
     function populateView(record) {
         viewModal.querySelectorAll('[data-inventory-view]').forEach(function (field) {
-            field.textContent = modal.value(record[field.dataset.inventoryView]);
+            var key = field.dataset.inventoryView;
+            var val = record[key];
+            if (key === 'created_date') {
+                val = val || (record.created_at ? String(record.created_at).slice(0, 10) : '');
+                field.textContent = modal.date(val, '—');
+            } else {
+                field.textContent = modal.value(val);
+            }
         });
         document.getElementById('viewInventorySubtitle').textContent = [
             record.inventory_id,
@@ -32,11 +41,21 @@
             record.inventory_id || '';
         document.getElementById('editInventoryName').value =
             record.asset_name || '';
+        document.getElementById('editInventoryBrand').value =
+            record.brand || '';
+        document.getElementById('editInventoryModel').value =
+            record.model || '';
+        document.getElementById('editInventorySpecifications').value =
+            record.specifications || '';
         document.getElementById('editInventoryQuantity').value =
             record.quantity ?? 0;
         modal.setSelectValue(
             document.getElementById('editInventoryCategory'),
             record.category
+        );
+        modal.setSelectValue(
+            document.getElementById('editInventoryUnit'),
+            record.unit || 'Unit'
         );
         modal.setSelectValue(
             document.getElementById('editInventoryCondition'),
@@ -160,4 +179,6 @@
     }
     if (categoryFilter) categoryFilter.addEventListener('change', submitFilters);
     if (conditionFilter) conditionFilter.addEventListener('change', submitFilters);
+    if (startDateFilter) startDateFilter.addEventListener('change', submitFilters);
+    if (endDateFilter) endDateFilter.addEventListener('change', submitFilters);
 })();

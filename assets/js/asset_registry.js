@@ -24,12 +24,34 @@
     }
 
     function populateView(asset) {
+        var dep = asset.depreciation || {};
         viewModal.querySelectorAll('[data-view-field]').forEach(function (field) {
             var name = field.dataset.viewField;
             var value = asset[name];
 
             if (name === 'purchase_cost') {
-                field.textContent = money(value);
+                var cost = value !== undefined && value !== null ? value : dep.purchase_cost;
+                field.textContent = (cost !== null && cost !== undefined && Number(cost) > 0)
+                    ? money(cost)
+                    : 'Cost Not Recorded';
+            } else if (name === 'monthly_depreciation') {
+                var monthly = dep.monthly_depreciation !== undefined ? dep.monthly_depreciation : value;
+                field.textContent = (monthly !== null && monthly !== undefined)
+                    ? money(monthly) + ' / mo'
+                    : (dep.status || '—');
+            } else if (name === 'accumulated_depreciation') {
+                var accum = dep.accumulated_depreciation !== undefined ? dep.accumulated_depreciation : value;
+                var rate = dep.depreciation_rate_percent !== undefined ? dep.depreciation_rate_percent : asset.depreciation_rate_percent;
+                field.textContent = (accum !== null && accum !== undefined)
+                    ? money(accum) + (rate !== null && rate !== undefined ? ' (' + rate + '%)' : '')
+                    : (dep.status || '—');
+            } else if (name === 'current_book_value') {
+                var book = dep.current_book_value !== undefined ? dep.current_book_value : value;
+                field.textContent = (book !== null && book !== undefined)
+                    ? money(book)
+                    : (dep.status || '—');
+            } else if (name === 'depreciation_status') {
+                field.textContent = dep.status || value || '—';
             } else if (name === 'acquisition_date' || name === 'date_assigned') {
                 field.textContent = modal.date(value, 'Not Assigned');
             } else if (['employee_id', 'custodian', 'department'].includes(name)) {
@@ -54,6 +76,8 @@
         );
         document.getElementById('editAssetBrand').value = asset.brand || '';
         document.getElementById('editAssetModel').value = asset.model || '';
+        var editSpecs = document.getElementById('editAssetSpecifications');
+        if (editSpecs) editSpecs.value = asset.specifications || '';
         document.getElementById('editAssetSerial').value = asset.serial_number || '';
         document.getElementById('editAssetSupplier').value = asset.supplier || '';
         document.getElementById('editAssetLocation').value = asset.location || '';
@@ -168,7 +192,8 @@
                     option.inventory_id,
                     option.asset_name,
                     option.category,
-                    'Qty ' + String(option.quantity ?? 0)
+                    [option.brand, option.model].filter(Boolean).join(' '),
+                    'Qty ' + String(option.quantity ?? 0) + ' ' + (option.unit || 'Unit')
                 ].filter(Boolean).join(' — ');
                 button.addEventListener('click', function () {
                     inventoryId.value = option.inventory_id || '';
@@ -177,6 +202,18 @@
                     ].filter(Boolean).join(' — ');
                     assetName.value = option.asset_name || '';
                     assetCategory.value = option.category || '';
+                    var brandInput = document.getElementById('registerAssetBrand');
+                    var modelInput = document.getElementById('registerAssetModel');
+                    var specsInput = document.getElementById('registerAssetSpecifications');
+                    if (brandInput && option.brand) {
+                        brandInput.value = option.brand;
+                    }
+                    if (modelInput && option.model) {
+                        modelInput.value = option.model;
+                    }
+                    if (specsInput && option.specifications) {
+                        specsInput.value = option.specifications;
+                    }
                     closeInventorySuggestions();
                 });
                 inventorySuggestions.appendChild(button);
@@ -287,7 +324,7 @@
             filterTimer = window.setTimeout(submitFilters, 400);
         });
     }
-    ['categoryFilter', 'statusFilter', 'locationFilter', 'lifecycleFilter'].forEach(function (id) {
+    ['categoryFilter', 'statusFilter', 'locationFilter', 'lifecycleFilter', 'sortFilter'].forEach(function (id) {
         var field = document.getElementById(id);
         if (field) field.addEventListener('change', submitFilters);
     });

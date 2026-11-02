@@ -23,6 +23,10 @@
         viewModal.querySelectorAll('[data-procurement-view]').forEach(function (field) {
             var name = field.dataset.procurementView;
             var emptyText;
+            if (name === 'quantity_unit') {
+                field.textContent = String(record.quantity ?? 0) + ' ' + (record.unit || 'Unit');
+                return;
+            }
             if (['approved_by', 'approval_date'].includes(name)) {
                 emptyText = 'Not Yet Approved';
             } else if (name === 'delivery_date') {
@@ -43,6 +47,10 @@
             editProcurementRowID: record.id,
             editProcurementID: record.procurement_id,
             editProcurementItem: record.item_name,
+            editProcurementBrand: record.brand,
+            editProcurementModel: record.model,
+            editProcurementSpecifications: record.specifications,
+            editProcurementPurpose: record.purpose,
             editProcurementQuantity: record.quantity,
             editProcurementSupplier: record.supplier,
             editProcurementRequestedBy: record.requested_by,
@@ -53,9 +61,11 @@
             editProcurementRemarks: record.remarks
         };
         Object.keys(values).forEach(function (id) {
-            document.getElementById(id).value = values[id] == null ? '' : values[id];
+            var el = document.getElementById(id);
+            if (el) el.value = values[id] == null ? '' : values[id];
         });
         modal.setSelectValue(document.getElementById('editProcurementCategory'), record.category);
+        modal.setSelectValue(document.getElementById('editProcurementUnit'), record.unit || 'Unit');
         modal.setSelectValue(document.getElementById('editProcurementStatus'), record.status);
         syncDeliveryDateRequirement(editStatus, editDeliveryDate);
     }

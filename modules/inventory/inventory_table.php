@@ -38,26 +38,54 @@ $pageEnd = min($totalPages, $currentPage + 2);
 <thead>
 <tr>
     <th>Inventory ID</th>
-    <th>Asset Name</th>
+    <th>Item / Asset Name</th>
     <th>Category</th>
-    <th>Quantity</th>
+    <th>Brand &amp; Model</th>
+    <th>Specifications</th>
+    <th>Quantity &amp; Unit</th>
     <th>Condition</th>
+    <th>Date Added</th>
     <th>Actions</th>
 </tr>
 </thead>
 <tbody>
 
 <?php foreach ($inventoryRows as $item): ?>
+<?php
+$brandModel = trim(
+    implode(
+        ' ',
+        array_filter([
+            trim((string) ($item['brand'] ?? '')),
+            trim((string) ($item['model'] ?? '')),
+        ])
+    )
+);
+$specs = trim((string) ($item['specifications'] ?? ''));
+$unitLabel = trim((string) ($item['unit'] ?? '')) ?: 'Unit';
+$dateAdded = trim((string) ($item['created_date'] ?? ''));
+if ($dateAdded === '' && !empty($item['created_at'])) {
+    $dateAdded = substr((string) $item['created_at'], 0, 10);
+}
+$deleteConfirmMsg = sprintf(
+    "Delete Inventory Record %s (%s)?\n\nInstitutional Delete Validation Policy:\nInventory items linked to any registered Asset cannot be deleted. Only unlinked stock entries may be removed.",
+    (string) ($item['inventory_id'] ?? ''),
+    (string) ($item['asset_name'] ?? '')
+);
+?>
 <tr class="inventory-row" data-inventory-id="<?= htmlspecialchars($item['inventory_id']) ?>">
     <td><?= htmlspecialchars($item['inventory_id']) ?></td>
     <td><?= htmlspecialchars($item['asset_name']) ?></td>
     <td><?= htmlspecialchars($item['category']) ?></td>
-    <td><?= (int) $item['quantity'] ?></td>
+    <td><?= htmlspecialchars($brandModel !== '' ? $brandModel : '—') ?></td>
+    <td><?= htmlspecialchars($specs !== '' ? $specs : '—') ?></td>
+    <td><?= (int) $item['quantity'] ?> <?= htmlspecialchars($unitLabel) ?></td>
     <td><?= htmlspecialchars($item['condition']) ?></td>
+    <td><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
     <td>
         <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-primary" data-inventory-action="view">View</a>
         <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning" data-inventory-action="edit">Edit</a>
-        <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm('Delete this inventory?');">
+        <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
             <button type="submit" class="btn btn-danger">Delete</button>
@@ -68,7 +96,7 @@ $pageEnd = min($totalPages, $currentPage + 2);
 
 <?php if ($inventoryRows === []): ?>
 <tr>
-    <td colspan="6" style="text-align:center;padding:40px;">
+    <td colspan="9" style="text-align:center;padding:40px;">
         <?= $inventoryServiceAvailable
             ? 'No inventory records found.'
             : 'Inventory records are temporarily unavailable.' ?>

@@ -23,6 +23,7 @@ if ($id !== false) {
             m.*,
             a.asset_id AS asset_business_id,
             a.asset_name AS current_asset_name,
+            a.category AS current_category,
             a.custodian AS current_custodian
          FROM maintenance m
          JOIN assets a
@@ -58,44 +59,22 @@ include "../../includes/header.php";
 
 <tr>
 <th style="width:220px;">Maintenance ID</th>
-<td>
-<?= htmlspecialchars($maintenance['maintenance_id']) ?>
-</td>
+<td><?= htmlspecialchars($maintenance['maintenance_id']) ?></td>
 </tr>
 
 <tr>
 <th>Asset ID</th>
-<td>
-<?= htmlspecialchars($maintenance['asset_business_id']) ?>
-</td>
+<td><?= htmlspecialchars($maintenance['asset_business_id']) ?></td>
 </tr>
 
 <tr>
 <th>Asset Name</th>
-<td>
-<?= htmlspecialchars($maintenance['current_asset_name']) ?>
-</td>
+<td><?= htmlspecialchars($maintenance['current_asset_name']) ?></td>
 </tr>
 
 <tr>
-<th>Maintenance Type</th>
-<td>
-<?= htmlspecialchars($maintenance['maintenance_type']) ?>
-</td>
-</tr>
-
-<tr>
-<th>Scheduled Date</th>
-<td>
-<?= htmlspecialchars($maintenance['scheduled_date'] ?? '') ?>
-</td>
-</tr>
-
-<tr>
-<th>Status</th>
-<td>
-<?= htmlspecialchars($maintenance['status']) ?>
-</td>
+<th>Category</th>
+<td><?= htmlspecialchars($maintenance['current_category'] ?? $maintenance['category_snap'] ?? '—') ?></td>
 </tr>
 
 <tr>
@@ -105,6 +84,41 @@ include "../../includes/header.php";
     ? htmlspecialchars($maintenance['current_custodian'])
     : 'Not Assigned' ?>
 </td>
+</tr>
+
+<tr>
+<th>Maintenance Type</th>
+<td><?= htmlspecialchars($maintenance['maintenance_type']) ?></td>
+</tr>
+
+<tr>
+<th>Schedule Frequency</th>
+<td><?= htmlspecialchars($maintenance['frequency'] ?? 'One-Time') ?></td>
+</tr>
+
+<tr>
+<th>Scheduled Date</th>
+<td><?= htmlspecialchars($maintenance['scheduled_date'] ?? '') ?></td>
+</tr>
+
+<tr>
+<th>Next Preventive Due Date</th>
+<td><?= !empty($maintenance['next_due_date']) ? htmlspecialchars($maintenance['next_due_date']) : '—' ?></td>
+</tr>
+
+<tr>
+<th>Assigned Technician</th>
+<td><?= !empty($maintenance['assigned_technician']) ? htmlspecialchars($maintenance['assigned_technician']) : '—' ?></td>
+</tr>
+
+<tr>
+<th>Maintenance Task Checklist</th>
+<td style="white-space:pre-line;"><?= !empty($maintenance['maintenance_checklist']) ? htmlspecialchars($maintenance['maintenance_checklist']) : '—' ?></td>
+</tr>
+
+<tr>
+<th>Status</th>
+<td><?= htmlspecialchars($maintenance['status']) ?></td>
 </tr>
 
 </table>

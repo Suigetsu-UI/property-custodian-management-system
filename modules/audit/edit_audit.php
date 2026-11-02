@@ -29,6 +29,21 @@ $pdo = getDbConnection();
 
 if ($isPost) {
 
+    $auditedLocation =
+        substr(trim($_POST['audited_location'] ?? ''), 0, 150);
+
+    $tagVerified =
+        trim($_POST['tag_verified'] ?? 'Verified Intact') ?: 'Verified Intact';
+
+    $physicalCondition =
+        trim($_POST['physical_condition'] ?? 'Good / Operational') ?: 'Good / Operational';
+
+    $custodianVerified =
+        trim($_POST['custodian_verified'] ?? 'Custodian Confirmed') ?: 'Custodian Confirmed';
+
+    $specificFindings =
+        substr(trim($_POST['specific_findings'] ?? ''), 0, 2000);
+
     $auditor =
         trim($_POST['auditor'] ?? '');
 
@@ -48,13 +63,13 @@ if ($isPost) {
         'Verified',
         'Missing',
         'Damaged',
-        'For Investigation'
+        'For Investigation',
     ];
 
     $allowedStatuses = [
         'Scheduled',
         'Ongoing',
-        'Completed'
+        'Completed',
     ];
 
     if (
@@ -78,6 +93,11 @@ if ($isPost) {
                 id,
                 asset_id,
                 audit_id,
+                audited_location,
+                tag_verified,
+                physical_condition,
+                custodian_verified,
+                specific_findings,
                 auditor,
                 audit_date,
                 result,
@@ -108,6 +128,7 @@ if ($isPost) {
                 asset_name,
                 category,
                 custodian,
+                location,
                 status
              FROM assets
              WHERE id = :id
@@ -126,6 +147,16 @@ if ($isPost) {
             );
         }
 
+        if (($asset['status'] ?? '') === 'Sold') {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_sold");
+            exit;
+        }
+
+        if ($auditedLocation === '' && !empty($asset['location'])) {
+            $auditedLocation = substr(trim((string) $asset['location']), 0, 150);
+        }
+
         /*
          * Existing session implementation refreshed the stored
          * Asset snapshot when an Audit was edited.
@@ -136,6 +167,11 @@ if ($isPost) {
                 asset_name_snap = :asset_name_snap,
                 category_snap = :category_snap,
                 custodian_snap = :custodian_snap,
+                audited_location = :audited_location,
+                tag_verified = :tag_verified,
+                physical_condition = :physical_condition,
+                custodian_verified = :custodian_verified,
+                specific_findings = :specific_findings,
                 auditor = :auditor,
                 audit_date = :audit_date,
                 result = :result,
@@ -149,12 +185,17 @@ if ($isPost) {
             'asset_name_snap' => $asset['asset_name'],
             'category_snap' => $asset['category'],
             'custodian_snap' => $asset['custodian'],
+            'audited_location' => $auditedLocation === '' ? null : $auditedLocation,
+            'tag_verified' => $tagVerified,
+            'physical_condition' => $physicalCondition,
+            'custodian_verified' => $custodianVerified,
+            'specific_findings' => $specificFindings === '' ? null : $specificFindings,
             'auditor' => $auditor,
             'audit_date' => $auditDate,
             'result' => $result,
             'remarks' => $remarks,
             'status' => $status,
-            'id' => $id
+            'id' => $id,
         ]);
 
         $activeMaintenanceStmt = $pdo->prepare(
@@ -225,37 +266,51 @@ if ($isPost) {
         }
 
         $auditChanged =
+            (string) ($existing['audited_location'] ?? '') !== $auditedLocation ||
+            (string) ($existing['tag_verified'] ?? '') !== $tagVerified ||
+            (string) ($existing['physical_condition'] ?? '') !== $physicalCondition ||
+            (string) ($existing['custodian_verified'] ?? '') !== $custodianVerified ||
+            (string) ($existing['specific_findings'] ?? '') !== $specificFindings ||
             $existing['auditor'] !== $auditor ||
             $existing['audit_date'] !== $auditDate ||
             $existing['result'] !== $result ||
             (string) ($existing['remarks'] ?? '') !== $remarks ||
             $existing['status'] !== $status;
 
+        $todayDate = currentPropertyEventDate();
+        $effectiveEventDate = $auditDate > $todayDate ? $todayDate : $auditDate;
+
         if ($auditChanged) {
-$statusChanged =
-    $existing['status'] !== $status;
+            $statusChanged =
+                $existing['status'] !== $status;
 
-$resultChanged =
-    $existing['result'] !== $result;
+            $resultChanged =
+                $existing['result'] !== $result;
 
-if ($statusChanged) {
+            if ($statusChanged) {
+                $auditEventType = match ($status) {
+                    'Ongoing' => 'Started',
+                    'Completed' => 'Completed',
+                    default => 'Scheduled',
+                };
+            } elseif ($resultChanged) {
+                $auditEventType = 'Result Changed';
+            } else {
+                $auditEventType = 'Updated';
+            }
 
-    $auditEventType = match ($status) {
-        'Ongoing' => 'Started',
-        'Completed' => 'Completed',
-        default => 'Scheduled',
-    };
-
-} elseif ($resultChanged) {
-
-    $auditEventType =
-        'Result Changed';
-
-} else {
-
-    $auditEventType =
-        'Updated';
-}
+            $eventDescription = trim(
+                implode(
+                    ' | ',
+                    array_filter([
+                        $auditedLocation !== '' ? "Location: {$auditedLocation}" : '',
+                        "Tag: {$tagVerified}",
+                        "Condition: {$physicalCondition}",
+                        $specificFindings,
+                        $remarks,
+                    ])
+                )
+            );
 
             recordPropertyEvent($pdo, [
                 'module' => 'Audit',
@@ -264,12 +319,12 @@ if ($statusChanged) {
                 'related_business_id' => $asset['asset_id'],
                 'record_name_snap' => $asset['asset_name'],
                 'category_snap' => $asset['category'],
-                'event_date' => $auditDate,
+                'event_date' => $effectiveEventDate,
                 'from_status' => $existing['status'],
                 'to_status' => $status,
                 'outcome' => $result,
                 'performed_by' => currentPropertyEventActor(),
-                'description' => $remarks,
+                'description' => $eventDescription,
             ]);
         }
 
@@ -278,7 +333,7 @@ if ($statusChanged) {
                 $pdo,
                 $asset,
                 $newAssetStatus,
-                $auditDate,
+                $effectiveEventDate,
                 $existing['audit_id'],
                 'Asset status synchronized from Audit update: ' . $result . '.'
             );
@@ -310,6 +365,7 @@ $stmt = $pdo->prepare(
         a.asset_name AS current_asset_name,
         a.category AS current_category,
         a.custodian AS current_custodian,
+        a.location AS current_location,
         a.status AS current_asset_status
      FROM audits au
      JOIN assets a
@@ -347,5 +403,7 @@ include "../../includes/header.php";
 </div>
 
 </div>
+
+<script src="<?= BASE_URL ?>assets/js/audit.js?v=<?= filemtime(__DIR__ . '/../../assets/js/audit.js') ?>"></script>
 
 <?php include "../../includes/footer.php"; ?>

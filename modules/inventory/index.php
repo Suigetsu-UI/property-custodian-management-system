@@ -7,6 +7,8 @@ $inventoryFilters = [
     'search' => substr(trim((string) ($_GET['search'] ?? '')), 0, 200),
     'category' => trim((string) ($_GET['category'] ?? '')),
     'condition' => trim((string) ($_GET['condition'] ?? '')),
+    'start_date' => trim((string) ($_GET['start_date'] ?? '')),
+    'end_date' => trim((string) ($_GET['end_date'] ?? '')),
     'page' => max(1, (int) ($_GET['page'] ?? 1)),
     'per_page' => 25,
 ];
@@ -33,7 +35,7 @@ try {
 include __DIR__ . '/../../includes/header.php';
 
 $errorMessages = [
-    'linked' => 'Cannot delete this Inventory item because one or more registered Assets are linked to it.',
+    'linked' => 'Delete Validation Blocked: Cannot delete Inventory item because one or more registered Assets are linked to this stock record.',
     'duplicate_item' => 'An Inventory item with this Asset Name and Category already exists. Please edit the existing item instead.',
     'invalid_id' => 'The Inventory ID is invalid or was not issued for this session. Please reopen Add Inventory and try again.',
     'not_found' => 'The requested Inventory record was not found.',
@@ -89,6 +91,24 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </option>
                 <?php endforeach; ?>
             </select>
+
+            <input
+                type="date"
+                id="startDateFilter"
+                name="start_date"
+                aria-label="From Date"
+                title="From Date"
+                value="<?= htmlspecialchars($inventoryFilters['start_date']) ?>"
+            >
+
+            <input
+                type="date"
+                id="endDateFilter"
+                name="end_date"
+                aria-label="To Date"
+                title="To Date"
+                value="<?= htmlspecialchars($inventoryFilters['end_date']) ?>"
+            >
 
             <button type="submit" class="btn btn-outline">Search</button>
             <a href="index.php" class="btn btn-outline">Clear Filters</a>

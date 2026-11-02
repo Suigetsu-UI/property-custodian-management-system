@@ -15,6 +15,67 @@
     var reportPeriodFields = document.querySelectorAll('[data-report-period-field]');
     var reportStartDate = document.getElementById('reportStartDate');
     var reportEndDate = document.getElementById('reportEndDate');
+    var generatedByInput = document.getElementById('reportGeneratedBy');
+    var preparedByNameInput = document.getElementById('reportPreparedByName');
+
+    if (generatedByInput && preparedByNameInput) {
+        generatedByInput.addEventListener('input', function () {
+            preparedByNameInput.value = generatedByInput.value;
+        });
+    }
+
+    function readQuickSignatoryParams() {
+        var params = {};
+        var mapping = {
+            prepared_by_name: 'quickPreparedByName',
+            prepared_by_title: 'quickPreparedByTitle',
+            verified_by_name: 'quickVerifiedByName',
+            verified_by_title: 'quickVerifiedByTitle',
+            approved_by_name: 'quickApprovedByName',
+            approved_by_title: 'quickApprovedByTitle'
+        };
+        Object.keys(mapping).forEach(function (key) {
+            var el = document.getElementById(mapping[key]);
+            if (el && el.value.trim() !== '') {
+                params[key] = el.value.trim();
+            }
+        });
+        return params;
+    }
+
+    function withQuickSignatories(rawUrl) {
+        try {
+            var urlObj = new URL(rawUrl, window.location.href);
+            var quick = readQuickSignatoryParams();
+            Object.keys(quick).forEach(function (key) {
+                urlObj.searchParams.set(key, quick[key]);
+            });
+            return urlObj.toString();
+        } catch (err) {
+            return rawUrl;
+        }
+    }
+
+    function syncQuickSignatoriesToModal() {
+        var quick = readQuickSignatoryParams();
+        var modalMap = {
+            prepared_by_name: 'reportPreparedByName',
+            prepared_by_title: 'reportPreparedByTitle',
+            verified_by_name: 'reportVerifiedByName',
+            verified_by_title: 'reportVerifiedByTitle',
+            approved_by_name: 'reportApprovedByName',
+            approved_by_title: 'reportApprovedByTitle'
+        };
+        Object.keys(modalMap).forEach(function (key) {
+            var el = document.getElementById(modalMap[key]);
+            if (el && quick[key]) {
+                el.value = quick[key];
+            }
+        });
+        if (generatedByInput && quick.prepared_by_name) {
+            generatedByInput.value = quick.prepared_by_name;
+        }
+    }
 
     function syncPeriodFields() {
         if (!reportPeriod) return;
@@ -64,7 +125,7 @@
 
     async function loadReport(url, options, reportType, opener) {
         previewTitle.textContent = reportType || 'Report Preview';
-        previewSubtitle.textContent = 'Loading current and historical report data…';
+        previewSubtitle.textContent = 'Loading period-bounded historical activity report…';
         previewBody.innerHTML = loadingMarkup();
         previewDownload.href = url.replace('view_report.php', 'download_report.php');
         modal.open(viewModal, opener);
@@ -112,11 +173,12 @@
 
         previewBody.innerHTML = content.innerHTML;
         previewSubtitle.textContent = (reportType || 'Report') +
-            (activityPeriod ? ' — activity from ' + activityPeriod : ' — current and historical data');
+            (activityPeriod ? ' — activity from ' + activityPeriod : ' — verified historical activity');
     }
 
     if (generateButton) generateButton.addEventListener('click', function () {
         generateForm.reset();
+        syncQuickSignatoriesToModal();
         syncPeriodFields();
         modal.open(generateModal, generateButton);
     });
@@ -139,9 +201,16 @@
     document.querySelectorAll('[data-report-action="view"]').forEach(function (trigger) {
         trigger.addEventListener('click', function (event) {
             event.preventDefault();
-            loadReport(trigger.href, {cache: 'no-store'}, trigger.dataset.reportType, trigger).catch(function () {
-                window.location.href = trigger.href;
+            var targetUrl = withQuickSignatories(trigger.href);
+            loadReport(targetUrl, {cache: 'no-store'}, trigger.dataset.reportType, trigger).catch(function () {
+                window.location.href = targetUrl;
             });
+        });
+    });
+
+    document.querySelectorAll('[data-report-action="download"]').forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+            trigger.href = withQuickSignatories(trigger.href);
         });
     });
 

@@ -30,14 +30,18 @@ include __DIR__ . '/../../includes/header.php';
 <div class="error-message" role="alert">Procurement service is temporarily unavailable.</div>
 <?php elseif ($procurement): ?>
 <table class="asset-table">
-<tr><th style="width:220px;">Procurement ID</th><td><?= htmlspecialchars($procurement['procurement_id']) ?></td></tr>
-<tr><th>Item Name</th><td><?= htmlspecialchars($procurement['item_name']) ?></td></tr>
+<tr><th style="width:220px;">Procurement Request ID</th><td><?= htmlspecialchars($procurement['procurement_id']) ?></td></tr>
+<tr><th>Requested Item Name</th><td><?= htmlspecialchars($procurement['item_name']) ?></td></tr>
 <tr><th>Category</th><td><?= htmlspecialchars($procurement['category']) ?></td></tr>
-<tr><th>Quantity</th><td><?= (int) $procurement['quantity'] ?></td></tr>
-<tr><th>Supplier</th><td><?= htmlspecialchars($procurement['supplier']) ?></td></tr>
+<tr><th>Brand Name</th><td><?= htmlspecialchars($procurement['brand'] ?? '—') ?></td></tr>
+<tr><th>Model</th><td><?= htmlspecialchars($procurement['model'] ?? '—') ?></td></tr>
+<tr><th>Item Specifications</th><td><?= htmlspecialchars($procurement['specifications'] ?? '—') ?></td></tr>
+<tr><th>Request Purpose / Justification</th><td><?= htmlspecialchars($procurement['purpose'] ?? '—') ?></td></tr>
+<tr><th>Quantity</th><td><?= (int) $procurement['quantity'] ?> <?= htmlspecialchars($procurement['unit'] ?? 'Unit') ?></td></tr>
+<tr><th>Preferred Supplier</th><td><?= htmlspecialchars($procurement['supplier']) ?></td></tr>
 <tr><th>Requested By</th><td><?= htmlspecialchars($procurement['requested_by'] ?? '') ?></td></tr>
 <tr><th>Request Date</th><td><?= htmlspecialchars($procurement['request_date'] ?? '') ?></td></tr>
-<tr><th>Status</th><td><?= htmlspecialchars($procurement['status']) ?></td></tr>
+<tr><th>Request Status</th><td><?= htmlspecialchars($procurement['status']) ?></td></tr>
 <tr><th>Approved By</th><td><?= !empty($procurement['approved_by']) ? htmlspecialchars($procurement['approved_by']) : 'Not Yet Approved' ?></td></tr>
 <tr><th>Approval Date</th><td><?= !empty($procurement['approval_date']) ? htmlspecialchars($procurement['approval_date']) : 'Not Yet Approved' ?></td></tr>
 <tr><th>Delivery Date</th><td><?= !empty($procurement['delivery_date']) ? htmlspecialchars($procurement['delivery_date']) : 'Not Yet Delivered' ?></td></tr>

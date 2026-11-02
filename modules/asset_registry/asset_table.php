@@ -33,8 +33,8 @@ $pageUrl = static function (int $page) use ($assetFilters): string {
     Showing <?= $firstRecord ?>–<?= $lastRecord ?> of <?= $totalRecords ?> Assets
 </div>
 
-<div class="pcms-table-scroll" role="region" aria-label="Asset Registry records" tabindex="0">
-<table class="asset-table" id="assetTable">
+<div class="pcms-table-scroll pcms-card-table-shell" role="region" aria-label="Asset Registry records" tabindex="0">
+<table class="asset-table pcms-mobile-card-table" id="assetTable">
 <thead>
 <tr>
     <th>Asset ID</th>
@@ -50,7 +50,14 @@ $pageUrl = static function (int $page) use ($assetFilters): string {
 <tbody>
 
 <?php foreach ($assetRows as $asset): ?>
-<?php $status = $asset['status'] ?? 'Available'; ?>
+<?php
+$status = $asset['status'] ?? 'Available';
+$deleteConfirmMsg = sprintf(
+    "Delete Registered Asset %s (%s)?\n\nInstitutional Delete Validation Policy:\nAssigned Assets, Assets under Maintenance, Lost/Sold Assets, or Assets with Maintenance/Audit/Disposition history cannot be deleted. Eligible deletion restores 1 stock unit to Inventory.",
+    (string) ($asset['asset_id'] ?? ''),
+    (string) ($asset['asset_name'] ?? '')
+);
+?>
 <tr class="asset-row" data-asset-id="<?= htmlspecialchars($asset['asset_id']) ?>">
     <td><?= htmlspecialchars($asset['asset_id']) ?></td>
     <td><?= htmlspecialchars($asset['asset_name']) ?></td>
@@ -60,6 +67,9 @@ $pageUrl = static function (int $page) use ($assetFilters): string {
         <span class="pcms-lifecycle-badge" data-lifecycle="<?= htmlspecialchars((string) ($asset['lifecycle'] ?? '')) ?>">
             <?= htmlspecialchars((string) ($asset['lifecycle'] ?? 'Not configured')) ?>
         </span>
+        <?php if (($asset['lifecycle_usage_percent'] ?? null) !== null): ?>
+        <br><small><?= htmlspecialchars(number_format((float) $asset['lifecycle_usage_percent'], 1)) ?>% of useful life</small>
+        <?php endif; ?>
     </td>
     <td><?= !empty($asset['custodian'])
         ? htmlspecialchars($asset['custodian'])
@@ -67,9 +77,14 @@ $pageUrl = static function (int $page) use ($assetFilters): string {
     <td class="asset-status"><?= htmlspecialchars($status) ?></td>
     <td>
         <a href="view_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-primary" data-asset-action="view">View</a>
+        <?php if ($status !== 'Sold'): ?>
         <a href="edit_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-warning" data-asset-action="edit">Edit</a>
+        <?php endif; ?>
+        <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline">Disposition</a>
 
-        <?php if ($status === 'Under Maintenance'): ?>
+        <?php if ($status === 'Sold'): ?>
+        <span>Terminal — Sold</span>
+        <?php elseif ($status === 'Under Maintenance'): ?>
         <span>Locked — Under Maintenance</span>
         <?php elseif ($status === 'Lost'): ?>
         <span>Locked — Marked Lost (Pending Audit Resolution)</span>
@@ -79,19 +94,14 @@ $pageUrl = static function (int $page) use ($assetFilters): string {
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
             <button type="submit" class="btn btn-warning">Return Asset</button>
         </form>
-        <form method="POST" action="delete_asset.php" class="pcms-inline-action" onsubmit="return confirm('Are you sure you want to delete this Asset?');">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-            <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
-            <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
         <?php else: ?>
         <a href="assign_custodian.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-success" data-asset-action="assign">Assign</a>
-        <form method="POST" action="delete_asset.php" class="pcms-inline-action" onsubmit="return confirm('Are you sure you want to delete this Asset?');">
+        <?php endif; ?>
+        <form method="POST" action="delete_asset.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
             <button type="submit" class="btn btn-danger">Delete</button>
         </form>
-        <?php endif; ?>
     </td>
 </tr>
 <?php endforeach; ?>

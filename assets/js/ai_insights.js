@@ -46,6 +46,20 @@
         return modalApi && value ? modalApi.date(value) : (value || '—');
     }
 
+    function formatCurrency(value, fallback) {
+        if (value === null || value === undefined || value === '') {
+            return fallback !== undefined ? fallback : '—';
+        }
+        var amount = Number(value);
+        if (!Number.isFinite(amount)) {
+            return fallback !== undefined ? fallback : String(value);
+        }
+        return '₱' + amount.toLocaleString('en-PH', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
     function renderCoverage(coverage) {
         var container = document.getElementById('aiCoverageSignals');
         if (!container) return;
@@ -159,6 +173,32 @@
             levelBadge.dataset.level = analysis.level.toLowerCase();
         }
 
+        var dep = analysis.depreciation || {};
+        var depStatus = dep.status || 'Cost Not Recorded';
+        var depBadge = document.getElementById('aiDepreciationStatusBadge');
+        if (depBadge) {
+            depBadge.textContent = depStatus;
+            depBadge.dataset.depreciation = depStatus.toLowerCase().replace(/\s+/g, '-');
+        }
+        setText('aiDepreciationPurchaseCost', (dep.purchase_cost !== null && dep.purchase_cost !== undefined && Number(dep.purchase_cost) > 0)
+            ? formatCurrency(dep.purchase_cost)
+            : 'Cost Not Recorded');
+        setText('aiDepreciationMonthly', (dep.monthly_depreciation !== null && dep.monthly_depreciation !== undefined)
+            ? formatCurrency(dep.monthly_depreciation) + '/mo'
+            : depStatus);
+        setText('aiDepreciationAccumulated', (dep.accumulated_depreciation !== null && dep.accumulated_depreciation !== undefined)
+            ? formatCurrency(dep.accumulated_depreciation) + (dep.depreciation_rate_percent !== null && dep.depreciation_rate_percent !== undefined ? ' (' + dep.depreciation_rate_percent + '%)' : '')
+            : depStatus);
+        setText('aiDepreciationBookValue', (dep.current_book_value !== null && dep.current_book_value !== undefined)
+            ? formatCurrency(dep.current_book_value)
+            : depStatus);
+        setText('aiDepreciationRetention', (dep.retention_rate_percent !== null && dep.retention_rate_percent !== undefined)
+            ? dep.retention_rate_percent + '% retained'
+            : '—');
+        var ageLabel = (dep.age_months !== null && dep.age_months !== undefined) ? dep.age_months + ' mos age' : 'Age unrecorded';
+        var lifeLabel = (dep.useful_life_months !== null && dep.useful_life_months !== undefined) ? dep.useful_life_months + ' mos useful life' : 'Useful life unconfigured';
+        setText('aiDepreciationUsefulLife', ageLabel + ' / ' + lifeLabel);
+
         var floor = analysis.priority_floor || {};
         var floorSection = document.getElementById('aiPriorityFloorSection');
         if (floorSection) floorSection.hidden = !floor.required;
@@ -180,7 +220,7 @@
 
         var viewAsset = document.getElementById('aiViewAsset');
         var viewMaintenance = document.getElementById('aiViewMaintenance');
-        if (viewAsset) viewAsset.href = '../asset_registry/view_asset.php?id=' + encodeURIComponent(analysis.asset_internal_id);
+        if (viewAsset) viewAsset.href = '../asset_registry/view_asset.php?asset_id=' + encodeURIComponent(analysis.asset_id);
         if (viewMaintenance) viewMaintenance.href = '../maintenance/index.php?search=' + encodeURIComponent(analysis.asset_id);
         modalApi.open(analysisModal, trigger);
     }
@@ -208,12 +248,16 @@
     function comparisonCard(analysis) {
         var card = document.createElement('article');
         var heading = document.createElement('h3');
+        var dep = analysis.depreciation || {};
         heading.textContent = analysis.asset_id + ' — ' + analysis.asset_name;
         card.appendChild(heading);
         [
             ['Attention Score', analysis.score + ' / 100'],
             ['Level', analysis.level],
             ['Main reason for attention', analysis.presentation.concern.label],
+            ['Purchase Cost', (dep.purchase_cost !== null && dep.purchase_cost !== undefined && Number(dep.purchase_cost) > 0) ? formatCurrency(dep.purchase_cost) : 'Cost Not Recorded'],
+            ['Current Book Value', (dep.current_book_value !== null && dep.current_book_value !== undefined) ? formatCurrency(dep.current_book_value) : (dep.status || '—')],
+            ['Depreciation Status', dep.status || 'Cost Not Recorded'],
             ['Available history', analysis.presentation.coverage.label],
             ['Maintenance history', analysis.presentation.maintenance_label],
             ['Recent Audit history', analysis.presentation.audit_label]

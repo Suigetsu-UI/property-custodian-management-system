@@ -76,6 +76,8 @@ GRANT SELECT, UPDATE ON public.asset_lifecycle_settings
     TO pcms_property_core_service;
 GRANT SELECT, INSERT, UPDATE ON public.asset_category_useful_life
     TO pcms_property_core_service;
+GRANT SELECT ON public.asset_category_useful_life
+    TO pcms_app;
 GRANT SELECT, INSERT ON public.asset_lifecycle_config_events
     TO pcms_property_core_service;
 GRANT USAGE, SELECT ON SEQUENCE
@@ -103,6 +105,13 @@ DROP POLICY IF EXISTS property_core_useful_life_select
 CREATE POLICY property_core_useful_life_select
     ON public.asset_category_useful_life
     FOR SELECT TO pcms_property_core_service
+    USING (true);
+
+DROP POLICY IF EXISTS pcms_app_useful_life_select
+    ON public.asset_category_useful_life;
+CREATE POLICY pcms_app_useful_life_select
+    ON public.asset_category_useful_life
+    FOR SELECT TO pcms_app
     USING (true);
 
 DROP POLICY IF EXISTS property_core_useful_life_insert

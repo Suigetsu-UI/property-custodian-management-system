@@ -16,6 +16,11 @@ try {
     exit;
 }
 
+if (($asset['status'] ?? '') === 'Sold') {
+    header('Location: index.php?error=sold');
+    exit;
+}
+
 $categories = ['Computer', 'Furniture', 'Laboratory Equipment', 'Office Equipment', 'Electronics'];
 if (!in_array($asset['category'] ?? '', $categories, true)) {
     $categories[] = (string) ($asset['category'] ?? '');
@@ -36,6 +41,7 @@ include __DIR__ . '/../../includes/header.php';
             <?php foreach (['brand' => 'Brand', 'model' => 'Model', 'serial_number' => 'Serial Number', 'supplier' => 'Supplier', 'location' => 'Location'] as $field => $label): ?>
             <div class="form-row"><label><?= htmlspecialchars($label) ?></label><input type="text" name="<?= htmlspecialchars($field) ?>" value="<?= htmlspecialchars($asset[$field] ?? '') ?>"></div>
             <?php endforeach; ?>
+            <div class="form-row"><label>Item Specifications</label><textarea name="specifications" rows="3"><?= htmlspecialchars($asset['specifications'] ?? '') ?></textarea></div>
             <div class="form-row"><label>Remarks</label><textarea name="remarks"><?= htmlspecialchars($asset['remarks'] ?? '') ?></textarea></div>
             <br><button class="btn btn-primary" type="submit">Update Asset</button> <a href="index.php" class="btn btn-outline">Cancel</a>
         </form>

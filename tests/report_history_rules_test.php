@@ -91,6 +91,31 @@ assertReportHistory(
     !preg_match('/generate(?:Procurement|Inventory|Asset|Maintenance|Audit|FullSystem)Summary\s*\(/', $downloadSource),
     'Report renderers must not query current business records for inclusion.'
 );
+assertReportHistory(
+    str_contains($viewSource, 'buildReportSignatories') &&
+    str_contains($downloadSource, 'buildReportSignatories') &&
+    str_contains($viewSource, 'Report Validity') &&
+    str_contains($downloadSource, 'REPORT VALIDITY & OFFICIAL SIGNATORIES'),
+    'Report renderers must include official report validity and signatory sections.'
+);
+
+$signatories = buildReportSignatories([
+    'report_type' => 'Asset Report',
+    'start_date' => '2026-09-01',
+    'end_date' => '2026-09-30',
+], [
+    'name' => 'Test Administrator',
+    'role' => 'Administrator',
+]);
+assertReportHistory(
+    $signatories['institution_name'] === 'ST. AGNES ACADEMY OF CALOOCAN' &&
+    $signatories['prepared_by_name'] === 'Test Administrator' &&
+    $signatories['prepared_by_title'] === 'Administrator' &&
+    $signatories['verified_by_title'] === 'Property Custodian' &&
+    $signatories['approved_by_title'] === 'School Director / Principal' &&
+    str_starts_with($signatories['control_number'], 'SAAC-PCMS-RPT-'),
+    'buildReportSignatories must return deterministic institutional signatory metadata.'
+);
 
 $propertyCoreSource = file_get_contents(
     __DIR__ . '/../services/property_core/src/PropertyCoreRepository.php'

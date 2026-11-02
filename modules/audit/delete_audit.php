@@ -55,6 +55,12 @@ try {
         exit;
     }
 
+    if (in_array($audit['status'] ?? '', ['Ongoing', 'Completed'], true)) {
+        $pdo->rollBack();
+        header("Location: index.php?error=delete_forbidden");
+        exit;
+    }
+
     $assetStmt = $pdo->prepare(
         "SELECT
             id,
@@ -78,6 +84,12 @@ try {
         throw new RuntimeException(
             'AUDIT_ASSET_MISSING'
         );
+    }
+
+    if (($asset['status'] ?? '') === 'Sold') {
+        $pdo->rollBack();
+        header("Location: index.php?error=asset_sold");
+        exit;
     }
 
     $delete = $pdo->prepare(

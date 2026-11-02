@@ -53,10 +53,15 @@ include __DIR__ . '/../../includes/header.php';
         <?php if ($inventory): ?>
         <table class="asset-table">
             <tr><th style="width:220px;">Inventory ID</th><td><?= htmlspecialchars($inventory['inventory_id']) ?></td></tr>
-            <tr><th>Asset Name</th><td><?= htmlspecialchars($inventory['asset_name']) ?></td></tr>
+            <tr><th>Item / Asset Name</th><td><?= htmlspecialchars($inventory['asset_name']) ?></td></tr>
             <tr><th>Category</th><td><?= htmlspecialchars($inventory['category']) ?></td></tr>
+            <tr><th>Brand</th><td><?= htmlspecialchars($inventory['brand'] ?? '—') ?></td></tr>
+            <tr><th>Model</th><td><?= htmlspecialchars($inventory['model'] ?? '—') ?></td></tr>
+            <tr><th>Item Specifications</th><td><?= htmlspecialchars($inventory['specifications'] ?? '—') ?></td></tr>
             <tr><th>Quantity</th><td><?= (int) $inventory['quantity'] ?></td></tr>
+            <tr><th>Unit of Measure</th><td><?= htmlspecialchars($inventory['unit'] ?? 'Unit') ?></td></tr>
             <tr><th>Condition</th><td><?= htmlspecialchars($inventory['condition']) ?></td></tr>
+            <tr><th>Date Added</th><td><?= htmlspecialchars($inventory['created_date'] ?? substr((string) ($inventory['created_at'] ?? ''), 0, 10)) ?></td></tr>
         </table>
         <?php else: ?>
         <p><?= $errorKey === 'service_unavailable'

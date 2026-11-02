@@ -13,7 +13,8 @@ final class ProcurementRepository implements ProcurementStore
     ];
 
     private const RECORD_COLUMNS =
-        'id, procurement_id, item_name, category, quantity, supplier, ' .
+        'id, procurement_id, item_name, category, brand, model, ' .
+        'specifications, unit, purpose, quantity, supplier, ' .
         'requested_by, request_date, status, approved_by, approval_date, ' .
         'delivery_date, remarks, delivered_quantity, created_at, updated_at';
 
@@ -49,6 +50,10 @@ final class ProcurementRepository implements ProcurementStore
                 OR lower(item_name) LIKE :search
                 OR lower(supplier) LIKE :search
                 OR lower(category) LIKE :search
+                OR lower(COALESCE(brand, '')) LIKE :search
+                OR lower(COALESCE(model, '')) LIKE :search
+                OR lower(COALESCE(specifications, '')) LIKE :search
+                OR lower(COALESCE(purpose, '')) LIKE :search
                 OR lower(COALESCE(requested_by, '')) LIKE :search
             )";
             $normalizedSearch = function_exists('mb_strtolower')
@@ -200,18 +205,21 @@ final class ProcurementRepository implements ProcurementStore
                 $this->adjustInventoryStock(
                     $record['item_name'],
                     $record['category'],
-                    $record['quantity']
+                    $record['quantity'],
+                    $record
                 );
                 $deliveredQuantity = $record['quantity'];
             }
 
             $statement = $this->pdo->prepare(
                 "INSERT INTO procurement (
-                    procurement_id, item_name, category, quantity, supplier,
+                    procurement_id, item_name, category, brand, model,
+                    specifications, unit, purpose, quantity, supplier,
                     requested_by, request_date, status, approved_by,
                     approval_date, delivery_date, remarks, delivered_quantity
                  ) VALUES (
-                    :procurement_id, :item_name, :category, :quantity, :supplier,
+                    :procurement_id, :item_name, :category, :brand, :model,
+                    :specifications, :unit, :purpose, :quantity, :supplier,
                     :requested_by, :request_date, :status, :approved_by,
                     :approval_date, :delivery_date, :remarks,
                     :delivered_quantity
@@ -289,7 +297,8 @@ final class ProcurementRepository implements ProcurementStore
         try {
             $this->pdo->beginTransaction();
             $statement = $this->pdo->prepare(
-                "SELECT procurement_id, item_name, category, quantity,
+                "SELECT procurement_id, item_name, category, brand, model,
+                        specifications, unit, purpose, quantity,
                         supplier, requested_by, request_date, status,
                         approved_by, approval_date, delivery_date, remarks,
                         delivered_quantity
@@ -343,7 +352,8 @@ final class ProcurementRepository implements ProcurementStore
                     $oldDelivered,
                     $record['item_name'],
                     $record['category'],
-                    $record['quantity']
+                    $record['quantity'],
+                    $record
                 );
                 $newDelivered = $record['quantity'];
                 $sameItem =
@@ -389,6 +399,11 @@ final class ProcurementRepository implements ProcurementStore
                 "UPDATE procurement SET
                     item_name = :item_name,
                     category = :category,
+                    brand = :brand,
+                    model = :model,
+                    specifications = :specifications,
+                    unit = :unit,
+                    purpose = :purpose,
                     quantity = :quantity,
                     supplier = :supplier,
                     requested_by = :requested_by,
@@ -405,6 +420,11 @@ final class ProcurementRepository implements ProcurementStore
             $update->execute([
                 'item_name' => $record['item_name'],
                 'category' => $record['category'],
+                'brand' => $record['brand'],
+                'model' => $record['model'],
+                'specifications' => $record['specifications'],
+                'unit' => $record['unit'],
+                'purpose' => $record['purpose'],
                 'quantity' => $record['quantity'],
                 'supplier' => $record['supplier'],
                 'requested_by' => $record['requested_by'],
@@ -474,6 +494,14 @@ final class ProcurementRepository implements ProcurementStore
                 throw new ProcurementDomainException(
                     'DELIVERED_PROCUREMENT_DELETE_FORBIDDEN',
                     'A delivered procurement record cannot be deleted.',
+                    409
+                );
+            }
+
+            if (in_array((string) ($record['status'] ?? ''), ['Approved', 'Delivered'], true)) {
+                throw new ProcurementDomainException(
+                    'PROCUREMENT_DELETE_FORBIDDEN',
+                    'Delete Validation Failed: Approved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history.',
                     409
                 );
             }
@@ -582,9 +610,21 @@ final class ProcurementRepository implements ProcurementStore
             $input['quantity'] ?? null,
             FILTER_VALIDATE_INT
         );
+        $unit = $this->optionalString($input['unit'] ?? null, 50) ?? 'Unit';
         $record = [
             'item_name' => trim((string) ($input['item_name'] ?? '')),
             'category' => trim((string) ($input['category'] ?? '')),
+            'brand' => $this->optionalString($input['brand'] ?? null, 100),
+            'model' => $this->optionalString($input['model'] ?? null, 100),
+            'specifications' => $this->optionalString(
+                $input['specifications'] ?? null,
+                2000
+            ),
+            'unit' => $unit,
+            'purpose' => $this->optionalString(
+                $input['purpose'] ?? null,
+                2000
+            ),
             'quantity' => $quantity === false ? 0 : (int) $quantity,
             'supplier' => trim((string) ($input['supplier'] ?? '')),
             'requested_by' => $this->nullableString($input['requested_by'] ?? null),
@@ -630,6 +670,29 @@ final class ProcurementRepository implements ProcurementStore
         return $record;
     }
 
+    private function optionalString(mixed $value, int $maximum): ?string
+    {
+        $value = trim((string) ($value ?? ''));
+
+        if ($value === '') {
+            return null;
+        }
+
+        $length = function_exists('mb_strlen')
+            ? mb_strlen($value, 'UTF-8')
+            : strlen($value);
+
+        if ($length > $maximum) {
+            throw new ProcurementDomainException(
+                'INVALID_PROCUREMENT_INPUT',
+                'One or more Procurement fields exceed their allowed length.',
+                422
+            );
+        }
+
+        return $value;
+    }
+
     private function nullableString(mixed $value): ?string
     {
         $value = trim((string) ($value ?? ''));
@@ -669,20 +732,37 @@ final class ProcurementRepository implements ProcurementStore
         $record['id'] = (int) $record['id'];
         $record['quantity'] = (int) $record['quantity'];
         $record['delivered_quantity'] = (int) $record['delivered_quantity'];
+        $record['brand'] = $record['brand'] ?? null;
+        $record['model'] = $record['model'] ?? null;
+        $record['specifications'] = $record['specifications'] ?? null;
+        $record['unit'] = isset($record['unit']) &&
+            trim((string) $record['unit']) !== ''
+                ? (string) $record['unit']
+                : 'Unit';
+        $record['purpose'] = $record['purpose'] ?? null;
         return $record;
     }
 
     private function adjustInventoryStock(
         string $assetName,
         string $category,
-        int $delta
+        int $delta,
+        array $details = []
     ): void {
         if ($delta === 0) {
             return;
         }
 
+        $brand = $this->nullableString($details['brand'] ?? null);
+        $model = $this->nullableString($details['model'] ?? null);
+        $specifications = $this->nullableString(
+            $details['specifications'] ?? null
+        );
+        $unit = $this->nullableString($details['unit'] ?? null) ?? 'Unit';
+
         $select = $this->pdo->prepare(
-            "SELECT id, quantity FROM inventory
+            "SELECT id, quantity, brand, model, specifications, unit
+             FROM inventory
              WHERE lower(asset_name) = lower(:asset_name)
                AND lower(category) = lower(:category)
              FOR UPDATE"
@@ -705,10 +785,24 @@ final class ProcurementRepository implements ProcurementStore
             }
 
             $update = $this->pdo->prepare(
-                'UPDATE inventory SET quantity = :quantity, updated_at = now() WHERE id = :id'
+                "UPDATE inventory SET
+                    quantity = :quantity,
+                    brand = :brand,
+                    model = :model,
+                    specifications = :specifications,
+                    unit = :unit,
+                    updated_at = now()
+                 WHERE id = :id"
             );
             $update->execute([
                 'quantity' => $newQuantity,
+                'brand' => $brand ?? ($row['brand'] ?? null),
+                'model' => $model ?? ($row['model'] ?? null),
+                'specifications' => $specifications ??
+                    ($row['specifications'] ?? null),
+                'unit' => $unit !== ''
+                    ? $unit
+                    : (($row['unit'] ?? null) ?: 'Unit'),
                 'id' => $row['id'],
             ]);
             return;
@@ -733,15 +827,21 @@ final class ProcurementRepository implements ProcurementStore
         );
         $insert = $this->pdo->prepare(
             "INSERT INTO inventory (
-                inventory_id, asset_name, category, quantity, condition
+                inventory_id, asset_name, category, brand, model,
+                specifications, unit, quantity, condition
              ) VALUES (
-                :inventory_id, :asset_name, :category, :quantity, 'Good'
+                :inventory_id, :asset_name, :category, :brand, :model,
+                :specifications, :unit, :quantity, 'Good'
              ) ON CONFLICT DO NOTHING RETURNING id"
         );
         $insert->execute([
             'inventory_id' => $inventoryId,
             'asset_name' => $assetName,
             'category' => $category,
+            'brand' => $brand,
+            'model' => $model,
+            'specifications' => $specifications,
+            'unit' => $unit,
             'quantity' => $delta,
         ]);
 
@@ -760,10 +860,24 @@ final class ProcurementRepository implements ProcurementStore
         }
 
         $update = $this->pdo->prepare(
-            'UPDATE inventory SET quantity = :quantity, updated_at = now() WHERE id = :id'
+            "UPDATE inventory SET
+                quantity = :quantity,
+                brand = :brand,
+                model = :model,
+                specifications = :specifications,
+                unit = :unit,
+                updated_at = now()
+             WHERE id = :id"
         );
         $update->execute([
             'quantity' => (int) $row['quantity'] + $delta,
+            'brand' => $brand ?? ($row['brand'] ?? null),
+            'model' => $model ?? ($row['model'] ?? null),
+            'specifications' => $specifications ??
+                ($row['specifications'] ?? null),
+            'unit' => $unit !== ''
+                ? $unit
+                : (($row['unit'] ?? null) ?: 'Unit'),
             'id' => $row['id'],
         ]);
     }
@@ -774,7 +888,8 @@ final class ProcurementRepository implements ProcurementStore
         int $oldQuantity,
         string $newName,
         string $newCategory,
-        int $newQuantity
+        int $newQuantity,
+        array $details = []
     ): void {
         if (
             strcasecmp($oldName, $newName) === 0 &&
@@ -783,7 +898,8 @@ final class ProcurementRepository implements ProcurementStore
             $this->adjustInventoryStock(
                 $newName,
                 $newCategory,
-                $newQuantity - $oldQuantity
+                $newQuantity - $oldQuantity,
+                $details
             );
             return;
         }
@@ -799,7 +915,8 @@ final class ProcurementRepository implements ProcurementStore
                 : strcasecmp($left['category'], $right['category']);
         });
         $select = $this->pdo->prepare(
-            "SELECT id, quantity FROM inventory
+            "SELECT id, quantity, brand, model, specifications, unit
+             FROM inventory
              WHERE lower(asset_name) = lower(:asset_name)
                AND lower(category) = lower(:category)
              FOR UPDATE"
@@ -837,17 +954,42 @@ final class ProcurementRepository implements ProcurementStore
         }
 
         if ($rows['new']) {
+            $brand = $this->nullableString($details['brand'] ?? null);
+            $model = $this->nullableString($details['model'] ?? null);
+            $specifications = $this->nullableString(
+                $details['specifications'] ?? null
+            );
+            $unit = $this->nullableString($details['unit'] ?? null) ?? 'Unit';
             $update = $this->pdo->prepare(
-                'UPDATE inventory SET quantity = :quantity, updated_at = now() WHERE id = :id'
+                "UPDATE inventory SET
+                    quantity = :quantity,
+                    brand = :brand,
+                    model = :model,
+                    specifications = :specifications,
+                    unit = :unit,
+                    updated_at = now()
+                 WHERE id = :id"
             );
             $update->execute([
                 'quantity' => (int) $rows['new']['quantity'] + $newQuantity,
+                'brand' => $brand ?? ($rows['new']['brand'] ?? null),
+                'model' => $model ?? ($rows['new']['model'] ?? null),
+                'specifications' => $specifications ??
+                    ($rows['new']['specifications'] ?? null),
+                'unit' => $unit !== ''
+                    ? $unit
+                    : (($rows['new']['unit'] ?? null) ?: 'Unit'),
                 'id' => $rows['new']['id'],
             ]);
             return;
         }
 
-        $this->adjustInventoryStock($newName, $newCategory, $newQuantity);
+        $this->adjustInventoryStock(
+            $newName,
+            $newCategory,
+            $newQuantity,
+            $details
+        );
     }
 
     private function recordStatusEvent(

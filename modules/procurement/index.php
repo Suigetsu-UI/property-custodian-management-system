@@ -33,7 +33,8 @@ try {
 include __DIR__ . '/../../includes/header.php';
 
 $errorMessages = [
-    'delivered' => 'This procurement record has already updated Inventory and cannot be deleted. Adjust the linked Inventory item manually if a reversal is required.',
+    'delivered' => 'Delete Validation Failed: Approved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history.',
+    'delete_forbidden' => 'Delete Validation Failed: Approved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history.',
     'invalid_status' => 'That status change is not allowed for this procurement record.',
     'delivery_date' => 'A Delivery Date is required when Procurement status is Delivered.',
     'inventory_negative' => 'This change would reduce Inventory below zero. No changes were made.',
@@ -50,6 +51,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
 
     <div class="main-content">
         <h1>Procurement Management</h1>
+        <p class="section-heading" style="margin-top:4px;color:#4b5563;">Procurement Request &amp; Acquisition Coordination</p>
         <hr>
         <br>
 
@@ -100,7 +102,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 class="btn btn-primary"
                 <?= !$procurementServiceAvailable ? 'disabled' : '' ?>
             >
-                Add Procurement
+                New Procurement Request
             </button>
         </form>
 
@@ -111,5 +113,5 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     </div>
 </div>
 
-<script src="<?= BASE_URL ?>assets/js/procurement.js"></script>
+<script src="<?= BASE_URL ?>assets/js/procurement.js?v=<?= filemtime(__DIR__ . '/../../assets/js/procurement.js') ?>"></script>
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

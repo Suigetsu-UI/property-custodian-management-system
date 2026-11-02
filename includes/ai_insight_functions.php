@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../services/property_core/src/AssetLifecycleCalculator.php';
+
 /*
 |--------------------------------------------------------------------------
 | AI-Assisted Asset Attention
@@ -658,6 +660,32 @@ function scoreAssetAttention(
     ];
 }
 
+function calculateAiAssetDepreciation(
+    array $asset,
+    string $analysisDate
+): array {
+    $analysis = parseAiInsightDate($analysisDate);
+    $purchaseCost = array_key_exists('purchase_cost', $asset) &&
+        $asset['purchase_cost'] !== null &&
+        $asset['purchase_cost'] !== ''
+            ? (float) $asset['purchase_cost']
+            : null;
+    $usefulLifeMonths = array_key_exists('useful_life_months', $asset) &&
+        $asset['useful_life_months'] !== null &&
+        $asset['useful_life_months'] !== ''
+            ? (int) $asset['useful_life_months']
+            : null;
+
+    return AssetLifecycleCalculator::calculateDepreciation(
+        $purchaseCost,
+        isset($asset['acquisition_date'])
+            ? (string) $asset['acquisition_date']
+            : null,
+        $usefulLifeMonths,
+        $analysis
+    );
+}
+
 function loadAiInsightEvidence(
     PDO $pdo,
     string $analysisDate
@@ -677,12 +705,42 @@ function loadAiInsightEvidence(
             brand,
             model,
             acquisition_date,
+            purchase_cost,
             custodian,
             status
          FROM assets
+         WHERE status <> 'Sold'
          ORDER BY asset_id"
     );
     $assets = $assetStatement->fetchAll();
+
+    $categoryUsefulLife = [];
+    $usefulLifeStatement = $pdo->query(
+        "SELECT
+            category,
+            useful_life_months
+         FROM asset_category_useful_life
+         ORDER BY id"
+    );
+    foreach ($usefulLifeStatement->fetchAll() as $policyRow) {
+        $categoryKey = strtolower(trim((string) ($policyRow['category'] ?? '')));
+        if ($categoryKey !== '') {
+            $categoryUsefulLife[$categoryKey] =
+                (int) $policyRow['useful_life_months'];
+        }
+    }
+
+    foreach ($assets as &$assetRow) {
+        $assetRow['purchase_cost'] =
+            array_key_exists('purchase_cost', $assetRow) &&
+            $assetRow['purchase_cost'] !== null
+                ? (float) $assetRow['purchase_cost']
+                : null;
+        $categoryKey = strtolower(trim((string) ($assetRow['category'] ?? '')));
+        $assetRow['useful_life_months'] =
+            $categoryUsefulLife[$categoryKey] ?? null;
+    }
+    unset($assetRow);
 
     $maintenanceStatement = $pdo->query(
         "SELECT
@@ -778,6 +836,7 @@ function loadAiInsightEvidence(
 
     return [
         'assets' => $assets,
+        'category_useful_life' => $categoryUsefulLife,
         'maintenance_by_asset' => $maintenanceByAsset,
         'audits_by_asset' => $auditsByAsset,
         'events_by_asset' => $eventsByAsset,
@@ -789,9 +848,15 @@ function buildAiInsightAnalyses(
     string $analysisDate
 ): array {
     $analyses = [];
+    $categoryUsefulLife = $evidence['category_useful_life'] ?? [];
 
     foreach ($evidence['assets'] ?? [] as $asset) {
         $internalId = (int) $asset['id'];
+        if (!array_key_exists('useful_life_months', $asset)) {
+            $categoryKey = strtolower(trim((string) ($asset['category'] ?? '')));
+            $asset['useful_life_months'] =
+                $categoryUsefulLife[$categoryKey] ?? null;
+        }
         $analysis = scoreAssetAttention(
             $asset,
             $evidence['maintenance_by_asset'][$internalId] ?? [],
@@ -799,6 +864,7 @@ function buildAiInsightAnalyses(
             $evidence['events_by_asset'][$internalId] ?? [],
             $analysisDate
         );
+        $depreciation = calculateAiAssetDepreciation($asset, $analysisDate);
 
         $analyses[] = array_merge(
             $analysis,
@@ -811,6 +877,9 @@ function buildAiInsightAnalyses(
                 'model' => $asset['model'],
                 'custodian' => $asset['custodian'],
                 'current_status' => $asset['status'],
+                'purchase_cost' => $depreciation['purchase_cost'],
+                'useful_life_months' => $depreciation['useful_life_months'],
+                'depreciation' => $depreciation,
             ]
         );
     }

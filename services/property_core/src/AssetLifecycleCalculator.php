@@ -91,4 +91,90 @@ final class AssetLifecycleCalculator
 
         return $years . 'y ' . $remainingMonths . 'm';
     }
+
+    public static function calculateDepreciation(
+        ?float $purchaseCost,
+        ?string $acquisitionDate,
+        ?int $usefulLifeMonths,
+        ?DateTimeImmutable $asOf = null
+    ): array {
+        $ageMonths = self::ageInMonths($acquisitionDate, $asOf);
+
+        if ($purchaseCost === null || $purchaseCost <= 0) {
+            return [
+                'status' => 'Cost Not Recorded',
+                'purchase_cost' => $purchaseCost,
+                'age_months' => $ageMonths,
+                'useful_life_months' => $usefulLifeMonths,
+                'monthly_depreciation' => null,
+                'accumulated_depreciation' => null,
+                'current_book_value' => null,
+                'depreciation_rate_percent' => null,
+                'retention_rate_percent' => null,
+            ];
+        }
+
+        if ($ageMonths === null) {
+            return [
+                'status' => 'Age Not Recorded',
+                'purchase_cost' => round($purchaseCost, 2),
+                'age_months' => null,
+                'useful_life_months' => $usefulLifeMonths,
+                'monthly_depreciation' => null,
+                'accumulated_depreciation' => null,
+                'current_book_value' => null,
+                'depreciation_rate_percent' => null,
+                'retention_rate_percent' => null,
+            ];
+        }
+
+        if ($usefulLifeMonths === null || $usefulLifeMonths < 1) {
+            return [
+                'status' => 'Useful Life Not Configured',
+                'purchase_cost' => round($purchaseCost, 2),
+                'age_months' => $ageMonths,
+                'useful_life_months' => $usefulLifeMonths,
+                'monthly_depreciation' => null,
+                'accumulated_depreciation' => null,
+                'current_book_value' => null,
+                'depreciation_rate_percent' => null,
+                'retention_rate_percent' => null,
+            ];
+        }
+
+        $monthlyDepreciation = round($purchaseCost / $usefulLifeMonths, 2);
+        $rawAccumulated = ($purchaseCost / $usefulLifeMonths) * $ageMonths;
+        $accumulatedDepreciation = round(
+            min($purchaseCost, max(0.0, $rawAccumulated)),
+            2
+        );
+        $currentBookValue = round(
+            max(0.0, $purchaseCost - $accumulatedDepreciation),
+            2
+        );
+        $depreciationRatePercent = (int) min(
+            100,
+            max(0, round(($accumulatedDepreciation / $purchaseCost) * 100))
+        );
+        $retentionRatePercent = 100 - $depreciationRatePercent;
+
+        $status = match (true) {
+            $depreciationRatePercent >= 100 => 'Fully Depreciated',
+            $depreciationRatePercent >= 80 => 'Near Full Depreciation',
+            $depreciationRatePercent >= 50 => 'Moderate Depreciation',
+            default => 'High Value Retention',
+        };
+
+        return [
+            'status' => $status,
+            'purchase_cost' => round($purchaseCost, 2),
+            'age_months' => $ageMonths,
+            'useful_life_months' => $usefulLifeMonths,
+            'monthly_depreciation' => $monthlyDepreciation,
+            'accumulated_depreciation' => $accumulatedDepreciation,
+            'current_book_value' => $currentBookValue,
+            'depreciation_rate_percent' => $depreciationRatePercent,
+            'retention_rate_percent' => $retentionRatePercent,
+        ];
+    }
 }

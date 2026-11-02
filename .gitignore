@@ -2,3 +2,9 @@
 services/procurement/.env
 services/property_core/.env
 services/property_core/.env.test
+build/
+
+# Agent architecture (see AGENTS.md)
+.tmp/
+credentials.json
+token.json

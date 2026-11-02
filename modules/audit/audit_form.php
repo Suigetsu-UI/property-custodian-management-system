@@ -27,13 +27,39 @@ if (!$isEdit) {
             asset_name,
             category,
             custodian,
+            location,
             status
          FROM assets
+         WHERE status <> 'Sold'
          ORDER BY id ASC"
     );
 
     $assetRows = $assetStmt->fetchAll();
 }
+
+$auditTagOptions = [
+    'Verified Intact',
+    'Readable / Minor Wear',
+    'Faded / Needs Re-tagging',
+    'Missing Tag',
+];
+$auditConditionOptions = [
+    'Good / Operational',
+    'Fair / Minor Wear',
+    'Damaged / Needs Repair',
+    'Unserviceable / For Disposal',
+    'Cannot Locate',
+];
+$auditCustodianOptions = [
+    'Custodian Confirmed',
+    'In Stockroom / Unassigned',
+    'Custodian Mismatch / Unauthorized Transfer',
+    'Pending Verification',
+];
+
+$selectedTagVerified = $audit['tag_verified'] ?? 'Verified Intact';
+$selectedPhysicalCondition = $audit['physical_condition'] ?? 'Good / Operational';
+$selectedCustodianVerified = $audit['custodian_verified'] ?? 'Custodian Confirmed';
 
 ?>
 
@@ -49,9 +75,7 @@ if (!$isEdit) {
 <?php endif; ?>
 
 <div class="form-row">
-
 <label>Audit ID</label>
-
 <input
     type="text"
     id="auditID"
@@ -59,15 +83,12 @@ if (!$isEdit) {
     value="<?= htmlspecialchars($auditIdValue) ?>"
     readonly
 >
-
 </div>
 
 <div class="form-row">
-
 <label>Registered Asset</label>
 
 <?php if ($isEdit): ?>
-
 <input
     type="text"
     value="<?= htmlspecialchars(
@@ -77,30 +98,25 @@ if (!$isEdit) {
     ) ?>"
     readonly
 >
-
 <input
     type="hidden"
     name="asset_id"
     value="<?= (int) $audit['asset_id'] ?>"
 >
-
 <?php else: ?>
-
 <select
     name="asset_id"
     id="auditAssetSelect"
     required
 >
-
 <option value="">Select Registered Asset</option>
-
 <?php foreach ($assetRows as $asset): ?>
-
 <option
     value="<?= (int) $asset['id'] ?>"
     data-name="<?= htmlspecialchars($asset['asset_name']) ?>"
     data-category="<?= htmlspecialchars($asset['category']) ?>"
     data-custodian="<?= htmlspecialchars($asset['custodian'] ?? '') ?>"
+    data-location="<?= htmlspecialchars($asset['location'] ?? '') ?>"
     data-status="<?= htmlspecialchars($asset['status']) ?>"
 >
     <?= htmlspecialchars(
@@ -109,19 +125,13 @@ if (!$isEdit) {
         $asset['asset_name']
     ) ?>
 </option>
-
 <?php endforeach; ?>
-
 </select>
-
 <?php endif; ?>
-
 </div>
 
 <div class="form-row">
-
 <label>Asset Name</label>
-
 <input
     type="text"
     id="auditAssetName"
@@ -134,13 +144,10 @@ if (!$isEdit) {
     readonly
     placeholder="Auto-filled from Asset Registry"
 >
-
 </div>
 
 <div class="form-row">
-
 <label>Category</label>
-
 <input
     type="text"
     id="auditCategory"
@@ -153,13 +160,10 @@ if (!$isEdit) {
     readonly
     placeholder="Auto-filled from Asset Registry"
 >
-
 </div>
 
 <div class="form-row">
-
 <label>Custodian</label>
-
 <input
     type="text"
     id="auditCustodian"
@@ -172,13 +176,10 @@ if (!$isEdit) {
     readonly
     placeholder="Not Assigned"
 >
-
 </div>
 
 <div class="form-row">
-
 <label>Current Asset Status</label>
-
 <input
     type="text"
     id="auditAssetStatus"
@@ -188,110 +189,105 @@ if (!$isEdit) {
     readonly
     placeholder="Auto-filled from Asset Registry"
 >
-
 </div>
 
 <div class="form-row">
+<label>Actual Location Inspected</label>
+<input
+    type="text"
+    id="auditLocation"
+    name="audited_location"
+    maxlength="150"
+    value="<?= htmlspecialchars($audit['audited_location'] ?? '') ?>"
+    placeholder="e.g., Computer Lab 1, Admin Office"
+>
+</div>
 
+<div class="form-row">
+<label>Asset Tag / Barcode Verification</label>
+<select id="auditTagVerified" name="tag_verified" required>
+<?php foreach ($auditTagOptions as $opt): ?>
+<option value="<?= htmlspecialchars($opt) ?>" <?= ($selectedTagVerified === $opt) ? 'selected' : '' ?>>
+    <?= htmlspecialchars($opt) ?>
+</option>
+<?php endforeach; ?>
+</select>
+</div>
+
+<div class="form-row">
+<label>Physical Condition Specification</label>
+<select id="auditPhysicalCondition" name="physical_condition" required>
+<?php foreach ($auditConditionOptions as $opt): ?>
+<option value="<?= htmlspecialchars($opt) ?>" <?= ($selectedPhysicalCondition === $opt) ? 'selected' : '' ?>>
+    <?= htmlspecialchars($opt) ?>
+</option>
+<?php endforeach; ?>
+</select>
+</div>
+
+<div class="form-row">
+<label>Custodian &amp; Assignment Verification</label>
+<select id="auditCustodianVerified" name="custodian_verified" required>
+<?php foreach ($auditCustodianOptions as $opt): ?>
+<option value="<?= htmlspecialchars($opt) ?>" <?= ($selectedCustodianVerified === $opt) ? 'selected' : '' ?>>
+    <?= htmlspecialchars($opt) ?>
+</option>
+<?php endforeach; ?>
+</select>
+</div>
+
+<div class="form-row">
 <label>Auditor</label>
-
 <input
     type="text"
     name="auditor"
     value="<?= htmlspecialchars($audit['auditor'] ?? '') ?>"
     required
 >
-
 </div>
 
 <div class="form-row">
-
 <label>Audit Date</label>
-
 <input
     type="date"
     name="audit_date"
     value="<?= htmlspecialchars($audit['audit_date'] ?? '') ?>"
     required
 >
-
 </div>
 
 <div class="form-row">
-
-<label>Audit Result</label>
-
-<select name="result" required>
-
-<option
-    value="Verified"
-    <?= (($audit['result'] ?? '') === 'Verified') ? 'selected' : '' ?>
->
-Verified
-</option>
-
-<option
-    value="Missing"
-    <?= (($audit['result'] ?? '') === 'Missing') ? 'selected' : '' ?>
->
-Missing
-</option>
-
-<option
-    value="Damaged"
-    <?= (($audit['result'] ?? '') === 'Damaged') ? 'selected' : '' ?>
->
-Damaged
-</option>
-
-<option
-    value="For Investigation"
-    <?= (($audit['result'] ?? '') === 'For Investigation') ? 'selected' : '' ?>
->
-For Investigation
-</option>
-
+<label>Audit Outcome / Result</label>
+<select id="auditResult" name="result" required>
+<option value="Verified" <?= (($audit['result'] ?? '') === 'Verified') ? 'selected' : '' ?>>Verified</option>
+<option value="For Investigation" <?= (($audit['result'] ?? '') === 'For Investigation') ? 'selected' : '' ?>>For Investigation</option>
+<option value="Damaged" <?= (($audit['result'] ?? '') === 'Damaged') ? 'selected' : '' ?>>Damaged</option>
+<option value="Missing" <?= (($audit['result'] ?? '') === 'Missing') ? 'selected' : '' ?>>Missing</option>
 </select>
-
 </div>
 
 <div class="form-row">
+<label>Specific Audit Findings &amp; Verification Notes</label>
+<textarea
+    id="auditSpecificFindings"
+    name="specific_findings"
+    rows="3"
+    placeholder="Serial number match, missing accessories, physical damage specifics..."
+><?= htmlspecialchars($audit['specific_findings'] ?? '') ?></textarea>
+</div>
 
+<div class="form-row">
 <label>Remarks</label>
-
 <textarea name="remarks"><?= htmlspecialchars($audit['remarks'] ?? '') ?></textarea>
-
 </div>
 
 <div class="form-row">
-
 <label>Status</label>
-
 <select name="status" required>
-
-<option
-    value="Scheduled"
-    <?= (($audit['status'] ?? '') === 'Scheduled') ? 'selected' : '' ?>
->
-Scheduled
-</option>
-
-<option
-    value="Ongoing"
-    <?= (($audit['status'] ?? '') === 'Ongoing') ? 'selected' : '' ?>
->
-Ongoing
-</option>
-
-<option
-    value="Completed"
-    <?= (($audit['status'] ?? '') === 'Completed') ? 'selected' : '' ?>
->
-Completed
-</option>
-
+<option value="Scheduled" <?= (($audit['status'] ?? '') === 'Scheduled') ? 'selected' : '' ?>>Scheduled</option>
+<option value="Ongoing" <?= (($audit['status'] ?? '') === 'Ongoing') ? 'selected' : '' ?>>Ongoing</option>
+<option value="Completed" <?= (($audit['status'] ?? '') === 'Completed') ? 'selected' : '' ?>>Completed</option>
 </select>
-
 </div>
 
 <button

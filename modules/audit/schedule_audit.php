@@ -45,6 +45,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    $auditedLocation =
+        substr(trim($_POST['audited_location'] ?? ''), 0, 150);
+
+    $tagVerified =
+        trim($_POST['tag_verified'] ?? 'Verified Intact') ?: 'Verified Intact';
+
+    $physicalCondition =
+        trim($_POST['physical_condition'] ?? 'Good / Operational') ?: 'Good / Operational';
+
+    $custodianVerified =
+        trim($_POST['custodian_verified'] ?? 'Custodian Confirmed') ?: 'Custodian Confirmed';
+
+    $specificFindings =
+        substr(trim($_POST['specific_findings'] ?? ''), 0, 2000);
+
     $auditor =
         trim($_POST['auditor'] ?? '');
 
@@ -64,13 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'Verified',
         'Missing',
         'Damaged',
-        'For Investigation'
+        'For Investigation',
     ];
 
     $allowedStatuses = [
         'Scheduled',
         'Ongoing',
-        'Completed'
+        'Completed',
     ];
 
     if (
@@ -100,6 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 asset_name,
                 category,
                 custodian,
+                location,
                 status
              FROM assets
              WHERE id = :id
@@ -119,6 +135,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+        if (($asset['status'] ?? '') === 'Sold') {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_sold");
+            exit;
+        }
+
+        if ($auditedLocation === '' && !empty($asset['location'])) {
+            $auditedLocation = substr(trim((string) $asset['location']), 0, 150);
+        }
+
         /*
          * Preserve current Asset values as the historical Audit snapshot.
          */
@@ -129,6 +155,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 asset_name_snap,
                 category_snap,
                 custodian_snap,
+                audited_location,
+                tag_verified,
+                physical_condition,
+                custodian_verified,
+                specific_findings,
                 auditor,
                 audit_date,
                 result,
@@ -141,6 +172,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 :asset_name_snap,
                 :category_snap,
                 :custodian_snap,
+                :audited_location,
+                :tag_verified,
+                :physical_condition,
+                :custodian_verified,
+                :specific_findings,
                 :auditor,
                 :audit_date,
                 :result,
@@ -155,11 +191,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'asset_name_snap' => $asset['asset_name'],
             'category_snap' => $asset['category'],
             'custodian_snap' => $asset['custodian'],
+            'audited_location' => $auditedLocation === '' ? null : $auditedLocation,
+            'tag_verified' => $tagVerified,
+            'physical_condition' => $physicalCondition,
+            'custodian_verified' => $custodianVerified,
+            'specific_findings' => $specificFindings === '' ? null : $specificFindings,
             'auditor' => $auditor,
             'audit_date' => $auditDate,
             'result' => $result,
             'remarks' => $remarks,
-            'status' => $status
+            'status' => $status,
         ]);
 
         /*
@@ -247,6 +288,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             default => 'Scheduled',
         };
 
+        $todayDate = currentPropertyEventDate();
+        $effectiveEventDate = $auditDate > $todayDate ? $todayDate : $auditDate;
+        $eventDescription = trim(
+            implode(
+                ' | ',
+                array_filter([
+                    $auditedLocation !== '' ? "Location: {$auditedLocation}" : '',
+                    "Tag: {$tagVerified}",
+                    "Condition: {$physicalCondition}",
+                    $specificFindings,
+                    $remarks,
+                ])
+            )
+        );
+
         recordPropertyEvent($pdo, [
             'module' => 'Audit',
             'event_type' => $auditEventType,
@@ -254,11 +310,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'related_business_id' => $asset['asset_id'],
             'record_name_snap' => $asset['asset_name'],
             'category_snap' => $asset['category'],
-            'event_date' => $auditDate,
+            'event_date' => $effectiveEventDate,
             'to_status' => $status,
             'outcome' => $result,
             'performed_by' => currentPropertyEventActor(),
-            'description' => $remarks,
+            'description' => $eventDescription,
         ]);
 
         if ($newAssetStatus !== null) {
@@ -266,7 +322,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo,
                 $asset,
                 $newAssetStatus,
-                $auditDate,
+                $effectiveEventDate,
                 $auditBusinessId,
                 'Asset status synchronized from Audit result: ' . $result . '.'
             );
@@ -350,5 +406,7 @@ include "../../includes/header.php";
 </div>
 
 </div>
+
+<script src="<?= BASE_URL ?>assets/js/audit.js?v=<?= filemtime(__DIR__ . '/../../assets/js/audit.js') ?>"></script>
 
 <?php include "../../includes/footer.php"; ?>

@@ -43,8 +43,20 @@ if ($assetId === false) {
 $maintenanceType =
     trim($_POST['maintenance_type'] ?? '');
 
+$frequency =
+    trim($_POST['frequency'] ?? '');
+
 $scheduledDate =
     trim($_POST['scheduled_date'] ?? '');
+
+$nextDueDate =
+    trim($_POST['next_due_date'] ?? '');
+
+$assignedTechnician =
+    substr(trim($_POST['assigned_technician'] ?? ''), 0, 150);
+
+$maintenanceChecklist =
+    substr(trim($_POST['maintenance_checklist'] ?? ''), 0, 2000);
 
 $status =
     trim($_POST['status'] ?? '');
@@ -52,14 +64,25 @@ $status =
 $allowedTypes = [
     'Preventive',
     'Corrective',
-    'Inspection'
+];
+
+$allowedFrequencies = [
+    'One-Time',
+    'Monthly',
+    'Quarterly',
+    'Semi-Annual',
+    'Annual',
 ];
 
 $allowedStatuses = [
     'Scheduled',
     'In Progress',
-    'Completed'
+    'Completed',
 ];
+
+if ($frequency === '' || !in_array($frequency, $allowedFrequencies, true)) {
+    $frequency = $maintenanceType === 'Preventive' ? 'Quarterly' : 'One-Time';
+}
 
 if (
     !in_array($maintenanceType, $allowedTypes, true) ||
@@ -68,6 +91,19 @@ if (
 ) {
     header("Location: index.php?error=save_failed");
     exit;
+}
+
+if ($nextDueDate === '' && $maintenanceType === 'Preventive' && $frequency !== 'One-Time') {
+    $baseDate = DateTimeImmutable::createFromFormat('!Y-m-d', $scheduledDate);
+    if ($baseDate instanceof DateTimeImmutable) {
+        $nextDueDate = match ($frequency) {
+            'Monthly' => $baseDate->modify('+1 month')->format('Y-m-d'),
+            'Quarterly' => $baseDate->modify('+3 months')->format('Y-m-d'),
+            'Semi-Annual' => $baseDate->modify('+6 months')->format('Y-m-d'),
+            'Annual' => $baseDate->modify('+1 year')->format('Y-m-d'),
+            default => '',
+        };
+    }
 }
 
 $pdo = null;
@@ -107,6 +143,12 @@ try {
         exit;
     }
 
+    if (($asset['status'] ?? '') === 'Sold') {
+        $pdo->rollBack();
+        header("Location: index.php?error=asset_sold");
+        exit;
+    }
+
     /*
      * New Maintenance may only be started from the same states
      * the old UI exposed: Available or Assigned.
@@ -135,7 +177,11 @@ try {
             category_snap,
             custodian_snap,
             maintenance_type,
+            frequency,
             scheduled_date,
+            next_due_date,
+            assigned_technician,
+            maintenance_checklist,
             status
          )
          VALUES (
@@ -145,7 +191,11 @@ try {
             :category_snap,
             :custodian_snap,
             :maintenance_type,
+            :frequency,
             :scheduled_date,
+            :next_due_date,
+            :assigned_technician,
+            :maintenance_checklist,
             :status
          )"
     );
@@ -157,8 +207,12 @@ try {
         'category_snap' => $asset['category'],
         'custodian_snap' => $asset['custodian'],
         'maintenance_type' => $maintenanceType,
+        'frequency' => $frequency,
         'scheduled_date' => $scheduledDate,
-        'status' => $status
+        'next_due_date' => $nextDueDate === '' ? null : $nextDueDate,
+        'assigned_technician' => $assignedTechnician === '' ? null : $assignedTechnician,
+        'maintenance_checklist' => $maintenanceChecklist === '' ? null : $maintenanceChecklist,
+        'status' => $status,
     ]);
 
     /*
@@ -196,10 +250,15 @@ try {
         default => 'Scheduled',
     };
 
-    $maintenanceEventDate =
-        $status === 'Scheduled'
-            ? $scheduledDate
-            : currentPropertyEventDate();
+    $maintenanceEventDate = currentPropertyEventDate();
+
+    $eventDescriptionParts = ["{$maintenanceType} ({$frequency}) scheduled for {$scheduledDate}"];
+    if ($nextDueDate !== '') {
+        $eventDescriptionParts[] = "Next Preventive Due: {$nextDueDate}";
+    }
+    if ($assignedTechnician !== '') {
+        $eventDescriptionParts[] = "Technician: {$assignedTechnician}";
+    }
 
     recordPropertyEvent($pdo, [
         'module' => 'Maintenance',
@@ -212,6 +271,7 @@ try {
         'to_status' => $status,
         'outcome' => $maintenanceType,
         'performed_by' => currentPropertyEventActor(),
+        'description' => implode(' | ', $eventDescriptionParts),
     ]);
 
     recordAssetStatusChangeEvent(

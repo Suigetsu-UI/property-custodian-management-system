@@ -25,6 +25,21 @@
     <div><span>Analysis Versions</span><strong id="aiAnalysisRuleVersion">&mdash;</strong></div>
 </section>
 
+<section class="pcms-detail-section ai-depreciation-section" aria-label="Straight-line depreciation analysis">
+    <div class="ai-depreciation-section-header">
+        <h3>Valuation &amp; Straight-Line Depreciation Analysis</h3>
+        <span id="aiDepreciationStatusBadge" class="ai-depreciation-badge" data-depreciation="cost-not-recorded">Cost Not Recorded</span>
+    </div>
+    <div class="ai-score-overview ai-depreciation-grid">
+        <div><span>Purchase Cost</span><strong id="aiDepreciationPurchaseCost">&mdash;</strong></div>
+        <div><span>Monthly Depreciation</span><strong id="aiDepreciationMonthly">&mdash;</strong></div>
+        <div><span>Accumulated Depreciation</span><strong id="aiDepreciationAccumulated">&mdash;</strong></div>
+        <div><span>Current Book Value</span><strong id="aiDepreciationBookValue">&mdash;</strong></div>
+        <div><span>Value Retention</span><strong id="aiDepreciationRetention">&mdash;</strong></div>
+        <div><span>Useful Life / Age</span><strong id="aiDepreciationUsefulLife">&mdash;</strong></div>
+    </div>
+</section>
+
 <section class="pcms-detail-section">
     <h3>What do the records show?</h3>
     <div class="ai-interpretation-grid">

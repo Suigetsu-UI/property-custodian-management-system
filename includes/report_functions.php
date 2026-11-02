@@ -640,6 +640,9 @@ function buildPeriodReportMetrics(
             'Assets returned' => $countEvents('Asset Registry', 'Returned'),
             'Assets updated' => $countEvents('Asset Registry', 'Updated'),
             'Asset status changes' => $countEvents('Asset Registry', 'Status Changed'),
+            'Disposition requests' => $countEvents('Asset Registry', 'Disposition Requested'),
+            'Disposition approvals' => $countEvents('Asset Registry', 'Approved for Sale/Bidding'),
+            'Assets sold' => $countEvents('Asset Registry', 'Asset Sold'),
             'Assets deleted' => $countEvents('Asset Registry', 'Deleted'),
         ],
         'Maintenance Report' => [
@@ -864,3 +867,48 @@ function describePropertyEvent(array $event): string
 
     return empty($parts) ? '—' : implode(' · ', $parts);
 }
+
+function buildReportSignatories(
+    array $params = [],
+    ?array $sessionUser = null
+): array {
+    $sessionUser ??= is_array($_SESSION['user'] ?? null) ? $_SESSION['user'] : [];
+
+    $reportType = trim((string) ($params['report_type'] ?? 'Full System Report'));
+    $startDate = trim((string) ($params['start_date'] ?? getReportToday()));
+    $endDate = trim((string) ($params['end_date'] ?? getReportToday()));
+    $generatedBy = trim((string) ($params['generated_by'] ?? ''));
+
+    $defaultPreparedName = ($generatedBy !== '' && $generatedBy !== 'On Demand')
+        ? $generatedBy
+        : (trim((string) ($sessionUser['name'] ?? '')) ?: 'System Administrator');
+    $defaultPreparedTitle = trim((string) ($sessionUser['role'] ?? '')) ?: 'Authorized PCMS Officer';
+
+    $preparedByName = substr(trim((string) ($params['prepared_by_name'] ?? '')), 0, 150) ?: $defaultPreparedName;
+    $preparedByTitle = substr(trim((string) ($params['prepared_by_title'] ?? '')), 0, 150) ?: $defaultPreparedTitle;
+    $verifiedByName = substr(trim((string) ($params['verified_by_name'] ?? '')), 0, 150) ?: 'Marebel C. Aganan';
+    $verifiedByTitle = substr(trim((string) ($params['verified_by_title'] ?? '')), 0, 150) ?: 'Property Custodian';
+    $approvedByName = substr(trim((string) ($params['approved_by_name'] ?? '')), 0, 150) ?: 'Institutional School Director';
+    $approvedByTitle = substr(trim((string) ($params['approved_by_title'] ?? '')), 0, 150) ?: 'School Director / Principal';
+
+    $now = getReportNow();
+    $controlNumber = 'SAAC-PCMS-RPT-' .
+        $now->format('Ymd') . '-' .
+        strtoupper(substr(md5($reportType . '|' . $startDate . '|' . $endDate), 0, 6));
+
+    return [
+        'institution_name' => 'ST. AGNES ACADEMY OF CALOOCAN',
+        'system_title' => 'Smart AssetTrack — Property Custodian Management System',
+        'control_number' => $controlNumber,
+        'generated_at' => $now->format('F j, Y \a\t h:i A'),
+        'date_signed' => $now->format('Y-m-d'),
+        'validity_statement' => 'This document is an official period-bounded historical activity report generated from verified dated events in Smart AssetTrack. This report is valid for institutional property accountability and audit compliance when bearing the signatures of the authorized officials below.',
+        'prepared_by_name' => $preparedByName,
+        'prepared_by_title' => $preparedByTitle,
+        'verified_by_name' => $verifiedByName,
+        'verified_by_title' => $verifiedByTitle,
+        'approved_by_name' => $approvedByName,
+        'approved_by_title' => $approvedByTitle,
+    ];
+}
+

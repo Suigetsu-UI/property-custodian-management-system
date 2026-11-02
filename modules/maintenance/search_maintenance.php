@@ -2,17 +2,18 @@
 
 require_once "../../auth/check_auth.php";
 
-$search =
-    trim($_GET['search'] ?? '');
-
-$status =
-    trim($_GET['status'] ?? '');
+$search = trim($_GET['search'] ?? '');
+$status = trim($_GET['status'] ?? '');
+$maintenanceType = trim($_GET['maintenance_type'] ?? '');
+$frequency = trim($_GET['frequency'] ?? '');
 
 $query = http_build_query(
     array_filter(
         [
             'search' => $search,
-            'status' => $status
+            'status' => $status,
+            'maintenance_type' => $maintenanceType,
+            'frequency' => $frequency,
         ],
         static function ($value) {
             return $value !== '';

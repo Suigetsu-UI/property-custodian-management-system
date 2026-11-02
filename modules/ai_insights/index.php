@@ -16,6 +16,24 @@ $analysisDateLabel = (new DateTimeImmutable(
     $analysisDate,
     new DateTimeZone('Asia/Manila')
 ))->format('F j, Y');
+$depreciationSummary = $portfolio['depreciation'] ?? [
+    'total_original_value' => 0.0,
+    'total_accumulated_depreciation' => 0.0,
+    'current_portfolio_book_value' => 0.0,
+    'near_or_full_depreciation_count' => 0,
+    'fully_depreciated_count' => 0,
+    'valued_asset_count' => 0,
+    'unvalued_asset_count' => 0,
+];
+
+function formatAiCurrency(?float $value, string $fallback = '—'): string
+{
+    if ($value === null) {
+        return $fallback;
+    }
+
+    return '₱' . number_format($value, 2);
+}
 
 include '../../includes/header.php';
 ?>
@@ -86,6 +104,46 @@ $summaryCards = [
     </div>
 </section>
 
+<section class="ai-valuation-summary" aria-label="Portfolio Valuation &amp; Depreciation Summary">
+    <div class="ai-valuation-header">
+        <div>
+            <span class="pcms-modal-eyebrow">Straight-Line Valuation Model</span>
+            <h2>Portfolio Valuation &amp; Depreciation Summary</h2>
+        </div>
+        <small>Deterministic straight-line calculation from recorded purchase cost, acquisition date, and category useful life</small>
+    </div>
+    <div class="ai-summary-grid ai-summary-grid--portfolio">
+        <article class="ai-summary-card" data-level="total">
+            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-coins"></i></div>
+            <div>
+                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_original_value'] ?? 0.0))) ?></strong>
+                <span>Total Original Asset Value</span>
+            </div>
+        </article>
+        <article class="ai-summary-card" data-level="moderate">
+            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-arrow-trend-down"></i></div>
+            <div>
+                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['total_accumulated_depreciation'] ?? 0.0))) ?></strong>
+                <span>Total Accumulated Depreciation</span>
+            </div>
+        </article>
+        <article class="ai-summary-card" data-level="low">
+            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-scale-balanced"></i></div>
+            <div>
+                <strong><?= htmlspecialchars(formatAiCurrency((float) ($depreciationSummary['current_portfolio_book_value'] ?? 0.0))) ?></strong>
+                <span>Current Portfolio Book Value</span>
+            </div>
+        </article>
+        <article class="ai-summary-card" data-level="high">
+            <div class="ai-summary-icon" aria-hidden="true"><i class="fas fa-hourglass-end"></i></div>
+            <div>
+                <strong><?= (int) ($depreciationSummary['near_or_full_depreciation_count'] ?? 0) ?></strong>
+                <span>Assets Near/At Full Depreciation (&ge;80%)</span>
+            </div>
+        </article>
+    </div>
+</section>
+
 <div class="search-toolbar ai-insight-toolbar">
     <input type="search" id="aiInsightSearch"
         placeholder="Search Asset, custodian, status, or reason..."
@@ -131,11 +189,12 @@ $summaryCards = [
     <button type="button" class="btn btn-primary" id="compareAiAssets" disabled>Compare Selected</button>
 </div>
 
-<div class="pcms-table-scroll">
-<table class="asset-table ai-insight-table" id="aiInsightTable">
+<div class="pcms-table-scroll pcms-card-table-shell" role="region" aria-label="AI Asset attention records" tabindex="0">
+<table class="asset-table ai-insight-table pcms-mobile-card-table" id="aiInsightTable">
 <thead><tr>
     <th><span class="sr-only">Compare</span></th><th>Asset</th><th>Status</th>
     <th>Score</th><th>Level</th><th>Main Reason</th>
+    <th>Purchase Cost &amp; Monthly</th><th>Accumulated Depreciation</th><th>Current Book Value &amp; Status</th>
     <th>Available History</th><th>Maintenance History</th><th>Action</th>
 </tr></thead>
 <tbody id="aiInsightTableBody">
@@ -152,6 +211,14 @@ $levelKey = strtolower($analysis['level']);
 $statusKey = strtolower(str_replace(' ', '-', $analysis['current_status']));
 $concernKey = strtolower(str_replace([' ', '/'], ['-', ''], $analysis['primary_concern']));
 $coverageKey = strtolower($analysis['evidence_coverage']['label']);
+$dep = $analysis['depreciation'] ?? [];
+$depStatus = (string) ($dep['status'] ?? 'Cost Not Recorded');
+$depStatusKey = strtolower(str_replace(' ', '-', $depStatus));
+$purchaseCostVal = $dep['purchase_cost'] ?? null;
+$monthlyDepVal = $dep['monthly_depreciation'] ?? null;
+$accumDepVal = $dep['accumulated_depreciation'] ?? null;
+$bookVal = $dep['current_book_value'] ?? null;
+$depRateVal = $dep['depreciation_rate_percent'] ?? null;
 ?>
 <tr class="ai-insight-row"
     data-asset-id="<?= htmlspecialchars($analysis['asset_id']) ?>"
@@ -166,6 +233,7 @@ $coverageKey = strtolower($analysis['evidence_coverage']['label']);
         $analysis['model'] ?? '', $analysis['custodian'] ?? '',
         $analysis['current_status'], $analysis['primary_concern'],
         $analysis['maintenance_pattern']['classification'],
+        $depStatus,
     ]))) ?>"
     data-record="<?= $analysisPayload ?>">
     <td><input type="checkbox" class="ai-compare-checkbox" data-ai-compare aria-label="Compare <?= htmlspecialchars($analysis['asset_id']) ?>"></td>
@@ -175,6 +243,18 @@ $coverageKey = strtolower($analysis['evidence_coverage']['label']);
     <td><strong class="ai-score-value"><?= (int) $analysis['score'] ?> / 100</strong></td>
     <td><span class="ai-level-badge" data-level="<?= htmlspecialchars($levelKey) ?>"><?= htmlspecialchars($analysis['level']) ?></span></td>
     <td><?= htmlspecialchars($analysis['presentation']['concern']['label']) ?></td>
+    <td>
+        <strong><?= htmlspecialchars($purchaseCostVal !== null && (float) $purchaseCostVal > 0 ? formatAiCurrency((float) $purchaseCostVal) : 'Cost Not Recorded') ?></strong>
+        <small><?= htmlspecialchars($monthlyDepVal !== null ? formatAiCurrency((float) $monthlyDepVal) . '/mo' : $depStatus) ?></small>
+    </td>
+    <td>
+        <strong><?= htmlspecialchars($accumDepVal !== null ? formatAiCurrency((float) $accumDepVal) : '—') ?></strong>
+        <small><?= htmlspecialchars($depRateVal !== null ? ((int) $depRateVal) . '% depreciated' : $depStatus) ?></small>
+    </td>
+    <td>
+        <strong><?= htmlspecialchars($bookVal !== null ? formatAiCurrency((float) $bookVal) : '—') ?></strong>
+        <div><span class="ai-depreciation-badge" data-depreciation="<?= htmlspecialchars($depStatusKey) ?>"><?= htmlspecialchars($depStatus) ?></span></div>
+    </td>
     <td><span class="ai-coverage-badge" data-coverage="<?= htmlspecialchars($coverageKey) ?>"><?= htmlspecialchars($analysis['presentation']['coverage']['label']) ?></span></td>
     <td><?= htmlspecialchars($analysis['presentation']['maintenance_label']) ?></td>
     <td><button type="button" class="btn btn-primary" data-ai-analysis>View Analysis</button></td>
@@ -182,7 +262,7 @@ $coverageKey = strtolower($analysis['evidence_coverage']['label']);
 <?php endforeach; ?>
 
 <tr id="aiInsightEmptyState" <?= empty($assetAnalyses) ? '' : 'hidden' ?>>
-    <td colspan="9" class="ai-empty-state">No Assets match the current filters.</td>
+    <td colspan="12" class="ai-empty-state">No Assets match the current filters.</td>
 </tr>
 </tbody>
 </table>

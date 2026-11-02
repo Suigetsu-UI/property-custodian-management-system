@@ -32,8 +32,20 @@ if ($isPost) {
     $maintenanceType =
         trim($_POST['maintenance_type'] ?? '');
 
+    $frequency =
+        trim($_POST['frequency'] ?? '');
+
     $scheduledDate =
         trim($_POST['scheduled_date'] ?? '');
+
+    $nextDueDate =
+        trim($_POST['next_due_date'] ?? '');
+
+    $assignedTechnician =
+        substr(trim($_POST['assigned_technician'] ?? ''), 0, 150);
+
+    $maintenanceChecklist =
+        substr(trim($_POST['maintenance_checklist'] ?? ''), 0, 2000);
 
     $status =
         trim($_POST['status'] ?? '');
@@ -41,14 +53,25 @@ if ($isPost) {
     $allowedTypes = [
         'Preventive',
         'Corrective',
-        'Inspection'
+    ];
+
+    $allowedFrequencies = [
+        'One-Time',
+        'Monthly',
+        'Quarterly',
+        'Semi-Annual',
+        'Annual',
     ];
 
     $allowedStatuses = [
         'Scheduled',
         'In Progress',
-        'Completed'
+        'Completed',
     ];
+
+    if ($frequency === '' || !in_array($frequency, $allowedFrequencies, true)) {
+        $frequency = $maintenanceType === 'Preventive' ? 'Quarterly' : 'One-Time';
+    }
 
     if (
         !in_array($maintenanceType, $allowedTypes, true) ||
@@ -57,6 +80,19 @@ if ($isPost) {
     ) {
         header("Location: index.php?error=save_failed");
         exit;
+    }
+
+    if ($nextDueDate === '' && $maintenanceType === 'Preventive' && $frequency !== 'One-Time') {
+        $baseDate = DateTimeImmutable::createFromFormat('!Y-m-d', $scheduledDate);
+        if ($baseDate instanceof DateTimeImmutable) {
+            $nextDueDate = match ($frequency) {
+                'Monthly' => $baseDate->modify('+1 month')->format('Y-m-d'),
+                'Quarterly' => $baseDate->modify('+3 months')->format('Y-m-d'),
+                'Semi-Annual' => $baseDate->modify('+6 months')->format('Y-m-d'),
+                'Annual' => $baseDate->modify('+1 year')->format('Y-m-d'),
+                default => '',
+            };
+        }
     }
 
     try {
@@ -72,7 +108,11 @@ if ($isPost) {
                 asset_id,
                 maintenance_id,
                 maintenance_type,
+                frequency,
                 scheduled_date,
+                next_due_date,
+                assigned_technician,
+                maintenance_checklist,
                 status
              FROM maintenance
              WHERE id = :id
@@ -99,6 +139,7 @@ if ($isPost) {
         $assetStmt = $pdo->prepare(
             "SELECT
                 id,
+                asset_id,
                 asset_name,
                 category,
                 custodian,
@@ -120,6 +161,12 @@ if ($isPost) {
             );
         }
 
+        if (($asset['status'] ?? '') === 'Sold') {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_sold");
+            exit;
+        }
+
         $updateMaintenance = $pdo->prepare(
             "UPDATE maintenance
              SET
@@ -127,7 +174,11 @@ if ($isPost) {
                 category_snap = :category_snap,
                 custodian_snap = :custodian_snap,
                 maintenance_type = :maintenance_type,
+                frequency = :frequency,
                 scheduled_date = :scheduled_date,
+                next_due_date = :next_due_date,
+                assigned_technician = :assigned_technician,
+                maintenance_checklist = :maintenance_checklist,
                 status = :status,
                 updated_at = now()
              WHERE id = :id"
@@ -138,9 +189,13 @@ if ($isPost) {
             'category_snap' => $asset['category'],
             'custodian_snap' => $asset['custodian'],
             'maintenance_type' => $maintenanceType,
+            'frequency' => $frequency,
             'scheduled_date' => $scheduledDate,
+            'next_due_date' => $nextDueDate === '' ? null : $nextDueDate,
+            'assigned_technician' => $assignedTechnician === '' ? null : $assignedTechnician,
+            'maintenance_checklist' => $maintenanceChecklist === '' ? null : $maintenanceChecklist,
             'status' => $status,
-            'id' => $id
+            'id' => $id,
         ]);
 
         /*
@@ -187,7 +242,11 @@ if ($isPost) {
 
         $maintenanceChanged =
             $existing['maintenance_type'] !== $maintenanceType ||
+            (string) ($existing['frequency'] ?? '') !== $frequency ||
             $existing['scheduled_date'] !== $scheduledDate ||
+            (string) ($existing['next_due_date'] ?? '') !== $nextDueDate ||
+            (string) ($existing['assigned_technician'] ?? '') !== $assignedTechnician ||
+            (string) ($existing['maintenance_checklist'] ?? '') !== $maintenanceChecklist ||
             $existing['status'] !== $status;
 
         if ($maintenanceChanged) {
@@ -203,10 +262,7 @@ if ($isPost) {
                     }
                     : 'Updated';
 
-            $maintenanceEventDate =
-                $statusChanged && $status === 'Scheduled'
-                    ? $scheduledDate
-                    : currentPropertyEventDate();
+            $maintenanceEventDate = currentPropertyEventDate();
 
             recordPropertyEvent($pdo, [
                 'module' => 'Maintenance',
@@ -220,6 +276,7 @@ if ($isPost) {
                 'to_status' => $status,
                 'outcome' => $maintenanceType,
                 'performed_by' => currentPropertyEventActor(),
+                'description' => "{$maintenanceType} ({$frequency}) scheduled for {$scheduledDate}",
             ]);
         }
 
@@ -295,5 +352,7 @@ include "../../includes/header.php";
 </div>
 
 </div>
+
+<script src="<?= BASE_URL ?>assets/js/maintenance.js?v=<?= filemtime(__DIR__ . '/../../assets/js/maintenance.js') ?>"></script>
 
 <?php include "../../includes/footer.php"; ?>

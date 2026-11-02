@@ -21,7 +21,8 @@ if ($id !== false) {
     $stmt = $pdo->prepare(
         "SELECT
             au.*,
-            a.asset_id AS asset_business_id
+            a.asset_id AS asset_business_id,
+            a.location AS current_location
          FROM audits au
          JOIN assets a
            ON a.id = au.asset_id
@@ -55,7 +56,7 @@ include "../../includes/header.php";
 <table class="asset-table">
 
 <tr>
-<th style="width:220px;">Audit ID</th>
+<th style="width:240px;">Audit ID</th>
 <td><?= htmlspecialchars($audit['audit_id']) ?></td>
 </tr>
 
@@ -76,13 +77,31 @@ include "../../includes/header.php";
 
 <tr>
 <th>Custodian</th>
-
 <td>
 <?= !empty($audit['custodian_snap'])
     ? htmlspecialchars($audit['custodian_snap'])
     : 'Not Assigned' ?>
 </td>
+</tr>
 
+<tr>
+<th>Actual Location Inspected</th>
+<td><?= htmlspecialchars($audit['audited_location'] ?? $audit['current_location'] ?? '—') ?></td>
+</tr>
+
+<tr>
+<th>Asset Tag / Barcode Check</th>
+<td><?= htmlspecialchars($audit['tag_verified'] ?? 'Verified Intact') ?></td>
+</tr>
+
+<tr>
+<th>Physical Condition Specification</th>
+<td><?= htmlspecialchars($audit['physical_condition'] ?? 'Good / Operational') ?></td>
+</tr>
+
+<tr>
+<th>Custodian &amp; Assignment Check</th>
+<td><?= htmlspecialchars($audit['custodian_verified'] ?? 'Custodian Confirmed') ?></td>
 </tr>
 
 <tr>
@@ -106,8 +125,13 @@ include "../../includes/header.php";
 </tr>
 
 <tr>
+<th>Specific Audit Findings</th>
+<td style="white-space:pre-line;"><?= !empty($audit['specific_findings']) ? htmlspecialchars($audit['specific_findings']) : '—' ?></td>
+</tr>
+
+<tr>
 <th>Remarks</th>
-<td><?= htmlspecialchars($audit['remarks'] ?? '') ?></td>
+<td><?= !empty($audit['remarks']) ? htmlspecialchars($audit['remarks']) : '—' ?></td>
 </tr>
 
 </table>

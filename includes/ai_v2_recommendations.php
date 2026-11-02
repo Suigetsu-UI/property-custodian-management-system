@@ -158,6 +158,7 @@ function buildAiV2Analysis(
         $coverage,
         $primaryConcern
     );
+    $depreciation = calculateAiAssetDepreciation($asset, $analysisDate);
 
     return array_merge($v1, [
         'interpretation_version' => AI_V2_INTERPRETATION_VERSION,
@@ -167,6 +168,10 @@ function buildAiV2Analysis(
         'category' => (string) ($asset['category'] ?? ''),
         'brand' => $asset['brand'] ?? null,
         'model' => $asset['model'] ?? null,
+        'acquisition_date' => $asset['acquisition_date'] ?? null,
+        'purchase_cost' => $depreciation['purchase_cost'],
+        'useful_life_months' => $depreciation['useful_life_months'],
+        'depreciation' => $depreciation,
         'custodian' => $asset['custodian'] ?? null,
         'current_status' => (string) ($asset['status'] ?? ''),
         'maintenance_pattern' => $maintenancePattern,
@@ -188,9 +193,15 @@ function buildAiV2Analysis(
 function buildAiV2Portfolio(array $evidence, string $analysisDate): array
 {
     $analyses = [];
+    $categoryUsefulLife = $evidence['category_useful_life'] ?? [];
 
     foreach ($evidence['assets'] ?? [] as $asset) {
         $internalId = (int) $asset['id'];
+        if (!array_key_exists('useful_life_months', $asset)) {
+            $categoryKey = strtolower(trim((string) ($asset['category'] ?? '')));
+            $asset['useful_life_months'] =
+                $categoryUsefulLife[$categoryKey] ?? null;
+        }
         $analyses[] = buildAiV2Analysis(
             $asset,
             $evidence['maintenance_by_asset'][$internalId] ?? [],
@@ -219,6 +230,15 @@ function summarizeAiV2Portfolio(array $analyses): array
         'recurring' => 0,
         'highest' => $analyses[0] ?? null,
         'most_common_concern' => 'No Assets analyzed',
+        'depreciation' => [
+            'total_original_value' => 0.0,
+            'total_accumulated_depreciation' => 0.0,
+            'current_portfolio_book_value' => 0.0,
+            'near_or_full_depreciation_count' => 0,
+            'fully_depreciated_count' => 0,
+            'valued_asset_count' => 0,
+            'unvalued_asset_count' => 0,
+        ],
     ];
     $concerns = [];
 
@@ -235,6 +255,38 @@ function summarizeAiV2Portfolio(array $analyses): array
         }
         $concern = (string) ($analysis['primary_concern'] ?? 'No Significant Concern');
         $concerns[$concern] = ($concerns[$concern] ?? 0) + 1;
+
+        $dep = $analysis['depreciation'] ?? [];
+        $purchaseCost = $dep['purchase_cost'] ?? null;
+        $accumulated = $dep['accumulated_depreciation'] ?? null;
+        $bookValue = $dep['current_book_value'] ?? null;
+        $rate = $dep['depreciation_rate_percent'] ?? null;
+
+        if ($purchaseCost !== null && (float) $purchaseCost > 0) {
+            $summary['depreciation']['total_original_value'] = round(
+                $summary['depreciation']['total_original_value'] + (float) $purchaseCost,
+                2
+            );
+        }
+        if ($accumulated !== null && $bookValue !== null) {
+            $summary['depreciation']['total_accumulated_depreciation'] = round(
+                $summary['depreciation']['total_accumulated_depreciation'] + (float) $accumulated,
+                2
+            );
+            $summary['depreciation']['current_portfolio_book_value'] = round(
+                $summary['depreciation']['current_portfolio_book_value'] + (float) $bookValue,
+                2
+            );
+            $summary['depreciation']['valued_asset_count']++;
+        } else {
+            $summary['depreciation']['unvalued_asset_count']++;
+        }
+        if ($rate !== null && (int) $rate >= 80) {
+            $summary['depreciation']['near_or_full_depreciation_count']++;
+        }
+        if ($rate !== null && (int) $rate >= 100) {
+            $summary['depreciation']['fully_depreciated_count']++;
+        }
     }
 
     if ($concerns) {

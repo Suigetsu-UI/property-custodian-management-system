@@ -55,6 +55,12 @@ try {
         exit;
     }
 
+    if (in_array($maintenance['status'] ?? '', ['In Progress', 'Completed'], true)) {
+        $pdo->rollBack();
+        header("Location: index.php?error=delete_forbidden");
+        exit;
+    }
+
     /*
      * Lock the linked Asset while status is recalculated.
      */
@@ -81,6 +87,12 @@ try {
         throw new RuntimeException(
             'MAINTENANCE_ASSET_MISSING'
         );
+    }
+
+    if (($asset['status'] ?? '') === 'Sold') {
+        $pdo->rollBack();
+        header("Location: index.php?error=asset_sold");
+        exit;
     }
 
     $deleteStmt = $pdo->prepare(

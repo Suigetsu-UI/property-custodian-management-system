@@ -32,6 +32,11 @@ function isAdministrator(): bool
     return currentUserRole() === 'Administrator';
 }
 
+function isPropertyCustodian(): bool
+{
+    return currentUserRole() === 'Property Custodian';
+}
+
 function isUserAccountActive(mixed $value): bool
 {
     if (is_bool($value)) {
@@ -48,6 +53,17 @@ function isUserAccountActive(mixed $value): bool
 function requireAdministrator(): void
 {
     if (isAdministrator()) {
+        return;
+    }
+
+    http_response_code(403);
+    require __DIR__ . '/../access_denied.php';
+    exit;
+}
+
+function requirePropertyCustodian(): void
+{
+    if (isPropertyCustodian()) {
         return;
     }
 

@@ -23,6 +23,14 @@ final class PropertyCoreLifecycleRules
                 'category',
                 100
             ),
+            'brand' => self::optionalString($input, 'brand', 100),
+            'model' => self::optionalString($input, 'model', 100),
+            'specifications' => self::optionalString(
+                $input,
+                'specifications',
+                2000
+            ),
+            'unit' => self::optionalString($input, 'unit', 50) ?: 'Unit',
             'condition' => self::requiredString(
                 $input,
                 'condition',
@@ -84,6 +92,11 @@ final class PropertyCoreLifecycleRules
             ),
             'brand' => self::optionalString($input, 'brand', 100),
             'model' => self::optionalString($input, 'model', 100),
+            'specifications' => self::optionalString(
+                $input,
+                'specifications',
+                2000
+            ),
             'serial_number' => self::optionalString(
                 $input,
                 'serial_number',
@@ -116,6 +129,11 @@ final class PropertyCoreLifecycleRules
             ),
             'brand' => self::optionalString($input, 'brand', 100),
             'model' => self::optionalString($input, 'model', 100),
+            'specifications' => self::optionalString(
+                $input,
+                'specifications',
+                2000
+            ),
             'serial_number' => self::optionalString(
                 $input,
                 'serial_number',
@@ -237,6 +255,14 @@ final class PropertyCoreLifecycleRules
         array $asset,
         bool $activeMaintenance
     ): void {
+        if (($asset['status'] ?? '') === 'Sold') {
+            throw new PropertyCoreDomainException(
+                'SOLD_ASSET_CHANGE_FORBIDDEN',
+                'A Sold Asset is a terminal historical record and cannot be changed.',
+                409
+            );
+        }
+
         if (
             ($asset['status'] ?? '') === 'Under Maintenance' ||
             $activeMaintenance

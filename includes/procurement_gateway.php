@@ -13,6 +13,11 @@ function procurementFormPayload(array $source): array
         'procurement_id' => trim((string) ($source['procurement_id'] ?? '')),
         'item_name' => trim((string) ($source['item_name'] ?? '')),
         'category' => trim((string) ($source['category'] ?? '')),
+        'brand' => trim((string) ($source['brand'] ?? '')),
+        'model' => trim((string) ($source['model'] ?? '')),
+        'specifications' => trim((string) ($source['specifications'] ?? '')),
+        'unit' => trim((string) ($source['unit'] ?? '')) ?: 'Unit',
+        'purpose' => trim((string) ($source['purpose'] ?? '')),
         'quantity' => (int) ($source['quantity'] ?? 0),
         'supplier' => trim((string) ($source['supplier'] ?? '')),
         'requested_by' => trim((string) ($source['requested_by'] ?? '')),
@@ -43,6 +48,7 @@ function procurementGatewayErrorKey(Throwable $error): string
         'INVALID_PROCUREMENT_ID' => 'invalid_id',
         'DUPLICATE_PROCUREMENT_ID' => 'duplicate_id',
         'DELIVERED_PROCUREMENT_DELETE_FORBIDDEN' => 'delivered',
+        'PROCUREMENT_DELETE_FORBIDDEN' => 'delete_forbidden',
         default => 'save_failed',
     };
 }

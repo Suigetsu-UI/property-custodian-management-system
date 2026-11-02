@@ -49,4 +49,46 @@ assertAssetLifecycle(
     'Duration labels must remain compact and factual.'
 );
 
+$missingCost = AssetLifecycleCalculator::calculateDepreciation(null, '2022-02-08', 60, $asOf);
+assertAssetLifecycle(
+    $missingCost['status'] === 'Cost Not Recorded' &&
+    $missingCost['monthly_depreciation'] === null &&
+    $missingCost['current_book_value'] === null,
+    'Missing purchase cost must report Cost Not Recorded.'
+);
+
+$missingAge = AssetLifecycleCalculator::calculateDepreciation(60000.0, null, 60, $asOf);
+assertAssetLifecycle(
+    $missingAge['status'] === 'Age Not Recorded' &&
+    $missingAge['accumulated_depreciation'] === null,
+    'Missing acquisition date must report Age Not Recorded.'
+);
+
+$missingUsefulLife = AssetLifecycleCalculator::calculateDepreciation(60000.0, '2022-02-08', null, $asOf);
+assertAssetLifecycle(
+    $missingUsefulLife['status'] === 'Useful Life Not Configured' &&
+    $missingUsefulLife['depreciation_rate_percent'] === null,
+    'Missing useful life must report Useful Life Not Configured.'
+);
+
+$nearFull = AssetLifecycleCalculator::calculateDepreciation(60000.0, '2022-02-08', 60, $asOf);
+assertAssetLifecycle(
+    $nearFull['monthly_depreciation'] === 1000.00 &&
+    $nearFull['accumulated_depreciation'] === 55000.00 &&
+    $nearFull['current_book_value'] === 5000.00 &&
+    $nearFull['depreciation_rate_percent'] === 92 &&
+    $nearFull['retention_rate_percent'] === 8 &&
+    $nearFull['status'] === 'Near Full Depreciation',
+    'Straight-line depreciation must compute monthly, accumulated, book value, and Near Full Depreciation status.'
+);
+
+$fullyDepreciated = AssetLifecycleCalculator::calculateDepreciation(60000.0, '2020-01-01', 60, $asOf);
+assertAssetLifecycle(
+    $fullyDepreciated['accumulated_depreciation'] === 60000.00 &&
+    $fullyDepreciated['current_book_value'] === 0.00 &&
+    $fullyDepreciated['depreciation_rate_percent'] === 100 &&
+    $fullyDepreciated['status'] === 'Fully Depreciated',
+    'Assets beyond useful life must cap accumulated depreciation at purchase cost.'
+);
+
 echo "Asset lifecycle calculator tests passed: {$testsRun}" . PHP_EOL;

@@ -48,13 +48,14 @@
     <div><dt>Model</dt><dd data-view-field="model">—</dd></div>
     <div><dt>Serial Number</dt><dd data-view-field="serial_number">—</dd></div>
     <div><dt>Supplier</dt><dd data-view-field="supplier">—</dd></div>
+    <div class="pcms-detail-span-2"><dt>Item Specifications</dt><dd data-view-field="specifications">—</dd></div>
 </dl>
 
 </section>
 
 <section class="pcms-detail-section">
 
-<h3>Acquisition Information</h3>
+<h3>Acquisition &amp; Depreciation Information</h3>
 
 <dl class="pcms-detail-grid">
     <div><dt>Acquisition Date</dt><dd data-view-field="acquisition_date">—</dd></div>
@@ -62,6 +63,10 @@
     <div><dt>Expected Useful Life</dt><dd data-view-field="useful_life">Not configured</dd></div>
     <div><dt>Lifecycle</dt><dd data-view-field="lifecycle">Not configured</dd></div>
     <div><dt>Purchase Cost</dt><dd data-view-field="purchase_cost">—</dd></div>
+    <div><dt>Monthly Depreciation</dt><dd data-view-field="monthly_depreciation">—</dd></div>
+    <div><dt>Accumulated Depreciation</dt><dd data-view-field="accumulated_depreciation">—</dd></div>
+    <div><dt>Current Book Value</dt><dd data-view-field="current_book_value">—</dd></div>
+    <div><dt>Depreciation Status</dt><dd data-view-field="depreciation_status">—</dd></div>
     <div class="pcms-detail-span-2"><dt>Remarks</dt><dd data-view-field="remarks">—</dd></div>
 </dl>
 
@@ -195,6 +200,11 @@
 <div class="form-row">
     <label for="editAssetLocation">Location</label>
     <input type="text" id="editAssetLocation" name="location">
+</div>
+
+<div class="form-row pcms-form-span-2">
+    <label for="editAssetSpecifications">Item Specifications</label>
+    <textarea id="editAssetSpecifications" name="specifications" rows="3" placeholder="Technical details such as CPU/RAM/storage, dimensions, material, or voltage"></textarea>
 </div>
 
 <div class="form-row pcms-form-span-2">

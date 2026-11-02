@@ -44,10 +44,40 @@ function loadAiV2Evidence(PDO $pdo, string $analysisDate): array
     $assets = $pdo->query(
         "SELECT
             id, asset_id, asset_name, category, brand, model,
-            acquisition_date, custodian, status
+            acquisition_date, purchase_cost, custodian, status
          FROM assets
+         WHERE status <> 'Sold'
          ORDER BY asset_id"
     )->fetchAll();
+
+    $categoryUsefulLife = [];
+    $usefulLifeRows = $pdo->query(
+        "SELECT
+            category,
+            useful_life_months
+         FROM asset_category_useful_life
+         ORDER BY id"
+    )->fetchAll();
+
+    foreach ($usefulLifeRows as $policyRow) {
+        $categoryKey = strtolower(trim((string) ($policyRow['category'] ?? '')));
+        if ($categoryKey !== '') {
+            $categoryUsefulLife[$categoryKey] =
+                (int) $policyRow['useful_life_months'];
+        }
+    }
+
+    foreach ($assets as &$assetRow) {
+        $assetRow['purchase_cost'] =
+            array_key_exists('purchase_cost', $assetRow) &&
+            $assetRow['purchase_cost'] !== null
+                ? (float) $assetRow['purchase_cost']
+                : null;
+        $categoryKey = strtolower(trim((string) ($assetRow['category'] ?? '')));
+        $assetRow['useful_life_months'] =
+            $categoryUsefulLife[$categoryKey] ?? null;
+    }
+    unset($assetRow);
 
     $maintenanceStatement = $pdo->prepare(
         "SELECT
@@ -150,6 +180,7 @@ function loadAiV2Evidence(PDO $pdo, string $analysisDate): array
 
     return [
         'assets' => $assets,
+        'category_useful_life' => $categoryUsefulLife,
         'maintenance_by_asset' => $maintenanceByAsset,
         'audits_by_asset' => $auditsByAsset,
         'events_by_asset' => $eventsByAsset,

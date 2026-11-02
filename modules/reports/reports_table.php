@@ -33,6 +33,7 @@ $descriptions = [
 
 $reportRows = [];
 $defaultDateRange = getDefaultReportDateRange();
+$defaultSignatories = buildReportSignatories($_GET, $_SESSION['user'] ?? null);
 
 foreach (getAllowedReportTypes() as $reportType) {
 
@@ -66,8 +67,9 @@ foreach (getAllowedReportTypes() as $reportType) {
 
 ?>
 
+<div class="pcms-table-scroll pcms-card-table-shell" role="region" aria-label="Available reports" tabindex="0">
 <table
-    class="asset-table"
+    class="asset-table pcms-mobile-card-table"
     id="reportTable"
 >
 
@@ -102,11 +104,16 @@ foreach (getAllowedReportTypes() as $reportType) {
 <?php
 
 $query = http_build_query([
-    'report_type' =>
-        $report['report_type'],
+    'report_type' => $report['report_type'],
     'report_period' => $defaultDateRange['report_period'],
     'start_date' => $defaultDateRange['start_date'],
     'end_date' => $defaultDateRange['end_date'],
+    'prepared_by_name' => $defaultSignatories['prepared_by_name'],
+    'prepared_by_title' => $defaultSignatories['prepared_by_title'],
+    'verified_by_name' => $defaultSignatories['verified_by_name'],
+    'verified_by_title' => $defaultSignatories['verified_by_title'],
+    'approved_by_name' => $defaultSignatories['approved_by_name'],
+    'approved_by_title' => $defaultSignatories['approved_by_title'],
 ]);
 
 ?>
@@ -123,6 +130,7 @@ View
 <a
     href="download_report.php?<?= htmlspecialchars($query) ?>"
     class="btn btn-warning"
+    data-report-action="download"
 >
 Download
 </a>
@@ -151,3 +159,4 @@ No reports found.
 </tbody>
 
 </table>
+</div>
