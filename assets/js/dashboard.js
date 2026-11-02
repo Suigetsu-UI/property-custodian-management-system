@@ -16,7 +16,11 @@
         }, 0);
 
         bars.forEach(function (bar) {
-            var ratio = maximum === 0 ? 0 : numericValue(bar) / maximum;
+            var value = numericValue(bar);
+            var ratio = maximum === 0 ? 0 : value / maximum;
+            if (value > 0 && ratio < 0.08) {
+                ratio = 0.08;
+            }
             bar.style.setProperty('--dashboard-ratio', ratio.toFixed(4));
         });
     }

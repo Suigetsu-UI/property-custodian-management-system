@@ -7,9 +7,9 @@
     var closeButton = document.getElementById('sidebarClose');
     var dateEl = document.getElementById('headerDate');
     var mobileQuery = window.matchMedia('(max-width: 900px)');
-    var storageKey = 'pcmsSidebarCollapsedV2';
+    var storageKey = 'pcmsSidebarCollapsedV3';
 
-    if (dateEl) {
+    if (dateEl && !dateEl.textContent.trim()) {
         dateEl.textContent = new Date().toLocaleDateString('en-US', {
             month: 'short',
             day: 'numeric',
@@ -20,9 +20,9 @@
     function savedDesktopState() {
         try {
             var savedState = window.localStorage.getItem(storageKey);
-            return savedState === null ? true : savedState === 'true';
+            return savedState === null ? false : savedState === 'true';
         } catch (error) {
-            return true;
+            return false;
         }
     }
 

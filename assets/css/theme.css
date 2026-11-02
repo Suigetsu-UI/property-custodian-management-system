@@ -4132,3 +4132,230 @@ body.pcms-modal-open {
         grid-column: auto;
     }
 }
+
+
+/* ==========================================================================
+   8. Modern SaaS Sticky Top Workspace Bar & Sidebar Navigation Polish
+   ========================================================================== */
+
+.sidebar-brand-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(244, 114, 182, 0.85);
+    letter-spacing: 0.3px;
+    margin-top: 2px;
+}
+
+.sidebar-nav-section {
+    padding: 14px 12px 6px;
+    color: rgba(226, 232, 240, 0.52);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    user-select: none;
+    margin-bottom: 2px !important;
+}
+
+.sidebar nav ul > li:first-child.sidebar-nav-section {
+    padding-top: 4px;
+}
+
+.sidebar a {
+    padding: 10px 13px;
+    margin-bottom: 3px;
+    font-size: 13.5px;
+    border-radius: 12px;
+}
+
+.top-header {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #eadfd6;
+    padding: 0 24px;
+    gap: 16px;
+}
+
+.top-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.workspace-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fdf2f8;
+    border: 1px solid #fbcfe8;
+    color: #831843;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.workspace-badge i {
+    color: #db2777;
+    font-size: 11px;
+}
+
+.pcms-service-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.pcms-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    animation: pcmsPulseDot 2s infinite ease-in-out;
+}
+
+@keyframes pcmsPulseDot {
+    0%, 100% {
+        box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.25);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.08);
+    }
+}
+
+.top-header .system-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #2b1222;
+    letter-spacing: -0.25px;
+    margin-left: 4px;
+}
+
+.top-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.top-header .header-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #faf7f4;
+    border: 1px solid #ede4dc;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.top-header .header-date-label {
+    font-size: 11.5px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.top-header .header-date-value {
+    font-size: 12.5px;
+    color: #1f2937;
+    font-weight: 700;
+}
+
+.header-ai-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3a0a2e 0%, #6b215c 100%);
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(58, 10, 46, 0.18);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    white-space: nowrap;
+}
+
+.header-ai-shortcut i {
+    color: #f472b6;
+    font-size: 12px;
+}
+
+.header-ai-shortcut:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(58, 10, 46, 0.26);
+}
+
+.header-profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px 4px 5px;
+    border-radius: 999px;
+    background: #faf7f4;
+    border: 1px solid #e7ddd3;
+}
+
+.header-profile-pill .header-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.header-profile-pill .user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.user-info-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #111827;
+    white-space: nowrap;
+}
+
+.user-info-role {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+    .top-header .system-title,
+    .pcms-service-pill {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .top-header .header-date,
+    .header-ai-shortcut span,
+    .header-profile-pill .user-info {
+        display: none;
+    }
+
+    .header-profile-pill {
+        padding: 3px;
+    }
+}

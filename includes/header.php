@@ -1,6 +1,31 @@
 <?php
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/access_control.php';
+
+$headerUser = $_SESSION['user'] ?? [];
+$headerRole = userRoleLabel($headerUser['role'] ?? '');
+$headerName = trim((string) ($headerUser['name'] ?? ''));
+if ($headerName === '') {
+    $headerName = $headerRole !== '' ? $headerRole : 'User';
+}
+$headerWorkspaceLabel = isAdministrator()
+    ? 'ADMINISTRATOR WORKSPACE'
+    : 'CUSTODIAN WORKSPACE';
+$headerTodayFormatted = (new DateTimeImmutable(
+    'now',
+    new DateTimeZone('Asia/Manila')
+))->format('M j, Y');
+
+$nameParts = preg_split('/\s+/', $headerName) ?: [];
+$headerInitials = '';
+foreach ($nameParts as $part) {
+    if ($part !== '' && strlen($headerInitials) < 2) {
+        $headerInitials .= strtoupper(substr($part, 0, 1));
+    }
+}
+if ($headerInitials === '') {
+    $headerInitials = strtoupper(substr($headerRole ?: 'U', 0, 1));
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,7 +37,7 @@ require_once __DIR__ . '/access_control.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 
-    <title>Property Custodian Management System</title>
+    <title>Smart AssetTrack | Property Custodian Management System</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/style.css">
@@ -38,28 +63,43 @@ require_once __DIR__ . '/access_control.php';
             aria-label="Hide navigation"
             aria-controls="sidebar"
             aria-expanded="true"
-            title="Hide navigation"
+            title="Toggle navigation"
         >
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
+
+        <span class="workspace-badge">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <?= htmlspecialchars($headerWorkspaceLabel) ?>
+        </span>
+
+        <span class="pcms-service-pill" title="Web Core, Procurement, and Property Core services active">
+            <span class="pcms-live-dot" aria-hidden="true"></span>
+            Microservices Online
+        </span>
+
         <div class="system-title">
-            Property Custodian Management System
+            Smart AssetTrack PCMS
         </div>
     </div>
 
     <div class="top-header-right">
         <div class="header-date">
-            <div class="header-date-label">Today</div>
-            <div class="header-date-value" id="headerDate"></div>
+            <span class="header-date-label">Today:</span>
+            <span class="header-date-value" id="headerDate"><?= htmlspecialchars($headerTodayFormatted) ?></span>
         </div>
-        <?php
-        $headerUser = $_SESSION['user'] ?? [];
-        $headerRole = userRoleLabel($headerUser['role'] ?? '');
-        $headerInitial = strtoupper(substr($headerRole, 0, 1));
-        ?>
-        <div class="header-avatar" aria-hidden="true"><?= htmlspecialchars($headerInitial) ?></div>
-        <div class="user-info">
-            Welcome, <?= htmlspecialchars($headerRole) ?>
+
+        <a href="<?= BASE_URL ?>modules/ai_insights/index.php" class="header-ai-shortcut" title="Open Explainable AI Asset Insights">
+            <i class="fas fa-brain" aria-hidden="true"></i>
+            <span>AI Insights</span>
+        </a>
+
+        <div class="header-profile-pill">
+            <div class="header-avatar" aria-hidden="true"><?= htmlspecialchars($headerInitials) ?></div>
+            <div class="user-info">
+                <span class="user-info-name"><?= htmlspecialchars($headerName) ?></span>
+                <span class="user-info-role"><?= htmlspecialchars($headerRole) ?></span>
+            </div>
         </div>
     </div>
 

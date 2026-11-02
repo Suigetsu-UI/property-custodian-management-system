@@ -6,19 +6,19 @@ $requestUri = $_SERVER['REQUEST_URI'] ?? '';
 $userSession = $_SESSION['user'] ?? [];
 $userRole = userRoleLabel($userSession['role'] ?? '');
 $userName = $userSession['name'] ?? 'User';
-$userInitial = strtoupper(substr($userRole ?: $userName, 0, 1));
+$userInitial = strtoupper(substr($userName ?: $userRole, 0, 1));
 
 $navItems = [
-    ['label' => 'Dashboard', 'href' => BASE_URL . 'dashboard.php', 'icon' => 'fa-table-cells-large', 'match' => 'dashboard.php'],
+    ['section' => 'OVERVIEW', 'label' => 'Dashboard', 'href' => BASE_URL . 'dashboard.php', 'icon' => 'fa-table-cells-large', 'match' => 'dashboard.php'],
+    ['section' => 'PROPERTY LIFECYCLE', 'label' => 'Inventory', 'href' => BASE_URL . 'modules/inventory/index.php', 'icon' => 'fa-warehouse', 'match' => '/inventory/'],
     ['label' => 'Asset Registry', 'href' => BASE_URL . 'modules/asset_registry/index.php', 'icon' => 'fa-boxes-stacked', 'match' => '/asset_registry/'],
     ['label' => 'Disposition Reviews', 'href' => BASE_URL . 'modules/dispositions/index.php', 'icon' => 'fa-scale-balanced', 'match' => '/dispositions/'],
-    ['label' => 'Inventory', 'href' => BASE_URL . 'modules/inventory/index.php', 'icon' => 'fa-warehouse', 'match' => '/inventory/'],
+    ['section' => 'OPERATIONS & COMPLIANCE', 'label' => 'Procurement', 'href' => BASE_URL . 'modules/procurement/index.php', 'icon' => 'fa-cart-shopping', 'match' => '/procurement/'],
     ['label' => 'Maintenance', 'href' => BASE_URL . 'modules/maintenance/index.php', 'icon' => 'fa-wrench', 'match' => '/maintenance/'],
-    ['label' => 'Procurement', 'href' => BASE_URL . 'modules/procurement/index.php', 'icon' => 'fa-cart-shopping', 'match' => '/procurement/'],
     ['label' => 'Audit', 'href' => BASE_URL . 'modules/audit/index.php', 'icon' => 'fa-clipboard-check', 'match' => '/audit/'],
+    ['section' => 'INTELLIGENCE & REPORTS', 'label' => 'AI Insights', 'href' => BASE_URL . 'modules/ai_insights/index.php', 'icon' => 'fa-brain', 'match' => '/ai_insights/'],
     ['label' => 'Reports', 'href' => BASE_URL . 'modules/reports/index.php', 'icon' => 'fa-chart-bar', 'match' => '/reports/'],
-    ['label' => 'AI Insights', 'href' => BASE_URL . 'modules/ai_insights/index.php', 'icon' => 'fa-brain', 'match' => '/ai_insights/'],
-    ['label' => 'Account Security', 'href' => BASE_URL . 'modules/account/security.php', 'icon' => 'fa-user-shield', 'match' => '/account/'],
+    ['section' => 'ADMINISTRATION', 'label' => 'Account Security', 'href' => BASE_URL . 'modules/account/security.php', 'icon' => 'fa-user-shield', 'match' => '/account/'],
 ];
 
 if (isAdministrator()) {
@@ -47,9 +47,10 @@ function pcmsNavIsActive(string $requestUri, string $match): bool
     <div class="sidebar-inner">
 
         <div class="sidebar-brand">
-            <img src="<?= BASE_URL ?>assets/images/logo.png" alt="Logo" class="sidebar-logo">
+            <img src="<?= BASE_URL ?>assets/images/logo.png" alt="SAAC Logo" class="sidebar-logo">
             <div class="sidebar-brand-text">
-                <h2>Navigation</h2>
+                <h2>Smart AssetTrack</h2>
+                <span class="sidebar-brand-sub">St. Agnes Academy PCMS</span>
             </div>
             <button
                 type="button"
@@ -65,6 +66,9 @@ function pcmsNavIsActive(string $requestUri, string $match): bool
         <nav id="primaryNavigation" aria-label="Primary navigation">
             <ul>
                 <?php foreach ($navItems as $item): ?>
+                    <?php if (!empty($item['section'])): ?>
+                        <li class="sidebar-nav-section" role="presentation"><?= htmlspecialchars($item['section']) ?></li>
+                    <?php endif; ?>
                     <?php $isActive = pcmsNavIsActive($requestUri, $item['match']); ?>
                     <li>
                         <a href="<?= htmlspecialchars($item['href']) ?>" class="<?= $isActive ? 'active' : '' ?>">
@@ -80,8 +84,8 @@ function pcmsNavIsActive(string $requestUri, string $match): bool
             <div class="sidebar-account-user">
                 <div class="sidebar-user-avatar" aria-hidden="true"><?= htmlspecialchars($userInitial) ?></div>
                 <div class="sidebar-user-info">
-                    <span class="sidebar-user-name"><?= htmlspecialchars($userRole) ?></span>
-                    <span class="sidebar-user-role"><?= htmlspecialchars($userName) ?></span>
+                    <span class="sidebar-user-name"><?= htmlspecialchars($userName) ?></span>
+                    <span class="sidebar-user-role"><?= htmlspecialchars($userRole) ?></span>
                 </div>
             </div>
             <form method="POST" action="<?= BASE_URL ?>auth/logout.php">
