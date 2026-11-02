@@ -58,12 +58,19 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Maintenance Management</h1>
-<p class="section-heading" style="margin-top:4px;color:#4b5563;">Preventive Maintenance Scheduling &amp; Corrective Repair Tracking</p>
-
-<hr>
-
-<br>
+<header class="pcms-module-header">
+    <div>
+        <p class="section-heading">Preventive Maintenance Scheduling &amp; Corrective Repair Tracking</p>
+        <h1>Maintenance Management</h1>
+    </div>
+    <button
+        type="button"
+        id="openMaintenanceModal"
+        class="btn btn-primary"
+    >
+        + Add Maintenance
+    </button>
+</header>
 
 <?php if (($_GET['error'] ?? '') === 'invalid_id'): ?>
 <div class="error-message" role="alert">
@@ -130,16 +137,14 @@ The Maintenance record could not be saved. Please check the entered values and t
     </div>
 </div>
 
-<div class="search-toolbar">
-
 <form
     method="GET"
     action="search_maintenance.php"
-    style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;"
+    class="search-toolbar"
 >
 
 <input
-    type="text"
+    type="search"
     id="searchInput"
     name="search"
     placeholder="Search by Maintenance ID, Asset Name, Technician..."
@@ -172,18 +177,6 @@ The Maintenance record could not be saved. Please check the entered values and t
 <a href="index.php" class="btn btn-outline">Clear Filters</a>
 
 </form>
-
-<button
-    type="button"
-    id="openMaintenanceModal"
-    class="btn btn-primary"
->
-Add Maintenance
-</button>
-
-</div>
-
-<br>
 
 <?php include "maintenance_table.php"; ?>
 

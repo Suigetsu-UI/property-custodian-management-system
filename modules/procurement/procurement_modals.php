@@ -3,6 +3,7 @@ require_once __DIR__ . "/../../auth/check_auth.php";
 
 $procurementCategories = [
     'Computer',
+    'ICT Equipment',
     'Furniture',
     'Office Equipment',
     'Laboratory Equipment',

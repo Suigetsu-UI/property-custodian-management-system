@@ -50,10 +50,20 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <h1>Procurement Management</h1>
-        <p class="section-heading" style="margin-top:4px;color:#4b5563;">Procurement Request &amp; Acquisition Coordination</p>
-        <hr>
-        <br>
+        <header class="pcms-module-header">
+            <div>
+                <p class="section-heading">Procurement Request &amp; Acquisition Coordination</p>
+                <h1>Procurement Management</h1>
+            </div>
+            <button
+                type="button"
+                id="openProcurementModal"
+                class="btn btn-primary"
+                <?= !$procurementServiceAvailable ? 'disabled' : '' ?>
+            >
+                + New Procurement Request
+            </button>
+        </header>
 
         <?php if (!$procurementServiceAvailable): ?>
         <div class="error-message" role="alert">
@@ -73,7 +83,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 id="searchInput"
                 name="search"
                 value="<?= htmlspecialchars($procurementFilters['search']) ?>"
-                placeholder="Search by Procurement ID, Item, Supplier..."
+                placeholder="Search by Request ID, Item, Brand, Supplier..."
             >
 
             <select id="statusFilter" name="status">
@@ -96,17 +106,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
 
             <button type="submit" class="btn btn-outline">Search</button>
             <a href="index.php" class="btn btn-outline">Clear Filters</a>
-            <button
-                type="button"
-                id="openProcurementModal"
-                class="btn btn-primary"
-                <?= !$procurementServiceAvailable ? 'disabled' : '' ?>
-            >
-                New Procurement Request
-            </button>
         </form>
-
-        <br>
 
         <?php include __DIR__ . '/procurement_table.php'; ?>
         <?php include __DIR__ . '/procurement_modals.php'; ?>

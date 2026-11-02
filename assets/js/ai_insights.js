@@ -223,6 +223,14 @@
         if (viewAsset) viewAsset.href = '../asset_registry/view_asset.php?asset_id=' + encodeURIComponent(analysis.asset_id);
         if (viewMaintenance) viewMaintenance.href = '../maintenance/index.php?search=' + encodeURIComponent(analysis.asset_id);
         modalApi.open(analysisModal, trigger);
+        if (trigger && trigger.dataset.aiScrollScenario === 'true') {
+            var scenarioHeading = document.getElementById('aiScenarioHeading');
+            if (scenarioHeading) {
+                window.setTimeout(function () {
+                    scenarioHeading.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 80);
+            }
+        }
     }
 
     function selectedRows() {

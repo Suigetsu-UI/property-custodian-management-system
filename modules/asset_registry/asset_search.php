@@ -54,12 +54,4 @@
 
     <button type="submit" class="btn btn-outline">Search</button>
     <a href="index.php" class="btn btn-outline">Clear Filters</a>
-    <button
-        type="button"
-        id="openAssetModal"
-        class="btn btn-primary"
-        <?= !$assetServiceAvailable ? 'disabled' : '' ?>
-    >
-        Register Asset
-    </button>
 </form>

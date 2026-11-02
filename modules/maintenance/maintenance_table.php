@@ -126,65 +126,75 @@ $deleteConfirmMsg = sprintf(
     data-status="<?= htmlspecialchars((string) ($item['status'] ?? '')) ?>"
 >
 
-<td><?= htmlspecialchars($item['maintenance_id']) ?></td>
+<td class="pcms-nowrap"><strong><?= htmlspecialchars($item['maintenance_id']) ?></strong></td>
 
 <td>
-    <strong><?= htmlspecialchars($item['asset_business_id'] ?? '') ?></strong>
-    <br><?= htmlspecialchars($item['current_asset_name']) ?>
+    <span class="pcms-cell-title"><?= htmlspecialchars($item['current_asset_name']) ?></span>
+    <span class="pcms-cell-meta"><?= htmlspecialchars(($item['asset_business_id'] ?? '') . ' · ' . ($item['current_category'] ?? '')) ?></span>
 </td>
 
-<td>
-    <strong><?= htmlspecialchars($item['maintenance_type']) ?></strong>
-    <br><small style="color:#4b5563;"><?= htmlspecialchars($freqLabel) ?></small>
+<td class="pcms-nowrap">
+    <div>
+        <span class="pcms-status-badge" data-status="<?= ($item['maintenance_type'] ?? '') === 'Preventive' ? 'approved' : 'pending' ?>">
+            <?= htmlspecialchars($item['maintenance_type']) ?>
+        </span>
+    </div>
+    <span class="pcms-cell-meta"><?= htmlspecialchars($freqLabel) ?></span>
 </td>
 
-<td><?= htmlspecialchars($item['scheduled_date'] ?? '') ?></td>
+<td class="pcms-nowrap"><?= htmlspecialchars($item['scheduled_date'] ?? '—') ?></td>
 
-<td>
+<td class="pcms-nowrap">
     <?php if ($nextDueLabel !== ''): ?>
         <strong><?= htmlspecialchars($nextDueLabel) ?></strong>
     <?php elseif (($item['maintenance_type'] ?? '') === 'Preventive'): ?>
-        <span style="color:#6b7280;">Pending Schedule</span>
+        <span class="pcms-cell-meta">Pending Schedule</span>
     <?php else: ?>
-        <span style="color:#6b7280;">N/A (Corrective)</span>
+        <span class="pcms-cell-meta">N/A (Corrective)</span>
     <?php endif; ?>
 </td>
 
-<td><?= htmlspecialchars($techLabel !== '' ? $techLabel : 'Unassigned') ?></td>
+<td class="pcms-nowrap"><?= htmlspecialchars($techLabel !== '' ? $techLabel : 'Unassigned') ?></td>
 
-<td><?= htmlspecialchars($item['status']) ?></td>
+<td class="pcms-nowrap">
+    <span class="pcms-status-badge" data-status="<?= htmlspecialchars(strtolower(str_replace(' ', '-', (string) ($item['status'] ?? 'Scheduled')))) ?>">
+        <?= htmlspecialchars($item['status']) ?>
+    </span>
+</td>
 
-<td>
-    <a
-        href="view_maintenance.php?id=<?= (int) $item['id'] ?>"
-        class="btn btn-primary"
-        data-maintenance-action="view"
-    >
-        View
-    </a>
+<td class="actions-cell">
+    <div class="action-buttons">
+        <a
+            href="view_maintenance.php?id=<?= (int) $item['id'] ?>"
+            class="btn btn-primary"
+            data-maintenance-action="view"
+        >
+            View
+        </a>
 
-    <a
-        href="edit_maintenance.php?id=<?= (int) $item['id'] ?>"
-        class="btn btn-warning"
-        data-maintenance-action="edit"
-    >
-        Edit
-    </a>
+        <a
+            href="edit_maintenance.php?id=<?= (int) $item['id'] ?>"
+            class="btn btn-warning"
+            data-maintenance-action="edit"
+        >
+            Edit
+        </a>
 
-    <form
-        method="POST"
-        action="delete_maintenance.php"
-        class="pcms-inline-action"
-        data-delete-policy-form="maintenance"
-        data-business-id="<?= htmlspecialchars($item['maintenance_id']) ?>"
-        data-record-name="<?= htmlspecialchars($item['current_asset_name']) ?>"
-        data-record-status="<?= htmlspecialchars($item['status']) ?>"
-        onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
-    >
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-        <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-        <button type="submit" class="btn btn-danger" data-maintenance-action="delete">Delete</button>
-    </form>
+        <form
+            method="POST"
+            action="delete_maintenance.php"
+            class="pcms-inline-action"
+            data-delete-policy-form="maintenance"
+            data-business-id="<?= htmlspecialchars($item['maintenance_id']) ?>"
+            data-record-name="<?= htmlspecialchars($item['current_asset_name']) ?>"
+            data-record-status="<?= htmlspecialchars($item['status']) ?>"
+            onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
+        >
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <button type="submit" class="btn btn-danger" data-maintenance-action="delete">Delete</button>
+        </form>
+    </div>
 </td>
 
 </tr>

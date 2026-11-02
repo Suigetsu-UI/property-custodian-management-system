@@ -12,12 +12,19 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Audit Management</h1>
-<p class="section-heading" style="margin-top:4px;color:#4b5563;">Specific Physical Inventory &amp; Property Verification Checklist</p>
-
-<hr>
-
-<br>
+<header class="pcms-module-header">
+    <div>
+        <p class="section-heading">Specific Physical Inventory &amp; Property Verification Checklist</p>
+        <h1>Audit Management</h1>
+    </div>
+    <button
+        type="button"
+        id="openAuditModal"
+        class="btn btn-primary"
+    >
+        + Add Audit
+    </button>
+</header>
 
 <?php if (($_GET['error'] ?? '') === 'invalid_id'): ?>
 <div class="error-message" role="alert">
@@ -54,16 +61,14 @@ The Audit record could not be saved. Please check the entered values and try aga
 <br>
 <?php endif; ?>
 
-<div class="search-toolbar">
-
 <form
     method="GET"
     action="search_audit.php"
-    style="display:flex; gap:15px; flex-wrap:wrap; align-items:center;"
+    class="search-toolbar"
 >
 
 <input
-    type="text"
+    type="search"
     id="searchInput"
     name="search"
     placeholder="Search Audit ID, Asset, Location, Auditor..."
@@ -100,18 +105,6 @@ Search
 <a href="index.php" class="btn btn-outline">Clear Filters</a>
 
 </form>
-
-<button
-    type="button"
-    id="openAuditModal"
-    class="btn btn-primary"
->
-Add Audit
-</button>
-
-</div>
-
-<br>
 
 <?php include "audit_table.php"; ?>
 

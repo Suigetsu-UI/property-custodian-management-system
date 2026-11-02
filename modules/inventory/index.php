@@ -49,9 +49,20 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <h1>Inventory Management</h1>
-        <hr>
-        <br>
+        <header class="pcms-module-header">
+            <div>
+                <p class="section-heading">Property Core Stock Control</p>
+                <h1>Inventory Management</h1>
+            </div>
+            <button
+                type="button"
+                id="openInventoryModal"
+                class="btn btn-primary"
+                <?= !$inventoryServiceAvailable ? 'disabled' : '' ?>
+            >
+                + Add Inventory
+            </button>
+        </header>
 
         <?php if (!$inventoryServiceAvailable): ?>
         <div class="error-message" role="alert">
@@ -70,13 +81,13 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 type="search"
                 id="searchInput"
                 name="search"
-                placeholder="Search Inventory..."
+                placeholder="Search Inventory ID, Item, Brand, Model, Specs..."
                 value="<?= htmlspecialchars($inventoryFilters['search']) ?>"
             >
 
             <select id="categoryFilter" name="category">
                 <option value="">All Categories</option>
-                <?php foreach (['Computer', 'Furniture', 'Office Equipment', 'Electronics'] as $category): ?>
+                <?php foreach (['Computer', 'ICT Equipment', 'Furniture', 'Office Equipment', 'Laboratory Equipment', 'Electronics'] as $category): ?>
                 <option value="<?= htmlspecialchars($category) ?>" <?= $inventoryFilters['category'] === $category ? 'selected' : '' ?>>
                     <?= htmlspecialchars($category) ?>
                 </option>
@@ -112,17 +123,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
 
             <button type="submit" class="btn btn-outline">Search</button>
             <a href="index.php" class="btn btn-outline">Clear Filters</a>
-            <button
-                type="button"
-                id="openInventoryModal"
-                class="btn btn-primary"
-                <?= !$inventoryServiceAvailable ? 'disabled' : '' ?>
-            >
-                Add Inventory
-            </button>
         </form>
-
-        <br>
 
         <?php include __DIR__ . '/inventory_table.php'; ?>
         <?php include __DIR__ . '/inventory_modals.php'; ?>

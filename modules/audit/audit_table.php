@@ -76,11 +76,9 @@ $auditRows = $stmt->fetchAll();
 <thead>
 <tr>
     <th>Audit ID</th>
-    <th>Asset</th>
-    <th>Inspected Location</th>
-    <th>Tag &amp; Condition Check</th>
-    <th>Auditor</th>
-    <th>Date</th>
+    <th>Asset &amp; Location</th>
+    <th>Verification Checks &amp; Findings</th>
+    <th>Auditor &amp; Date</th>
     <th>Status</th>
     <th>Result</th>
     <th>Actions</th>
@@ -103,6 +101,14 @@ if ($inspectedLoc === '') {
 $tagCheck = trim((string) ($item['tag_verified'] ?? '')) ?: 'Verified Intact';
 $condCheck = trim((string) ($item['physical_condition'] ?? '')) ?: 'Good / Operational';
 $custCheck = trim((string) ($item['custodian_verified'] ?? '')) ?: 'Custodian Confirmed';
+$findingsText = trim((string) ($item['specific_findings'] ?? ''));
+if ($findingsText === '') {
+    $findingsText = trim((string) ($item['remarks'] ?? ''));
+}
+$statusVal = trim((string) ($item['status'] ?? 'Scheduled')) ?: 'Scheduled';
+$statusSlug = strtolower(str_replace(' ', '-', $statusVal));
+$resultVal = trim((string) ($item['result'] ?? 'Verified')) ?: 'Verified';
+$resultSlug = strtolower(str_replace(' ', '-', $resultVal));
 $deleteConfirmMsg = sprintf(
     "Delete Audit Record %s (%s)?\n\nInstitutional Delete Validation Policy:\nOnly 'Scheduled' audits that have not started may be deleted. Ongoing or Completed audit records serve as official physical verification evidence and cannot be deleted.",
     (string) ($item['audit_id'] ?? ''),
@@ -117,55 +123,72 @@ $deleteConfirmMsg = sprintf(
     data-result="<?= htmlspecialchars((string) ($item['result'] ?? '')) ?>"
 >
 
-<td><?= htmlspecialchars($item['audit_id']) ?></td>
+<td class="pcms-nowrap"><strong><?= htmlspecialchars($item['audit_id']) ?></strong></td>
 
 <td>
-    <strong><?= htmlspecialchars($item['asset_business_id'] ?? '') ?></strong>
-    <br><?= htmlspecialchars($item['asset_name_snap']) ?>
+    <span class="pcms-cell-title"><?= htmlspecialchars($item['asset_name_snap']) ?></span>
+    <span class="pcms-cell-meta"><?= htmlspecialchars(($item['asset_business_id'] ?? '') . ' · ' . $inspectedLoc) ?></span>
 </td>
 
-<td><?= htmlspecialchars($inspectedLoc) ?></td>
-
 <td>
-    <div><strong>Tag:</strong> <?= htmlspecialchars($tagCheck) ?></div>
-    <small style="color:#4b5563;"><strong>Cond:</strong> <?= htmlspecialchars($condCheck) ?> &middot; <?= htmlspecialchars($custCheck) ?></small>
+    <div class="pcms-audit-checks">
+        <span class="pcms-check-pill">Tag: <?= htmlspecialchars($tagCheck) ?></span>
+        <span class="pcms-check-pill"><?= htmlspecialchars($condCheck) ?></span>
+        <span class="pcms-check-pill"><?= htmlspecialchars($custCheck) ?></span>
+    </div>
+    <?php if ($findingsText !== ''): ?>
+    <div class="pcms-cell-clamp pcms-cell-clamp--wide" title="<?= htmlspecialchars($findingsText) ?>">
+        <?= htmlspecialchars($findingsText) ?>
+    </div>
+    <?php endif; ?>
 </td>
 
-<td><?= htmlspecialchars($item['auditor']) ?></td>
+<td class="pcms-nowrap">
+    <span class="pcms-cell-title"><?= htmlspecialchars($item['auditor']) ?></span>
+    <span class="pcms-cell-meta"><?= htmlspecialchars($item['audit_date'] ?? '—') ?></span>
+</td>
 
-<td><?= htmlspecialchars($item['audit_date'] ?? '') ?></td>
+<td class="pcms-nowrap">
+    <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
+        <?= htmlspecialchars($statusVal) ?>
+    </span>
+</td>
 
-<td><?= htmlspecialchars($item['status']) ?></td>
+<td class="pcms-nowrap">
+    <span class="pcms-status-badge" data-status="<?= htmlspecialchars($resultSlug) ?>">
+        <?= htmlspecialchars($resultVal) ?>
+    </span>
+</td>
 
-<td><?= htmlspecialchars($item['result']) ?></td>
+<td class="actions-cell">
+    <div class="action-buttons">
+        <a
+            href="view_audit.php?id=<?= (int) $item['id'] ?>"
+            class="btn btn-primary"
+            data-audit-action="view"
+        >
+            View
+        </a>
 
-<td>
-    <a
-        href="view_audit.php?id=<?= (int) $item['id'] ?>"
-        class="btn btn-primary"
-        data-audit-action="view"
-    >
-        View
-    </a>
+        <a
+            href="edit_audit.php?id=<?= (int) $item['id'] ?>"
+            class="btn btn-warning"
+            data-audit-action="edit"
+        >
+            Edit
+        </a>
 
-    <a
-        href="edit_audit.php?id=<?= (int) $item['id'] ?>"
-        class="btn btn-warning"
-        data-audit-action="edit"
-    >
-        Edit
-    </a>
-
-    <form
-        method="POST"
-        action="delete_audit.php"
-        class="pcms-inline-action"
-        onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
-    >
-        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-        <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-        <button type="submit" class="btn btn-danger" data-audit-action="delete">Delete</button>
-    </form>
+        <form
+            method="POST"
+            action="delete_audit.php"
+            class="pcms-inline-action"
+            onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
+        >
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <button type="submit" class="btn btn-danger" data-audit-action="delete">Delete</button>
+        </form>
+    </div>
 </td>
 
 </tr>
@@ -174,7 +197,7 @@ $deleteConfirmMsg = sprintf(
 
 <?php if (empty($auditRows)): ?>
 <tr>
-    <td colspan="9" style="text-align:center; padding:40px;">
+    <td colspan="7" style="text-align:center; padding:40px;">
         No audit records found.
     </td>
 </tr>

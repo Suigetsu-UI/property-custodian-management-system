@@ -2048,34 +2048,43 @@ body.pcms-modal-open {
         margin: 4px 4px 4px 0;
     }
 
-    #assetTable td:nth-child(1)::before { content: "Asset ID"; }
-    #assetTable td:nth-child(2)::before { content: "Asset Name"; }
-    #assetTable td:nth-child(3)::before { content: "Category"; }
-    #assetTable td:nth-child(4)::before { content: "Age"; }
-    #assetTable td:nth-child(5)::before { content: "Lifecycle"; }
-    #assetTable td:nth-child(6)::before { content: "Custodian"; }
-    #assetTable td:nth-child(7)::before { content: "Status"; }
-    #assetTable td:nth-child(8)::before { content: "Actions"; }
+    #inventoryTable td:nth-child(1)::before { content: "Inventory ID"; }
+    #inventoryTable td:nth-child(2)::before { content: "Item & Brand"; }
+    #inventoryTable td:nth-child(3)::before { content: "Category"; }
+    #inventoryTable td:nth-child(4)::before { content: "Specifications"; }
+    #inventoryTable td:nth-child(5)::before { content: "Qty & Unit"; }
+    #inventoryTable td:nth-child(6)::before { content: "Condition"; }
+    #inventoryTable td:nth-child(7)::before { content: "Date Added"; }
+    #inventoryTable td:nth-child(8)::before { content: "Actions"; }
 
-    #procurementTable td:nth-child(1)::before { content: "Procurement ID"; }
-    #procurementTable td:nth-child(2)::before { content: "Item Name"; }
-    #procurementTable td:nth-child(3)::before { content: "Category"; }
-    #procurementTable td:nth-child(4)::before { content: "Quantity"; }
+    #assetTable td:nth-child(1)::before { content: "Asset ID"; }
+    #assetTable td:nth-child(2)::before { content: "Asset"; }
+    #assetTable td:nth-child(3)::before { content: "Custodian"; }
+    #assetTable td:nth-child(4)::before { content: "Acquisition & Lifecycle"; }
+    #assetTable td:nth-child(5)::before { content: "Status"; }
+    #assetTable td:nth-child(6)::before { content: "Actions"; }
+
+    #procurementTable td:nth-child(1)::before { content: "Request ID"; }
+    #procurementTable td:nth-child(2)::before { content: "Requested Item"; }
+    #procurementTable td:nth-child(3)::before { content: "Purpose & Specs"; }
+    #procurementTable td:nth-child(4)::before { content: "Qty & Unit"; }
     #procurementTable td:nth-child(5)::before { content: "Supplier"; }
     #procurementTable td:nth-child(6)::before { content: "Status"; }
     #procurementTable td:nth-child(7)::before { content: "Actions"; }
 
     #maintenanceTable td:nth-child(1)::before { content: "Maintenance ID"; }
-    #maintenanceTable td:nth-child(2)::before { content: "Asset Name"; }
-    #maintenanceTable td:nth-child(3)::before { content: "Maintenance Type"; }
+    #maintenanceTable td:nth-child(2)::before { content: "Asset"; }
+    #maintenanceTable td:nth-child(3)::before { content: "Type & Frequency"; }
     #maintenanceTable td:nth-child(4)::before { content: "Scheduled Date"; }
-    #maintenanceTable td:nth-child(5)::before { content: "Status"; }
-    #maintenanceTable td:nth-child(6)::before { content: "Actions"; }
+    #maintenanceTable td:nth-child(5)::before { content: "Next Due Date"; }
+    #maintenanceTable td:nth-child(6)::before { content: "Technician"; }
+    #maintenanceTable td:nth-child(7)::before { content: "Status"; }
+    #maintenanceTable td:nth-child(8)::before { content: "Actions"; }
 
     #auditTable td:nth-child(1)::before { content: "Audit ID"; }
-    #auditTable td:nth-child(2)::before { content: "Asset"; }
-    #auditTable td:nth-child(3)::before { content: "Auditor"; }
-    #auditTable td:nth-child(4)::before { content: "Date"; }
+    #auditTable td:nth-child(2)::before { content: "Asset & Location"; }
+    #auditTable td:nth-child(3)::before { content: "Verification Checks"; }
+    #auditTable td:nth-child(4)::before { content: "Auditor & Date"; }
     #auditTable td:nth-child(5)::before { content: "Status"; }
     #auditTable td:nth-child(6)::before { content: "Result"; }
     #auditTable td:nth-child(7)::before { content: "Actions"; }
@@ -2095,12 +2104,12 @@ body.pcms-modal-open {
     #aiInsightTable td:nth-child(1)::before { content: "Compare"; }
     #aiInsightTable td:nth-child(2)::before { content: "Asset"; }
     #aiInsightTable td:nth-child(3)::before { content: "Status"; }
-    #aiInsightTable td:nth-child(4)::before { content: "Score"; }
+    #aiInsightTable td:nth-child(4)::before { content: "Attention Score"; }
     #aiInsightTable td:nth-child(5)::before { content: "Level"; }
-    #aiInsightTable td:nth-child(6)::before { content: "Main Reason"; }
-    #aiInsightTable td:nth-child(7)::before { content: "Available History"; }
-    #aiInsightTable td:nth-child(8)::before { content: "Maintenance History"; }
-    #aiInsightTable td:nth-child(9)::before { content: "Action"; }
+    #aiInsightTable td:nth-child(6)::before { content: "Primary Concern"; }
+    #aiInsightTable td:nth-child(7)::before { content: "Book Value & Depr."; }
+    #aiInsightTable td:nth-child(8)::before { content: "History"; }
+    #aiInsightTable td:nth-child(9)::before { content: "Actions"; }
 
     #dispositionTable td:nth-child(1)::before { content: "Disposition"; }
     #dispositionTable td:nth-child(2)::before { content: "Asset"; }
@@ -3671,6 +3680,7 @@ body.pcms-modal-open {
     margin: 0 0 12px;
     color: var(--text-muted, #64748b);
     font-size: 0.92rem;
+    font-weight: 600;
 }
 
 .pcms-pagination {
@@ -3684,4 +3694,441 @@ body.pcms-modal-open {
 .pcms-pagination span {
     color: var(--text-muted, #64748b);
     font-weight: 700;
+}
+
+/* =========================================================
+   UI/UX Layout Polish — Tables, Badges, Toolbars & Modals
+   ========================================================= */
+
+/* 1. Unified Module Page Header */
+.pcms-module-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+}
+
+.pcms-module-header h1 {
+    margin: 0;
+}
+
+.pcms-module-header .section-heading {
+    margin: 4px 0 0 !important;
+    color: #4b5563;
+    font-size: 12px;
+}
+
+.pcms-module-header > .btn,
+.pcms-module-header > button {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 18px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    white-space: nowrap !important;
+}
+
+/* 2. Unified Filter Bars */
+.search-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--borders-soft);
+}
+
+.search-toolbar > form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    flex: 1 1 auto;
+    margin: 0;
+}
+
+.search-toolbar input,
+.search-toolbar select {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    width: auto;
+    min-width: 145px;
+    flex: 1 1 160px;
+}
+
+.search-toolbar input[type="search"],
+.search-toolbar input[type="text"] {
+    flex: 2 1 240px;
+    min-width: 200px;
+}
+
+.search-toolbar input[type="date"] {
+    flex: 0 1 155px;
+    min-width: 145px;
+}
+
+.search-toolbar .btn,
+.search-toolbar button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
+    border-radius: 10px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    flex: 0 0 auto;
+}
+
+.search-toolbar .btn-outline,
+.search-toolbar button.btn-outline {
+    background: #fff !important;
+    color: var(--text) !important;
+    border: 1px solid var(--borders) !important;
+}
+
+.search-toolbar .btn-outline:hover,
+.search-toolbar button.btn-outline:hover {
+    background: #faf7f4 !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+/* 3. Table Container & Column Proportions */
+.pcms-table-scroll,
+.table-container,
+.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+    max-width: 100%;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--borders-soft);
+}
+
+.pcms-table-scroll .asset-table,
+.asset-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    min-width: 780px;
+}
+
+.ai-insight-table {
+    min-width: 880px;
+}
+
+.asset-table thead th {
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 14px;
+    vertical-align: middle;
+    background: #faf9f7;
+    color: var(--muted);
+    border-bottom: 1px solid var(--borders);
+    text-align: left;
+}
+
+.asset-table td {
+    padding: 12px 14px;
+    vertical-align: middle;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text);
+    border-bottom: 1px solid rgba(14, 14, 14, 0.05);
+    text-align: left;
+}
+
+.pcms-nowrap {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 4. Compact Stacked Cells & 2-Line Clamped Specifications */
+.pcms-cell-title {
+    font-weight: 600;
+    color: #1f2937;
+    display: block;
+    line-height: 1.3;
+}
+
+.pcms-cell-meta {
+    font-size: 12px;
+    color: #6b7280;
+    display: block;
+    margin-top: 2px;
+    line-height: 1.3;
+}
+
+.pcms-cell-clamp {
+    max-width: 210px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    color: #4b5563;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.pcms-cell-clamp--wide {
+    max-width: 220px;
+}
+
+.pcms-audit-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.pcms-check-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #f5f3ef;
+    border: 1px solid #e7e0d6;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* 5. Horizontal Action Button Toolbar in Tables */
+.asset-table thead th:last-child {
+    white-space: nowrap;
+    width: 1%;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.asset-table td:last-child,
+.actions-cell {
+    white-space: nowrap;
+    width: 1%;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.action-buttons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.pcms-inline-action {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+
+.asset-table td:last-child .btn,
+.asset-table td:last-child button,
+.action-buttons .btn,
+.action-buttons button {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease !important;
+}
+
+.asset-table td:last-child .btn-outline,
+.action-buttons .btn-outline {
+    background: #fff !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--borders) !important;
+}
+
+.asset-table td:last-child .btn-outline:hover,
+.action-buttons .btn-outline:hover {
+    background: #faf7f4 !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+.pcms-action-lock {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #4b5563;
+    border: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+/* 6. Single-Line Status, Condition, Lifecycle & AI Badges */
+.badge,
+.status-badge,
+.pcms-status-badge,
+.condition-badge,
+.pcms-condition-badge,
+.lifecycle-badge,
+.pcms-lifecycle-badge,
+.ai-level-badge,
+.ai-depreciation-badge,
+.ai-coverage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    line-height: 1.2;
+}
+
+.pcms-condition-badge {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.pcms-condition-badge[data-condition="fair"] {
+    background: #fffbeb;
+    color: #a16207;
+}
+
+.pcms-condition-badge[data-condition="needs-repair"] {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.pcms-condition-badge[data-condition="unserviceable"] {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.pcms-lifecycle-badge {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.pcms-lifecycle-badge[data-lifecycle="aging"] {
+    background: #fffbeb;
+    color: #a16207;
+}
+
+.pcms-lifecycle-badge[data-lifecycle="retirement-review"] {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.pcms-lifecycle-badge[data-lifecycle="useful-life-not-configured"],
+.pcms-lifecycle-badge[data-lifecycle="age-not-recorded"],
+.pcms-lifecycle-badge[data-lifecycle="not-configured"] {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.pcms-status-badge[data-status="verified"] {
+    background: #ecfdf5;
+    color: #166534;
+}
+
+.pcms-status-badge[data-status="for-investigation"] {
+    background: #fffbeb;
+    color: #a16207;
+}
+
+.pcms-status-badge[data-status="damaged"],
+.pcms-status-badge[data-status="missing"] {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+/* 7. 2-Column Modals & Structured Key-Value Cards in View Modals */
+.pcms-modal .pcms-modal-dialog {
+    max-width: 680px;
+    width: 94%;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 16px !important;
+}
+
+.pcms-modal--sm .pcms-modal-dialog {
+    max-width: 480px;
+}
+
+.pcms-modal--xl .pcms-modal-dialog {
+    max-width: 1080px;
+}
+
+.pcms-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+
+.pcms-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.pcms-detail-grid > div {
+    background: #faf7f4;
+    border: 1px solid #eee5dc;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+@media (max-width: 640px) {
+    .pcms-form-grid,
+    .pcms-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pcms-form-span-2,
+    .pcms-detail-span-2 {
+        grid-column: auto;
+    }
 }

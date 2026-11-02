@@ -92,14 +92,15 @@ foreach (getAllowedReportTypes() as $reportType) {
 <tr class="report-row">
 
 <td>
-<?= htmlspecialchars($report['report_type']) ?>
+<span class="pcms-cell-title"><?= htmlspecialchars($report['report_type']) ?></span>
 </td>
 
 <td>
 <?= htmlspecialchars($report['description']) ?>
 </td>
 
-<td>
+<td class="actions-cell">
+<div class="action-buttons">
 
 <?php
 
@@ -135,6 +136,7 @@ View
 Download
 </a>
 
+</div>
 </td>
 
 </tr>

@@ -33,16 +33,15 @@ $pageEnd = min($totalPages, $currentPage + 2);
     Showing <?= $firstRecord ?>–<?= $lastRecord ?> of <?= $totalRecords ?> Inventory records
 </div>
 
-<div class="pcms-table-scroll" role="region" aria-label="Inventory records" tabindex="0">
-<table class="asset-table" id="inventoryTable">
+<div class="pcms-table-scroll pcms-card-table-shell" role="region" aria-label="Inventory records" tabindex="0">
+<table class="asset-table pcms-mobile-card-table" id="inventoryTable">
 <thead>
 <tr>
     <th>Inventory ID</th>
-    <th>Item / Asset Name</th>
+    <th>Item &amp; Brand / Model</th>
     <th>Category</th>
-    <th>Brand &amp; Model</th>
     <th>Specifications</th>
-    <th>Quantity &amp; Unit</th>
+    <th>Qty &amp; Unit</th>
     <th>Condition</th>
     <th>Date Added</th>
     <th>Actions</th>
@@ -63,6 +62,8 @@ $brandModel = trim(
 );
 $specs = trim((string) ($item['specifications'] ?? ''));
 $unitLabel = trim((string) ($item['unit'] ?? '')) ?: 'Unit';
+$conditionVal = trim((string) ($item['condition'] ?? 'Good')) ?: 'Good';
+$conditionSlug = strtolower(str_replace(' ', '-', $conditionVal));
 $dateAdded = trim((string) ($item['created_date'] ?? ''));
 if ($dateAdded === '' && !empty($item['created_at'])) {
     $dateAdded = substr((string) $item['created_at'], 0, 10);
@@ -74,29 +75,41 @@ $deleteConfirmMsg = sprintf(
 );
 ?>
 <tr class="inventory-row" data-inventory-id="<?= htmlspecialchars($item['inventory_id']) ?>">
-    <td><?= htmlspecialchars($item['inventory_id']) ?></td>
-    <td><?= htmlspecialchars($item['asset_name']) ?></td>
-    <td><?= htmlspecialchars($item['category']) ?></td>
-    <td><?= htmlspecialchars($brandModel !== '' ? $brandModel : '—') ?></td>
-    <td><?= htmlspecialchars($specs !== '' ? $specs : '—') ?></td>
-    <td><?= (int) $item['quantity'] ?> <?= htmlspecialchars($unitLabel) ?></td>
-    <td><?= htmlspecialchars($item['condition']) ?></td>
-    <td><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
+    <td class="pcms-nowrap"><strong><?= htmlspecialchars($item['inventory_id']) ?></strong></td>
     <td>
-        <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-primary" data-inventory-action="view">View</a>
-        <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning" data-inventory-action="edit">Edit</a>
-        <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-            <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
-            <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
+        <span class="pcms-cell-title"><?= htmlspecialchars($item['asset_name']) ?></span>
+        <span class="pcms-cell-meta"><?= htmlspecialchars($brandModel !== '' ? $brandModel : 'No brand / model specified') ?></span>
+    </td>
+    <td class="pcms-nowrap"><?= htmlspecialchars($item['category']) ?></td>
+    <td>
+        <div class="pcms-cell-clamp" title="<?= htmlspecialchars($specs !== '' ? $specs : 'No specifications recorded') ?>">
+            <?= htmlspecialchars($specs !== '' ? $specs : '—') ?>
+        </div>
+    </td>
+    <td class="pcms-nowrap"><strong><?= (int) $item['quantity'] ?></strong> <?= htmlspecialchars($unitLabel) ?></td>
+    <td class="pcms-nowrap">
+        <span class="pcms-condition-badge" data-condition="<?= htmlspecialchars($conditionSlug) ?>">
+            <?= htmlspecialchars($conditionVal) ?>
+        </span>
+    </td>
+    <td class="pcms-nowrap"><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
+    <td class="actions-cell">
+        <div class="action-buttons">
+            <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-primary" data-inventory-action="view">View</a>
+            <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning" data-inventory-action="edit">Edit</a>
+            <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>
 
 <?php if ($inventoryRows === []): ?>
 <tr>
-    <td colspan="9" style="text-align:center;padding:40px;">
+    <td colspan="8" style="text-align:center;padding:40px;">
         <?= $inventoryServiceAvailable
             ? 'No inventory records found.'
             : 'Inventory records are temporarily unavailable.' ?>

@@ -37,9 +37,7 @@ $pageUrl = static function (int $page) use ($procurementFilters): string {
 <tr>
     <th>Request ID</th>
     <th>Requested Item</th>
-    <th>Category</th>
-    <th>Brand &amp; Model</th>
-    <th>Purpose / Specifications</th>
+    <th>Purpose &amp; Specifications</th>
     <th>Qty &amp; Unit</th>
     <th>Supplier</th>
     <th>Status</th>
@@ -68,9 +66,22 @@ $brandModel = trim(
         ])
     )
 );
+$itemMeta = implode(
+    ' · ',
+    array_filter([
+        trim((string) ($item['category'] ?? '')),
+        $brandModel,
+    ])
+);
 $purposeText = trim((string) ($item['purpose'] ?? ''));
 $specsText = trim((string) ($item['specifications'] ?? ''));
+$combinedPurposeSpecs = implode(
+    ' — ',
+    array_filter([$purposeText, $specsText])
+);
 $unitLabel = trim((string) ($item['unit'] ?? '')) ?: 'Unit';
+$statusVal = trim((string) ($item['status'] ?? 'Pending')) ?: 'Pending';
+$statusSlug = strtolower(str_replace(' ', '-', $statusVal));
 $deleteConfirmMsg = sprintf(
     "Delete Procurement Request %s (%s)?\n\nInstitutional Delete Validation Policy:\nApproved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history. Only Pending or Rejected requests may be removed.",
     (string) ($item['procurement_id'] ?? ''),
@@ -78,39 +89,51 @@ $deleteConfirmMsg = sprintf(
 );
 ?>
 <tr class="procurement-row" data-record="<?= $procurementPayload ?>">
-    <td><?= htmlspecialchars($item['procurement_id']) ?></td>
-    <td><?= htmlspecialchars($item['item_name']) ?></td>
-    <td><?= htmlspecialchars($item['category']) ?></td>
-    <td><?= htmlspecialchars($brandModel !== '' ? $brandModel : '—') ?></td>
+    <td class="pcms-nowrap"><strong><?= htmlspecialchars($item['procurement_id']) ?></strong></td>
     <td>
-        <?php if ($purposeText !== ''): ?>
-        <div><strong><?= htmlspecialchars($purposeText) ?></strong></div>
-        <?php endif; ?>
-        <?php if ($specsText !== ''): ?>
-        <small style="color:#4b5563;"><?= htmlspecialchars($specsText) ?></small>
-        <?php endif; ?>
-        <?php if ($purposeText === '' && $specsText === ''): ?>
-        —
-        <?php endif; ?>
+        <span class="pcms-cell-title"><?= htmlspecialchars($item['item_name']) ?></span>
+        <span class="pcms-cell-meta"><?= htmlspecialchars($itemMeta !== '' ? $itemMeta : 'General Acquisition') ?></span>
     </td>
-    <td><?= (int) $item['quantity'] ?> <?= htmlspecialchars($unitLabel) ?></td>
-    <td><?= htmlspecialchars($item['supplier']) ?></td>
-    <td><?= htmlspecialchars($item['status']) ?></td>
     <td>
-        <a href="view_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn btn-primary" data-procurement-action="view">View</a>
-        <a href="edit_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn btn-warning" data-procurement-action="edit">Edit</a>
-        <form method="POST" action="delete_procurement.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-            <input type="hidden" name="procurement_id" value="<?= htmlspecialchars($item['procurement_id']) ?>">
-            <button type="submit" class="btn btn-danger">Delete</button>
-        </form>
+        <div class="pcms-cell-clamp pcms-cell-clamp--wide" title="<?= htmlspecialchars($combinedPurposeSpecs !== '' ? $combinedPurposeSpecs : 'No purpose or specifications recorded') ?>">
+            <?php if ($purposeText !== ''): ?>
+            <strong><?= htmlspecialchars($purposeText) ?></strong>
+            <?php endif; ?>
+            <?php if ($specsText !== ''): ?>
+            <?= $purposeText !== '' ? ' · ' : '' ?><?= htmlspecialchars($specsText) ?>
+            <?php endif; ?>
+            <?php if ($purposeText === '' && $specsText === ''): ?>
+            —
+            <?php endif; ?>
+        </div>
+    </td>
+    <td class="pcms-nowrap"><strong><?= (int) $item['quantity'] ?></strong> <?= htmlspecialchars($unitLabel) ?></td>
+    <td class="pcms-nowrap">
+        <span class="pcms-cell-title"><?= htmlspecialchars($item['supplier']) ?></span>
+        <span class="pcms-cell-meta"><?= htmlspecialchars(trim((string) ($item['request_date'] ?? '')) ?: '—') ?></span>
+    </td>
+    <td class="pcms-nowrap">
+        <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
+            <?= htmlspecialchars($statusVal) ?>
+        </span>
+    </td>
+    <td class="actions-cell">
+        <div class="action-buttons">
+            <a href="view_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn btn-primary" data-procurement-action="view">View</a>
+            <a href="edit_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn btn-warning" data-procurement-action="edit">Edit</a>
+            <form method="POST" action="delete_procurement.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="procurement_id" value="<?= htmlspecialchars($item['procurement_id']) ?>">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>
 
 <?php if ($procurementRows === []): ?>
 <tr>
-    <td colspan="9" style="text-align:center;padding:40px;">
+    <td colspan="7" style="text-align:center;padding:40px;">
         <?= $procurementServiceAvailable
             ? 'No procurement records found.'
             : 'Procurement records are temporarily unavailable.' ?>

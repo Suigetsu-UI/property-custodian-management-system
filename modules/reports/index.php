@@ -15,12 +15,19 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Reports Management</h1>
-<p class="section-heading" style="margin-top:4px;color:#4b5563;">Period-Bounded Historical Activity Reports &amp; Official Institutional Signatories</p>
-
-<hr>
-
-<br>
+<header class="pcms-module-header">
+    <div>
+        <p class="section-heading">Period-Bounded Historical Activity Reports &amp; Official Institutional Signatories</p>
+        <h1>Reports Management</h1>
+    </div>
+    <button
+        type="button"
+        id="openReportModal"
+        class="btn btn-primary"
+    >
+        + Generate Report
+    </button>
+</header>
 
 <?php if (($_GET['error'] ?? '') === 'invalid_report'): ?>
 <div class="error-message" role="alert">
@@ -63,16 +70,14 @@ Please provide a valid activity date range with the Start Date on or before the 
     </div>
 </div>
 
-<div class="search-toolbar">
-
 <form
     method="GET"
     action="search_reports.php"
-    style="display:flex; gap:15px; flex-wrap:wrap; align-items:center;"
+    class="search-toolbar"
 >
 
 <input
-    type="text"
+    type="search"
     id="searchInput"
     name="search"
     placeholder="Search Reports..."
@@ -107,20 +112,9 @@ All Report Types
 >
 Search
 </button>
+<a href="index.php" class="btn btn-outline">Clear Filters</a>
 
 </form>
-
-<button
-    type="button"
-    id="openReportModal"
-    class="btn btn-primary"
->
-Generate Report
-</button>
-
-</div>
-
-<br>
 
 <?php include "reports_table.php"; ?>
 

@@ -36,7 +36,7 @@ function getDbConnection(): PDO
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
+                PDO::ATTR_EMULATE_PREPARES => ((string) ($config['DB_PORT'] ?? '') === '6543'),
             ]
         );
     } catch (PDOException $e) {

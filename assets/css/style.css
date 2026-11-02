@@ -240,19 +240,19 @@ padding:12px;
 
 .asset-table td{
 
-padding:12px;
+padding:12px 14px;
 
 border-bottom:1px solid #ddd;
 
-text-align:center;
+text-align:left;
+
+vertical-align:middle;
 
 }
 
 .asset-table button{
 
 padding:6px 12px;
-
-margin-right:5px;
 
 cursor:pointer;
 

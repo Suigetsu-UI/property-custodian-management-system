@@ -12,7 +12,7 @@
 <div class="pcms-modal-body"><div class="pcms-form-grid">
     <div class="form-row"><label for="inventoryID">Inventory ID</label><input type="text" id="inventoryID" name="inventory_id" readonly></div>
     <div class="form-row"><label for="inventoryAssetName">Item / Asset Name</label><input type="text" id="inventoryAssetName" name="asset_name" required></div>
-    <div class="form-row"><label for="inventoryCategory">Category</label><select id="inventoryCategory" name="category"><option>Computer</option><option>Furniture</option><option>Office Equipment</option><option>Laboratory Equipment</option><option>Electronics</option></select></div>
+    <div class="form-row"><label for="inventoryCategory">Category</label><select id="inventoryCategory" name="category"><option>Computer</option><option>ICT Equipment</option><option>Furniture</option><option>Office Equipment</option><option>Laboratory Equipment</option><option>Electronics</option></select></div>
     <div class="form-row"><label for="inventoryCondition">Condition</label><select id="inventoryCondition" name="condition"><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Unserviceable</option></select></div>
     <div class="form-row"><label for="inventoryBrand">Brand Name</label><input type="text" id="inventoryBrand" name="brand" placeholder="e.g. Dell, Epson, HP"></div>
     <div class="form-row"><label for="inventoryModel">Model</label><input type="text" id="inventoryModel" name="model" placeholder="e.g. Latitude 5440, EB-E01"></div>
@@ -60,7 +60,7 @@
 <div class="pcms-modal-body"><div class="pcms-form-grid">
     <div class="form-row"><label for="editInventoryID">Inventory ID</label><input type="text" id="editInventoryID" readonly></div>
     <div class="form-row"><label for="editInventoryName">Item / Asset Name</label><input type="text" id="editInventoryName" name="asset_name" required></div>
-    <div class="form-row"><label for="editInventoryCategory">Category</label><select id="editInventoryCategory" name="category"><option>Computer</option><option>Furniture</option><option>Office Equipment</option><option>Laboratory Equipment</option><option>Electronics</option></select></div>
+    <div class="form-row"><label for="editInventoryCategory">Category</label><select id="editInventoryCategory" name="category"><option>Computer</option><option>ICT Equipment</option><option>Furniture</option><option>Office Equipment</option><option>Laboratory Equipment</option><option>Electronics</option></select></div>
     <div class="form-row"><label for="editInventoryCondition">Condition</label><select id="editInventoryCondition" name="condition"><option>Good</option><option>Fair</option><option>Needs Repair</option><option>Unserviceable</option></select></div>
     <div class="form-row"><label for="editInventoryBrand">Brand Name</label><input type="text" id="editInventoryBrand" name="brand" placeholder="e.g. Dell, Epson, HP"></div>
     <div class="form-row"><label for="editInventoryModel">Model</label><input type="text" id="editInventoryModel" name="model" placeholder="e.g. Latitude 5440, EB-E01"></div>

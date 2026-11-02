@@ -18,6 +18,7 @@ if (!in_array($currentUnit, $unitOptions, true)) {
 
 <h2><?= $isEdit ? 'Edit Inventory' : 'Add Inventory' ?></h2>
 
+<div class="pcms-form-grid">
 <div class="form-row">
     <label>Inventory ID</label>
     <input
@@ -43,10 +44,21 @@ if (!in_array($currentUnit, $unitOptions, true)) {
     <label>Category</label>
     <select name="category">
         <option <?= (($inventory['category'] ?? '') === 'Computer') ? 'selected' : '' ?>>Computer</option>
+        <option <?= (($inventory['category'] ?? '') === 'ICT Equipment') ? 'selected' : '' ?>>ICT Equipment</option>
         <option <?= (($inventory['category'] ?? '') === 'Furniture') ? 'selected' : '' ?>>Furniture</option>
         <option <?= (($inventory['category'] ?? '') === 'Office Equipment') ? 'selected' : '' ?>>Office Equipment</option>
         <option <?= (($inventory['category'] ?? '') === 'Laboratory Equipment') ? 'selected' : '' ?>>Laboratory Equipment</option>
         <option <?= (($inventory['category'] ?? '') === 'Electronics') ? 'selected' : '' ?>>Electronics</option>
+    </select>
+</div>
+
+<div class="form-row">
+    <label>Condition</label>
+    <select name="condition">
+        <option <?= (($inventory['condition'] ?? '') === 'Good') ? 'selected' : '' ?>>Good</option>
+        <option <?= (($inventory['condition'] ?? '') === 'Fair') ? 'selected' : '' ?>>Fair</option>
+        <option <?= (($inventory['condition'] ?? '') === 'Needs Repair') ? 'selected' : '' ?>>Needs Repair</option>
+        <option <?= (($inventory['condition'] ?? '') === 'Unserviceable') ? 'selected' : '' ?>>Unserviceable</option>
     </select>
 </div>
 
@@ -92,7 +104,7 @@ if (!in_array($currentUnit, $unitOptions, true)) {
     </select>
 </div>
 
-<div class="form-row">
+<div class="form-row pcms-form-span-2">
     <label>Item Specifications</label>
     <textarea
         name="specifications"
@@ -100,15 +112,6 @@ if (!in_array($currentUnit, $unitOptions, true)) {
         placeholder="Technical details such as CPU/RAM/storage, dimensions, material, or voltage"
     ><?= htmlspecialchars($inventory['specifications'] ?? '') ?></textarea>
 </div>
-
-<div class="form-row">
-    <label>Condition</label>
-    <select name="condition">
-        <option <?= (($inventory['condition'] ?? '') === 'Good') ? 'selected' : '' ?>>Good</option>
-        <option <?= (($inventory['condition'] ?? '') === 'Fair') ? 'selected' : '' ?>>Fair</option>
-        <option <?= (($inventory['condition'] ?? '') === 'Needs Repair') ? 'selected' : '' ?>>Needs Repair</option>
-        <option <?= (($inventory['condition'] ?? '') === 'Unserviceable') ? 'selected' : '' ?>>Unserviceable</option>
-    </select>
 </div>
 
 <button type="submit" class="btn btn-primary">

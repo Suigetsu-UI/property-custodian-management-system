@@ -65,9 +65,20 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
     <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 
     <div class="main-content">
-        <h1>Asset Registry</h1>
-        <hr>
-        <br>
+        <header class="pcms-module-header">
+            <div>
+                <p class="section-heading">Property Core Custody &amp; Lifecycle</p>
+                <h1>Asset Registry</h1>
+            </div>
+            <button
+                type="button"
+                id="openAssetModal"
+                class="btn btn-primary"
+                <?= !$assetServiceAvailable ? 'disabled' : '' ?>
+            >
+                + Register Asset
+            </button>
+        </header>
 
         <?php if (!$assetServiceAvailable): ?>
         <div class="error-message" role="alert">
@@ -82,7 +93,6 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <?php endif; ?>
 
         <?php include __DIR__ . '/asset_search.php'; ?>
-        <br>
         <?php include __DIR__ . '/asset_table.php'; ?>
         <?php include __DIR__ . '/asset_form.php'; ?>
         <?php include __DIR__ . '/asset_action_modals.php'; ?>

@@ -161,6 +161,7 @@
     <label for="editAssetCategory">Category</label>
     <select id="editAssetCategory" name="category" required>
         <option value="Computer">Computer</option>
+        <option value="ICT Equipment">ICT Equipment</option>
         <option value="Furniture">Furniture</option>
         <option value="Laboratory Equipment">Laboratory Equipment</option>
         <option value="Office Equipment">Office Equipment</option>
