@@ -74,6 +74,14 @@ $selectedCustodianVerified = $audit['custodian_verified'] ?? 'Custodian Confirme
 <input type="hidden" name="id" value="<?= (int) $audit['id'] ?>">
 <?php endif; ?>
 
+<div class="pcms-preset-bar" style="margin-bottom:16px;">
+    <span class="pcms-preset-label">⚡ 1-Click Verification Outcome:</span>
+    <button type="button" class="pcms-preset-chip" data-audit-preset="intact">✅ All Verified &amp; Intact</button>
+    <button type="button" class="pcms-preset-chip" data-audit-preset="faded">⚠️ Minor Wear / Faded Tag</button>
+    <button type="button" class="pcms-preset-chip" data-audit-preset="damaged">🔧 Damaged — Needs Repair</button>
+    <button type="button" class="pcms-preset-chip" data-audit-preset="missing">🚨 Missing / For Investigation</button>
+</div>
+
 <div class="form-row">
 <label>Audit ID</label>
 <input
@@ -241,7 +249,7 @@ $selectedCustodianVerified = $audit['custodian_verified'] ?? 'Custodian Confirme
 <input
     type="text"
     name="auditor"
-    value="<?= htmlspecialchars($audit['auditor'] ?? '') ?>"
+    value="<?= htmlspecialchars($audit['auditor'] ?? ($_SESSION['user']['full_name'] ?? $_SESSION['user']['username'] ?? 'Property Custodian')) ?>"
     required
 >
 </div>
@@ -251,7 +259,7 @@ $selectedCustodianVerified = $audit['custodian_verified'] ?? 'Custodian Confirme
 <input
     type="date"
     name="audit_date"
-    value="<?= htmlspecialchars($audit['audit_date'] ?? '') ?>"
+    value="<?= htmlspecialchars($audit['audit_date'] ?? date('Y-m-d')) ?>"
     required
 >
 </div>

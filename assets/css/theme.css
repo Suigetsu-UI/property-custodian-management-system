@@ -4957,3 +4957,69 @@ body.pcms-modal-open {
     padding-top: 18px;
     border-top: 1px solid #f0e6dc;
 }
+
+/* Quick-Fill Preset Bar & Chips */
+.pcms-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #faf6f0;
+    border: 1px dashed #dcc8d6;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pcms-preset-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #831843;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 4px;
+}
+
+.pcms-preset-chip {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #3a0a2e;
+    border: 1px solid #d8c2d2;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+    user-select: none;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.pcms-preset-chip:hover,
+.pcms-preset-chip:focus {
+    background: #3a0a2e !important;
+    color: #ffffff !important;
+    border-color: #3a0a2e !important;
+    outline: none;
+}
+
+.pcms-input-action-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    width: 100%;
+}
+
+.pcms-input-action-row input,
+.pcms-input-action-row select {
+    flex: 1 1 auto;
+}

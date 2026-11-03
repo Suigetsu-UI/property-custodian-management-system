@@ -277,6 +277,15 @@
 
 <div class="pcms-modal-body">
 
+<div class="pcms-preset-bar" style="margin-bottom:12px;">
+    <span class="pcms-preset-label">⚡ 1-Click Custodian:</span>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="yuna" data-emp-id="EMP-2024-001" data-staff-name="Ms. Yuna Reyes" data-dept="ICT Office">Ms. Yuna Reyes - ICT</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="marco" data-emp-id="EMP-2024-002" data-staff-name="Mr. Marco Santos" data-dept="ICT Office">Mr. Marco Santos - Science Lab</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="clara" data-emp-id="EMP-2024-003" data-staff-name="Ms. Clara Mendoza" data-dept="Registrar">Ms. Clara Mendoza - Registrar</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="david" data-emp-id="EMP-2024-004" data-staff-name="Mr. David Villanueva" data-dept="Library">Mr. David Villanueva - Library</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="elena" data-emp-id="EMP-2024-005" data-staff-name="Ms. Elena Cruz" data-dept="Accounting">Ms. Elena Cruz - Accounting</button>
+</div>
+
 <div class="pcms-selected-asset" aria-label="Selected asset">
     <span>Selected Asset</span>
     <strong id="assignAssetLabel">—</strong>

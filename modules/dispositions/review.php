@@ -138,6 +138,13 @@ include __DIR__ . '/../../includes/header.php';
     <?php if (isPropertyCustodian() && !$isOpen && ($asset['status'] ?? '') !== 'Sold' && $requestBlockers === []): ?>
     <section class="lifecycle-settings-card">
         <div class="lifecycle-settings-card-header"><div><p class="section-heading">Step 1</p><h2>Start Disposition Review</h2></div></div>
+        <div class="pcms-preset-bar" style="margin-bottom:12px;">
+            <span class="pcms-preset-label">⚡ 1-Click Retirement Reasons:</span>
+            <button type="button" class="pcms-preset-chip" data-disp-reason-preset="Beyond Economic Repair (5+ yrs, recurring defects)">Beyond Economic Repair</button>
+            <button type="button" class="pcms-preset-chip" data-disp-reason-preset="Technical Obsolescence (cannot support current curriculum)">Technical Obsolescence</button>
+            <button type="button" class="pcms-preset-chip" data-disp-reason-preset="Total Physical Damage / Unserviceable component failure">Total Physical Damage</button>
+            <button type="button" class="pcms-preset-chip" data-disp-reason-preset="Routine End-of-Lifecycle Replacement per School Policy">Routine Replacement</button>
+        </div>
         <form method="POST" action="request.php" class="pcms-form-grid">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($assetId) ?>">
@@ -152,6 +159,9 @@ include __DIR__ . '/../../includes/header.php';
     <?php if (isPropertyCustodian() && $status === 'Pending Institutional Approval'): ?>
     <section class="lifecycle-settings-card">
         <div class="lifecycle-settings-card-header"><div><p class="section-heading">Step 2</p><h2>Record External Institutional Approval</h2></div></div>
+        <div class="pcms-preset-bar" style="margin-bottom:12px;">
+            <button type="button" class="pcms-preset-chip" id="autoFillApprovalBtn">⚡ Auto-Fill Board Approval Details</button>
+        </div>
         <form method="POST" action="approve.php" class="pcms-form-grid">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($assetId) ?>">
@@ -169,6 +179,9 @@ include __DIR__ . '/../../includes/header.php';
     <?php if (isPropertyCustodian() && $status === 'Approved for Sale/Bidding'): ?>
     <section class="lifecycle-settings-card">
         <div class="lifecycle-settings-card-header"><div><p class="section-heading">Step 3</p><h2>Record Sale/Bidding Completion</h2></div></div>
+        <div class="pcms-preset-bar" style="margin-bottom:12px;">
+            <button type="button" class="pcms-preset-chip" id="autoFillSaleBtn">⚡ Auto-Fill Sale Completion</button>
+        </div>
         <form method="POST" action="complete.php" class="pcms-form-grid">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($assetId) ?>">
@@ -204,5 +217,45 @@ include __DIR__ . '/../../includes/header.php';
     <?php endif; ?>
 </main>
 </div>
+
+<script>
+document.querySelectorAll('[data-disp-reason-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var reasonField = document.getElementById('reason');
+        if (reasonField) {
+            reasonField.value = btn.getAttribute('data-disp-reason-preset');
+            reasonField.focus();
+        }
+    });
+});
+
+var autoApprovalBtn = document.getElementById('autoFillApprovalBtn');
+if (autoApprovalBtn) {
+    autoApprovalBtn.addEventListener('click', function () {
+        var ref = document.querySelector('[name="institutional_approval_reference"]');
+        var dt = document.querySelector('[name="institutional_approval_date"]');
+        var name = document.querySelector('[name="institutional_approver_name"]');
+        var pos = document.querySelector('[name="institutional_approver_position"]');
+        var rem = document.querySelector('[name="approval_remarks"]');
+        var randNum = Math.floor(100 + Math.random() * 900);
+        if (ref) ref.value = 'BOT-RES-2026-' + randNum + ' (Board of Trustees Resolution)';
+        if (dt) dt.value = new Date().toISOString().split('T')[0];
+        if (name) name.value = 'Sr. Maria Teresa Gomez, OP';
+        if (pos) pos.value = 'Chairperson, St. Agnes Academy Board of Trustees';
+        if (rem) rem.value = 'Approved for public auction / bidding in compliance with institutional property disposition guidelines.';
+    });
+}
+
+var autoSaleBtn = document.getElementById('autoFillSaleBtn');
+if (autoSaleBtn) {
+    autoSaleBtn.addEventListener('click', function () {
+        var compRef = document.querySelector('[name="completion_reference"]');
+        var compRem = document.querySelector('[name="completion_remarks"]');
+        var randNum = Math.floor(1000 + Math.random() * 9000);
+        if (compRef) compRef.value = 'OR-SAAC-2026-' + randNum + ' (Official Receipt / Bid Award Notice)';
+        if (compRem) compRem.value = 'Asset sale finalized with highest qualifying bidder; proceeds remitted to the School Accounting Office.';
+    });
+}
+</script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

@@ -11,30 +11,52 @@ $procurementCategories = [
 ];
 $procurementStatuses = ['Pending', 'Approved', 'Rejected', 'Delivered'];
 $procurementUnits = ['Unit', 'Set', 'Piece', 'Box', 'Pack'];
+$defaultRequester = $_SESSION['user']['name'] ?? 'Property Custodian';
+$defaultToday = date('Y-m-d');
 ?>
 
 <div id="procurementModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="addProcurementTitle">
 <div class="modal-content pcms-modal-dialog">
-<form id="addProcurementForm" class="pcms-modal-form" method="POST" action="save_procurement.php">
+<form id="addProcurementForm" class="pcms-modal-form" method="POST" action="save_procurement.php" data-default-requester="<?= htmlspecialchars($defaultRequester, ENT_QUOTES, 'UTF-8') ?>" data-today="<?= htmlspecialchars($defaultToday, ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="id" value="">
 <header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Procurement Request &amp; Acquisition Coordination</span><h2 id="addProcurementTitle">New Procurement Request</h2><p>Submit a formal property acquisition request with specifications, justification, and delivery tracking.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close New Procurement Request"><span aria-hidden="true">&times;</span></button></header>
 <div class="pcms-modal-body">
+
+<div class="pcms-preset-bar">
+    <span class="pcms-preset-label">⚡ Quick-Fill Templates:</span>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="laptop">💻 Classroom Laptop</button>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="projector">📽️ LCD Projector</button>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="desktop">🖥️ Lab Desktop PC</button>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="printer">🖨️ Office Laser Printer</button>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="desk">🪑 Faculty Desk Set</button>
+    <button type="button" class="pcms-preset-chip" data-proc-preset="microscope">🔬 Science Microscope</button>
+</div>
+
 <section class="pcms-detail-section">
 <h3>Procurement Request Details</h3>
 <div class="pcms-form-grid">
     <div class="form-row"><label for="procurementID">Procurement Request ID</label><input type="text" id="procurementID" name="procurement_id" readonly></div>
     <div class="form-row"><label for="procurementItemName">Requested Item Name</label><input type="text" id="procurementItemName" name="item_name" required></div>
     <div class="form-row"><label for="procurementCategory">Category</label><select id="procurementCategory" name="category"><?php foreach ($procurementCategories as $value): ?><option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($value) ?></option><?php endforeach; ?></select></div>
-    <div class="form-row"><label for="procurementSupplier">Preferred Supplier</label><input type="text" id="procurementSupplier" name="supplier" required></div>
-    <div class="form-row"><label for="procurementBrand">Brand Name</label><input type="text" id="procurementBrand" name="brand" placeholder="e.g. Dell, Epson, HP"></div>
+    <div class="form-row"><label for="procurementSupplier">Preferred Supplier</label><input type="text" id="procurementSupplier" name="supplier" list="procurementSuppliersList" required></div>
+    <div class="form-row"><label for="procurementBrand">Brand Name</label><input type="text" id="procurementBrand" name="brand" list="procurementBrandsList" placeholder="e.g. Dell, Epson, HP"></div>
     <div class="form-row"><label for="procurementModel">Model</label><input type="text" id="procurementModel" name="model" placeholder="e.g. Latitude 5440, EB-E01"></div>
     <div class="form-row"><label for="procurementQuantity">Quantity</label><input type="number" id="procurementQuantity" name="quantity" min="1" value="1" required></div>
     <div class="form-row"><label for="procurementUnit">Unit</label><select id="procurementUnit" name="unit"><?php foreach ($procurementUnits as $unit): ?><option value="<?= htmlspecialchars($unit) ?>"><?= htmlspecialchars($unit) ?></option><?php endforeach; ?></select></div>
     <div class="form-row pcms-form-span-2"><label for="procurementSpecifications">Item Specifications</label><textarea id="procurementSpecifications" name="specifications" rows="2" placeholder="Enter technical details such as CPU/RAM/storage, dimensions, material, or voltage"></textarea></div>
-    <div class="form-row pcms-form-span-2"><label for="procurementPurpose">Request Purpose / Justification</label><textarea id="procurementPurpose" name="purpose" rows="2" placeholder="Describe the institutional purpose or departmental justification for this procurement request"></textarea></div>
-    <div class="form-row"><label for="procurementRequestedBy">Requested By</label><input type="text" id="procurementRequestedBy" name="requested_by" required></div>
-    <div class="form-row"><label for="procurementRequestDate">Request Date</label><input type="date" id="procurementRequestDate" name="request_date" required></div>
+    <div class="form-row pcms-form-span-2">
+        <label for="procurementPurpose">Request Purpose / Justification</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="computer-lab">+ Computer Lab Upgrade</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="av-room">+ Classroom AV Equipment</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="office">+ Office Operations</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="science-lab">+ Science Lab Instruction</button>
+        </div>
+        <textarea id="procurementPurpose" name="purpose" rows="2" placeholder="Describe the institutional purpose or departmental justification for this procurement request"></textarea>
+    </div>
+    <div class="form-row"><label for="procurementRequestedBy">Requested By</label><input type="text" id="procurementRequestedBy" name="requested_by" value="<?= htmlspecialchars($defaultRequester) ?>" required></div>
+    <div class="form-row"><label for="procurementRequestDate">Request Date</label><input type="date" id="procurementRequestDate" name="request_date" value="<?= htmlspecialchars($defaultToday) ?>" required></div>
 </div>
 </section>
 
@@ -83,7 +105,7 @@ $procurementUnits = ['Unit', 'Set', 'Piece', 'Box', 'Pack'];
 
 <div id="editProcurementModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="editProcurementTitle">
 <div class="modal-content pcms-modal-dialog">
-<form id="editProcurementForm" class="pcms-modal-form" method="POST" action="save_procurement.php">
+<form id="editProcurementForm" class="pcms-modal-form" method="POST" action="save_procurement.php" data-default-requester="<?= htmlspecialchars($defaultRequester, ENT_QUOTES, 'UTF-8') ?>" data-today="<?= htmlspecialchars($defaultToday, ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" id="editProcurementRowID" name="id">
 <header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Procurement Request &amp; Acquisition Coordination</span><h2 id="editProcurementTitle">Edit Procurement Request</h2><p>Update request specifications, approval details, or mark as Delivered to automatically update Inventory.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Edit Procurement"><span aria-hidden="true">&times;</span></button></header>
@@ -94,13 +116,22 @@ $procurementUnits = ['Unit', 'Set', 'Piece', 'Box', 'Pack'];
     <div class="form-row"><label for="editProcurementID">Procurement Request ID</label><input type="text" id="editProcurementID" name="procurement_id" readonly></div>
     <div class="form-row"><label for="editProcurementItem">Requested Item Name</label><input type="text" id="editProcurementItem" name="item_name" required></div>
     <div class="form-row"><label for="editProcurementCategory">Category</label><select id="editProcurementCategory" name="category"><?php foreach ($procurementCategories as $value): ?><option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($value) ?></option><?php endforeach; ?></select></div>
-    <div class="form-row"><label for="editProcurementSupplier">Preferred Supplier</label><input type="text" id="editProcurementSupplier" name="supplier" required></div>
-    <div class="form-row"><label for="editProcurementBrand">Brand Name</label><input type="text" id="editProcurementBrand" name="brand" placeholder="e.g. Dell, Epson, HP"></div>
+    <div class="form-row"><label for="editProcurementSupplier">Preferred Supplier</label><input type="text" id="editProcurementSupplier" name="supplier" list="procurementSuppliersList" required></div>
+    <div class="form-row"><label for="editProcurementBrand">Brand Name</label><input type="text" id="editProcurementBrand" name="brand" list="procurementBrandsList" placeholder="e.g. Dell, Epson, HP"></div>
     <div class="form-row"><label for="editProcurementModel">Model</label><input type="text" id="editProcurementModel" name="model" placeholder="e.g. Latitude 5440, EB-E01"></div>
     <div class="form-row"><label for="editProcurementQuantity">Quantity</label><input type="number" id="editProcurementQuantity" name="quantity" min="1" required></div>
     <div class="form-row"><label for="editProcurementUnit">Unit</label><select id="editProcurementUnit" name="unit"><?php foreach ($procurementUnits as $unit): ?><option value="<?= htmlspecialchars($unit) ?>"><?= htmlspecialchars($unit) ?></option><?php endforeach; ?></select></div>
     <div class="form-row pcms-form-span-2"><label for="editProcurementSpecifications">Item Specifications</label><textarea id="editProcurementSpecifications" name="specifications" rows="2" placeholder="Enter technical details such as CPU/RAM/storage, dimensions, material, or voltage"></textarea></div>
-    <div class="form-row pcms-form-span-2"><label for="editProcurementPurpose">Request Purpose / Justification</label><textarea id="editProcurementPurpose" name="purpose" rows="2" placeholder="Describe the institutional purpose or departmental justification for this procurement request"></textarea></div>
+    <div class="form-row pcms-form-span-2">
+        <label for="editProcurementPurpose">Request Purpose / Justification</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="computer-lab">+ Computer Lab Upgrade</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="av-room">+ Classroom AV Equipment</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="office">+ Office Operations</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="science-lab">+ Science Lab Instruction</button>
+        </div>
+        <textarea id="editProcurementPurpose" name="purpose" rows="2" placeholder="Describe the institutional purpose or departmental justification for this procurement request"></textarea>
+    </div>
     <div class="form-row"><label for="editProcurementRequestedBy">Requested By</label><input type="text" id="editProcurementRequestedBy" name="requested_by" required></div>
     <div class="form-row"><label for="editProcurementRequestDate">Request Date</label><input type="date" id="editProcurementRequestDate" name="request_date" required></div>
 </div>
@@ -119,3 +150,24 @@ $procurementUnits = ['Unit', 'Set', 'Piece', 'Box', 'Pack'];
 </div>
 <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn btn-warning">Update Procurement Request</button></footer>
 </form></div></div>
+
+<datalist id="procurementSuppliersList">
+    <option value="Octagon Computer Superstore">
+    <option value="Silicon Valley Commercial">
+    <option value="PC Express Institutional">
+    <option value="Office Warehouse Inc.">
+    <option value="Contract Furniture Phils.">
+    <option value="C&amp;E Adaptive Learning Solutions">
+</datalist>
+
+<datalist id="procurementBrandsList">
+    <option value="Lenovo">
+    <option value="Epson">
+    <option value="Dell">
+    <option value="Brother">
+    <option value="Steelcase">
+    <option value="Olympus">
+    <option value="HP">
+    <option value="Acer">
+    <option value="Asus">
+</datalist>

@@ -14,10 +14,155 @@
     var editDeliveryDate = document.getElementById('editProcurementDeliveryDate');
     var currentRecord = null;
 
+    var PROCUREMENT_TEMPLATES = {
+        laptop: {
+            item_name: 'Lenovo IdeaPad Slim 3 Laptop',
+            category: 'Computer',
+            brand: 'Lenovo',
+            model: 'IdeaPad Slim 3 15IAH8',
+            quantity: 5,
+            unit: 'Unit',
+            supplier: 'Octagon Computer Superstore',
+            specifications: 'Intel Core i5-12450H, 16GB LPDDR5 RAM, 512GB NVMe SSD, 15.6" FHD IPS Display, Windows 11 Pro',
+            purpose: 'For Computer Laboratory student workstations and digital instruction.'
+        },
+        projector: {
+            item_name: 'Epson PowerLite Classroom Projector',
+            category: 'ICT Equipment',
+            brand: 'Epson',
+            model: 'EB-X51 3LCD XGA',
+            quantity: 3,
+            unit: 'Unit',
+            supplier: 'Silicon Valley Commercial',
+            specifications: '3,800 Lumens Color/White Brightness, XGA (1024x768), HDMI & VGA inputs, 12,000-hr lamp life',
+            purpose: 'For audiovisual classroom presentations across Senior High School rooms.'
+        },
+        desktop: {
+            item_name: 'Dell OptiPlex Desktop Workstation',
+            category: 'Computer',
+            brand: 'Dell',
+            model: 'OptiPlex 7090 Tower',
+            quantity: 5,
+            unit: 'Set',
+            supplier: 'PC Express Institutional',
+            specifications: 'Intel Core i7-11700, 16GB DDR4 RAM, 512GB SSD, 24" FHD Monitor, USB Keyboard & Mouse, UPS 650VA',
+            purpose: 'Replacement of aging desktop units in Computer Laboratory 1.'
+        },
+        printer: {
+            item_name: 'Brother Monochrome Laser Multifunction Printer',
+            category: 'Office Equipment',
+            brand: 'Brother',
+            model: 'DCP-L2550DW',
+            quantity: 2,
+            unit: 'Unit',
+            supplier: 'Office Warehouse Inc.',
+            specifications: 'Print/Scan/Copy, 34 ppm print speed, Auto Duplex, 50-sheet ADF, Wi-Fi & Ethernet, 220V',
+            purpose: 'For Registrar and Administration Office document printing and scanning.'
+        },
+        desk: {
+            item_name: 'Steelcase Ergonomic Faculty Desk & Chair',
+            category: 'Furniture',
+            brand: 'Steelcase',
+            model: 'Series-5 Institutional Desk',
+            quantity: 6,
+            unit: 'Set',
+            supplier: 'Contract Furniture Phils.',
+            specifications: '120x60x75cm powder-coated steel frame, scratch-resistant high-pressure laminate top, lockable pedestal drawer',
+            purpose: 'For new faculty workstations in the Main Academic Building.'
+        },
+        microscope: {
+            item_name: 'Olympus Binocular Compound Microscope',
+            category: 'Laboratory Equipment',
+            brand: 'Olympus',
+            model: 'CX23 LED Educational',
+            quantity: 4,
+            unit: 'Unit',
+            supplier: 'C&E Adaptive Learning Solutions',
+            specifications: '4x, 10x, 40x, 100x oil immersion plan achromat objectives, built-in LED illumination, anti-fungus optics',
+            purpose: 'For Biology and General Science laboratory classes.'
+        }
+    };
+
+    var PURPOSE_PRESETS = {
+        'computer-lab': 'For Computer Laboratory student workstations and digital instruction.',
+        'av-room': 'For audiovisual classroom presentations across Senior High School rooms.',
+        'office': 'For administrative, accounting, and student records processing.',
+        'science-lab': 'For Biology and General Science laboratory classes.'
+    };
+
     function syncDeliveryDateRequirement(statusSelect, dateInput) {
         if (!statusSelect || !dateInput) return;
         dateInput.required = statusSelect.value === 'Delivered';
     }
+
+    function handleStatusChange(statusSelect, form) {
+        if (!statusSelect || !form) return;
+        var st = statusSelect.value;
+        var today = form.dataset.today || new Date().toISOString().slice(0, 10);
+        var appBy = form.querySelector('[name="approved_by"]');
+        var appDate = form.querySelector('[name="approval_date"]');
+        var delivDate = form.querySelector('[name="delivery_date"]');
+        var remarks = form.querySelector('[name="remarks"]');
+
+        if (st === 'Approved') {
+            if (appBy && !appBy.value.trim()) appBy.value = 'School Director / Administrator';
+            if (appDate && !appDate.value) appDate.value = today;
+            if (remarks && !remarks.value.trim()) remarks.value = 'Approved for institutional procurement.';
+        } else if (st === 'Delivered') {
+            if (appBy && !appBy.value.trim()) appBy.value = 'School Director / Administrator';
+            if (appDate && !appDate.value) appDate.value = today;
+            if (delivDate && !delivDate.value) delivDate.value = today;
+            if (remarks && !remarks.value.trim()) remarks.value = 'Delivered complete and inspected; synced to Stockroom Inventory.';
+        }
+    }
+
+    function applyTemplate(form, templateKey) {
+        var tpl = PROCUREMENT_TEMPLATES[templateKey];
+        if (!tpl || !form) return;
+
+        var setVal = function (name, val) {
+            var el = form.querySelector('[name="' + name + '"]');
+            if (!el) return;
+            if (el.tagName === 'SELECT') {
+                modal.setSelectValue(el, val);
+            } else {
+                el.value = val;
+            }
+        };
+
+        setVal('item_name', tpl.item_name);
+        setVal('category', tpl.category);
+        setVal('brand', tpl.brand);
+        setVal('model', tpl.model);
+        setVal('quantity', tpl.quantity);
+        setVal('unit', tpl.unit);
+        setVal('supplier', tpl.supplier);
+        setVal('specifications', tpl.specifications);
+        setVal('purpose', tpl.purpose);
+    }
+
+    document.addEventListener('click', function (e) {
+        var tplBtn = e.target.closest('[data-proc-preset]');
+        if (tplBtn) {
+            e.preventDefault();
+            var form = tplBtn.closest('form');
+            if (form) applyTemplate(form, tplBtn.dataset.procPreset);
+            return;
+        }
+
+        var purposeBtn = e.target.closest('[data-purpose-preset]');
+        if (purposeBtn) {
+            e.preventDefault();
+            var pForm = purposeBtn.closest('form');
+            if (pForm) {
+                var pField = pForm.querySelector('[name="purpose"]');
+                var text = PURPOSE_PRESETS[purposeBtn.dataset.purposePreset];
+                if (pField && text) {
+                    pField.value = pField.value.trim() ? (pField.value.trim() + ' ' + text) : text;
+                }
+            }
+        }
+    });
 
     function populateView(record) {
         viewModal.querySelectorAll('[data-procurement-view]').forEach(function (field) {
@@ -73,12 +218,14 @@
     if (addStatus) {
         addStatus.addEventListener('change', function () {
             syncDeliveryDateRequirement(addStatus, addDeliveryDate);
+            handleStatusChange(addStatus, addForm);
         });
     }
 
     if (editStatus) {
         editStatus.addEventListener('change', function () {
             syncDeliveryDateRequirement(editStatus, editDeliveryDate);
+            handleStatusChange(editStatus, document.getElementById('editProcurementForm'));
         });
     }
 
@@ -117,6 +264,12 @@
             addForm.reset();
             syncDeliveryDateRequirement(addStatus, addDeliveryDate);
             idField.value = '';
+
+            var reqBy = addForm.querySelector('[name="requested_by"]');
+            var reqDate = addForm.querySelector('[name="request_date"]');
+            if (reqBy && addForm.dataset.defaultRequester) reqBy.value = addForm.dataset.defaultRequester;
+            if (reqDate && addForm.dataset.today) reqDate.value = addForm.dataset.today;
+
             addButton.disabled = true;
 
             try {

@@ -32,10 +32,18 @@ $auditStatuses = ['Scheduled', 'Ongoing', 'Completed'];
 ?>
 
 <div id="auditModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="addAuditTitle">
-<div class="modal-content pcms-modal-dialog"><form id="addAuditForm" class="pcms-modal-form" method="POST" action="schedule_audit.php">
+<div class="modal-content pcms-modal-dialog"><form id="addAuditForm" class="pcms-modal-form" method="POST" action="schedule_audit.php" data-default-auditor="<?= htmlspecialchars($_SESSION['user']['full_name'] ?? $_SESSION['user']['username'] ?? 'Property Custodian', ENT_QUOTES, 'UTF-8') ?>">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 <header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Audit</span><h2 id="addAuditTitle">Specific Physical Inventory &amp; Property Audit Checklist</h2><p>Record specific physical tag, location, condition, and custodian verification against a registered Asset.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Add Audit"><span aria-hidden="true">&times;</span></button></header>
-<div class="pcms-modal-body"><div class="pcms-form-grid">
+<div class="pcms-modal-body">
+    <div class="pcms-preset-bar" style="margin-bottom:14px;">
+        <span class="pcms-preset-label">⚡ 1-Click Verification Outcome:</span>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="intact">✅ All Verified &amp; Intact</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="faded">⚠️ Minor Wear / Faded Tag</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="damaged">🔧 Damaged — Needs Repair</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="missing">🚨 Missing / For Investigation</button>
+    </div>
+    <div class="pcms-form-grid">
     <div class="form-row"><label for="auditID">Audit ID</label><input type="text" id="auditID" name="audit_id" readonly></div>
     <div class="form-row"><label for="auditAssetSelect">Registered Asset</label><select id="auditAssetSelect" name="asset_id" required><option value="">Select Registered Asset</option><?php foreach ($auditAssets as $asset): ?><option value="<?= (int) $asset['id'] ?>" data-name="<?= htmlspecialchars($asset['asset_name']) ?>" data-category="<?= htmlspecialchars($asset['category']) ?>" data-custodian="<?= htmlspecialchars($asset['custodian'] ?? '') ?>" data-location="<?= htmlspecialchars($asset['location'] ?? '') ?>" data-status="<?= htmlspecialchars($asset['status']) ?>"><?= htmlspecialchars($asset['asset_id'] . ' - ' . $asset['asset_name']) ?></option><?php endforeach; ?></select></div>
     <div class="form-row"><label for="auditAssetName">Asset Name</label><input type="text" id="auditAssetName" name="asset_name" readonly placeholder="Auto-filled from Asset Registry"></div>
@@ -81,7 +89,15 @@ $auditStatuses = ['Scheduled', 'Ongoing', 'Completed'];
 <input type="hidden" id="editAuditRowID" name="id">
 <input type="hidden" id="editAuditAssetID" name="asset_id">
 <header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Audit</span><h2 id="editAuditTitle">Edit Specific Audit Checklist</h2><p>The linked Asset remains fixed while physical verification criteria and audit outcome are updated.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Edit Audit"><span aria-hidden="true">&times;</span></button></header>
-<div class="pcms-modal-body"><div class="pcms-form-grid">
+<div class="pcms-modal-body">
+    <div class="pcms-preset-bar" style="margin-bottom:14px;">
+        <span class="pcms-preset-label">⚡ 1-Click Verification Outcome:</span>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="intact">✅ All Verified &amp; Intact</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="faded">⚠️ Minor Wear / Faded Tag</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="damaged">🔧 Damaged — Needs Repair</button>
+        <button type="button" class="pcms-preset-chip" data-audit-preset="missing">🚨 Missing / For Investigation</button>
+    </div>
+    <div class="pcms-form-grid">
     <div class="form-row"><label for="editAuditID">Audit ID</label><input type="text" id="editAuditID" readonly></div>
     <div class="form-row"><label for="editAuditAsset">Registered Asset</label><input type="text" id="editAuditAsset" readonly></div>
     <div class="form-row"><label for="editAuditLocation">Actual Location Inspected</label><input type="text" id="editAuditLocation" name="audited_location" maxlength="150" placeholder="e.g., Computer Lab 1, Admin Office"></div>

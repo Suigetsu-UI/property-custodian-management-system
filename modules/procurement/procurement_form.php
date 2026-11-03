@@ -1,18 +1,9 @@
 <?php
 require_once __DIR__ . "/../../auth/check_auth.php";
 
-/*
-|--------------------------------------------------------------------------
-| Procurement form
-|--------------------------------------------------------------------------
-| In Add mode the Procurement Request ID starts empty.
-| procurement.js requests a PostgreSQL sequence-backed ID only when the
-| user actually initiates New Procurement Request.
-|
-| In Edit mode the existing database-backed procurement_id is displayed.
-*/
 $procurementCategories = [
     'Computer',
+    'ICT Equipment',
     'Furniture',
     'Office Equipment',
     'Laboratory Equipment',
@@ -27,14 +18,26 @@ $currentUnit = trim((string) ($procurement['unit'] ?? 'Unit')) ?: 'Unit';
 if (!in_array($currentUnit, $unitOptions, true)) {
     $unitOptions[] = $currentUnit;
 }
+$defaultRequester = $_SESSION['user']['name'] ?? 'Property Custodian';
+$defaultToday = date('Y-m-d');
 ?>
-<form class="asset-form" method="POST" action="save_procurement.php">
+<form class="asset-form" method="POST" action="save_procurement.php" data-default-requester="<?= htmlspecialchars($defaultRequester, ENT_QUOTES, 'UTF-8') ?>" data-today="<?= htmlspecialchars($defaultToday, ENT_QUOTES, 'UTF-8') ?>">
 
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 
     <h2><?= isset($procurement) ? "Edit Procurement Request" : "New Procurement Request" ?></h2>
 
     <input type="hidden" name="id" value="<?= htmlspecialchars((string) ($id ?? '')) ?>">
+
+    <div class="pcms-preset-bar">
+        <span class="pcms-preset-label">⚡ Quick-Fill Templates:</span>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="laptop">💻 Classroom Laptop</button>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="projector">📽️ LCD Projector</button>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="desktop">🖥️ Lab Desktop PC</button>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="printer">🖨️ Office Laser Printer</button>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="desk">🪑 Faculty Desk Set</button>
+        <button type="button" class="pcms-preset-chip" data-proc-preset="microscope">🔬 Science Microscope</button>
+    </div>
 
     <h3>Procurement Request Details</h3>
 
@@ -69,10 +72,21 @@ if (!in_array($currentUnit, $unitOptions, true)) {
     </div>
 
     <div class="form-row">
+        <label>Preferred Supplier</label>
+        <input
+            type="text"
+            name="supplier"
+            list="procurementSuppliersList"
+            value="<?= htmlspecialchars($procurement['supplier'] ?? '') ?>"
+            required>
+    </div>
+
+    <div class="form-row">
         <label>Brand Name</label>
         <input
             type="text"
             name="brand"
+            list="procurementBrandsList"
             placeholder="e.g. Dell, Epson, HP"
             value="<?= htmlspecialchars($procurement['brand'] ?? '') ?>">
     </div>
@@ -118,6 +132,12 @@ if (!in_array($currentUnit, $unitOptions, true)) {
 
     <div class="form-row">
         <label>Request Purpose / Justification</label>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="computer-lab">+ Computer Lab Upgrade</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="av-room">+ Classroom AV Equipment</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="office">+ Office Operations</button>
+            <button type="button" class="pcms-preset-chip" data-purpose-preset="science-lab">+ Science Lab Instruction</button>
+        </div>
         <textarea
             name="purpose"
             rows="3"
@@ -130,7 +150,7 @@ if (!in_array($currentUnit, $unitOptions, true)) {
         <input
             type="text"
             name="requested_by"
-            value="<?= htmlspecialchars($procurement['requested_by'] ?? '') ?>"
+            value="<?= htmlspecialchars($procurement['requested_by'] ?? $defaultRequester) ?>"
             required>
     </div>
 
@@ -139,16 +159,7 @@ if (!in_array($currentUnit, $unitOptions, true)) {
         <input
             type="date"
             name="request_date"
-            value="<?= htmlspecialchars($procurement['request_date'] ?? '') ?>"
-            required>
-    </div>
-
-    <div class="form-row">
-        <label>Preferred Supplier</label>
-        <input
-            type="text"
-            name="supplier"
-            value="<?= htmlspecialchars($procurement['supplier'] ?? '') ?>"
+            value="<?= htmlspecialchars($procurement['request_date'] ?? $defaultToday) ?>"
             required>
     </div>
 
@@ -193,8 +204,32 @@ if (!in_array($currentUnit, $unitOptions, true)) {
         <textarea name="remarks"><?= htmlspecialchars($procurement['remarks'] ?? '') ?></textarea>
     </div>
 
-    <button type="submit" class="btn btn-primary">
-        <?= isset($procurement) ? "Update Procurement Request" : "Submit Procurement Request"; ?>
-    </button>
+    <div class="pcms-fallback-actions">
+        <button type="submit" class="btn btn-primary">
+            <?= isset($procurement) ? "Update Procurement Request" : "Submit Procurement Request"; ?>
+        </button>
+        <a href="index.php" class="btn btn-outline">Cancel</a>
+    </div>
 
 </form>
+
+<datalist id="procurementSuppliersList">
+    <option value="Octagon Computer Superstore">
+    <option value="Silicon Valley Commercial">
+    <option value="PC Express Institutional">
+    <option value="Office Warehouse Inc.">
+    <option value="Contract Furniture Phils.">
+    <option value="C&amp;E Adaptive Learning Solutions">
+</datalist>
+
+<datalist id="procurementBrandsList">
+    <option value="Lenovo">
+    <option value="Epson">
+    <option value="Dell">
+    <option value="Brother">
+    <option value="Steelcase">
+    <option value="Olympus">
+    <option value="HP">
+    <option value="Acer">
+    <option value="Asus">
+</datalist>

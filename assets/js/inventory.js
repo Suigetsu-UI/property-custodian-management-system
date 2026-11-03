@@ -17,6 +17,69 @@
     var currentRecord = null;
     var searchTimer = null;
 
+    var INVENTORY_TEMPLATES = {
+        laptop: {
+            name: 'Dell Latitude 3420 Laptop',
+            category: 'Computer',
+            brand: 'Dell',
+            model: 'Latitude 3420',
+            unit: 'Unit',
+            quantity: 5,
+            condition: 'Good',
+            specs: 'Intel Core i5-1135G7 / 16GB DDR4 / 512GB NVMe SSD / 14-inch Full HD display / Windows 11 Pro'
+        },
+        projector: {
+            name: 'Epson EB-E01 3LCD Projector',
+            category: 'ICT Equipment',
+            brand: 'Epson',
+            model: 'EB-E01',
+            unit: 'Unit',
+            quantity: 2,
+            condition: 'Good',
+            specs: '3,300 ANSI Lumens / XGA Resolution (1024x768) / HDMI & VGA Input / 12,000 hrs Lamp Life'
+        },
+        desktop: {
+            name: 'HP ProDesk 400 G7 Desktop Set',
+            category: 'Computer',
+            brand: 'HP',
+            model: 'ProDesk 400 G7',
+            unit: 'Set',
+            quantity: 10,
+            condition: 'Good',
+            specs: 'Core i5-10500 / 16GB DDR4 / 256GB SSD + 1TB HDD / 21.5" IPS Monitor / Keyboard & Mouse'
+        },
+        printer: {
+            name: 'HP LaserJet Pro M404dn Monochrome Printer',
+            category: 'Office Equipment',
+            brand: 'HP',
+            model: 'LaserJet Pro M404dn',
+            unit: 'Unit',
+            quantity: 2,
+            condition: 'Good',
+            specs: 'Monochrome Laser / Up to 40 ppm / Automatic 2-sided printing / Gigabit Ethernet / 220V AC'
+        },
+        desk: {
+            name: 'Faculty Steel Office Desk with Drawers',
+            category: 'Furniture',
+            brand: 'Mandaue Foam',
+            model: 'FD-120',
+            unit: 'Unit',
+            quantity: 4,
+            condition: 'Good',
+            specs: 'Heavy-gauge steel frame with central locking 3-drawer pedestal, mahogany melamine finish, 120x60x75cm'
+        },
+        microscope: {
+            name: 'Olympus CX23 Biological Microscope',
+            category: 'Laboratory Equipment',
+            brand: 'Olympus',
+            model: 'CX23',
+            unit: 'Unit',
+            quantity: 6,
+            condition: 'Good',
+            specs: 'Binocular tube / Plan Achromat 4x, 10x, 40x, 100x Oil / LED illumination / Coaxial coarse & fine focus'
+        }
+    };
+
     function populateView(record) {
         viewModal.querySelectorAll('[data-inventory-view]').forEach(function (field) {
             var key = field.dataset.inventoryView;
@@ -166,6 +229,55 @@
             }
         });
     }
+
+    // Handle 1-click inventory equipment template chips
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-inv-preset]');
+        if (!btn) return;
+        event.preventDefault();
+        var key = btn.getAttribute('data-inv-preset');
+        var tpl = INVENTORY_TEMPLATES[key];
+        if (!tpl) return;
+
+        var form = btn.closest('form') || addForm;
+        if (!form) return;
+
+        var nameInput = form.querySelector('[name="asset_name"]');
+        var catInput = form.querySelector('[name="category"]');
+        var brandInput = form.querySelector('[name="brand"]');
+        var modelInput = form.querySelector('[name="model"]');
+        var unitInput = form.querySelector('[name="unit"]');
+        var qtyInput = form.querySelector('[name="quantity"]');
+        var condInput = form.querySelector('[name="condition"]');
+        var specInput = form.querySelector('[name="specifications"]');
+
+        if (nameInput) nameInput.value = tpl.name;
+        if (catInput) catInput.value = tpl.category;
+        if (brandInput) brandInput.value = tpl.brand;
+        if (modelInput) modelInput.value = tpl.model;
+        if (unitInput) unitInput.value = tpl.unit;
+        if (qtyInput) qtyInput.value = tpl.quantity;
+        if (condInput) condInput.value = tpl.condition;
+        if (specInput) specInput.value = tpl.specs;
+    });
+
+    // Handle quick specification snippet chips
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-spec-preset]');
+        if (!btn) return;
+        event.preventDefault();
+        var text = btn.getAttribute('data-spec-preset');
+        var targetId = btn.getAttribute('data-spec-target');
+        var target = targetId ? document.getElementById(targetId) : (btn.closest('form') ? btn.closest('form').querySelector('[name="specifications"]') : null);
+        if (!target) return;
+
+        if (target.value && target.value.trim() !== '') {
+            target.value = target.value.trim() + ' / ' + text;
+        } else {
+            target.value = text;
+        }
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+    });
 
     function submitFilters() {
         if (searchForm) searchForm.requestSubmit();

@@ -28,6 +28,11 @@ $defaultSignatories = buildReportSignatories([], $_SESSION['user'] ?? null);
     <div class="form-row pcms-form-span-2" style="margin-top:8px;padding-top:12px;border-top:1px solid #e5e7eb;">
         <h3 style="margin:0 0 4px 0;font-size:1rem;">Official Report Signatories &amp; Validity Details</h3>
         <small style="color:#4b5563;">These authorized officials will appear on the printable and downloadable institutional certification block.</small>
+        <div class="pcms-preset-bar" style="margin-top:6px;">
+            <span class="pcms-preset-label">⚡ 1-Click Signatories:</span>
+            <button type="button" class="pcms-preset-chip" id="presetSignatoriesSAA">🏛️ St. Agnes Academy Standard</button>
+            <button type="button" class="pcms-preset-chip" id="presetSignatoriesAudit">🔍 External Audit Committee</button>
+        </div>
     </div>
     <div class="form-row"><label for="reportPreparedByName">Prepared By (Full Name)</label><input type="text" id="reportPreparedByName" name="prepared_by_name" maxlength="150" value="<?= htmlspecialchars($defaultSignatories['prepared_by_name']) ?>" required></div>
     <div class="form-row"><label for="reportPreparedByTitle">Prepared By (Designation / Role)</label><input type="text" id="reportPreparedByTitle" name="prepared_by_title" maxlength="150" value="<?= htmlspecialchars($defaultSignatories['prepared_by_title']) ?>" required></div>

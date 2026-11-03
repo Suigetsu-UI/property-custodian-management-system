@@ -77,6 +77,36 @@
         }
     }
 
+    var presetSAABtn = document.getElementById('presetSignatoriesSAA');
+    if (presetSAABtn) {
+        presetSAABtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var verName = document.getElementById('reportVerifiedByName');
+            var verTitle = document.getElementById('reportVerifiedByTitle');
+            var appName = document.getElementById('reportApprovedByName');
+            var appTitle = document.getElementById('reportApprovedByTitle');
+            if (verName) verName.value = 'Sr. Maria Teresa Gomez, OP';
+            if (verTitle) verTitle.value = 'School Treasurer';
+            if (appName) appName.value = 'Directress & School Principal';
+            if (appTitle) appTitle.value = 'Office of the Principal';
+        });
+    }
+
+    var presetAuditBtn = document.getElementById('presetSignatoriesAudit');
+    if (presetAuditBtn) {
+        presetAuditBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var verName = document.getElementById('reportVerifiedByName');
+            var verTitle = document.getElementById('reportVerifiedByTitle');
+            var appName = document.getElementById('reportApprovedByName');
+            var appTitle = document.getElementById('reportApprovedByTitle');
+            if (verName) verName.value = 'Commission on Audit / External Reviewer';
+            if (verTitle) verTitle.value = 'Independent Auditor';
+            if (appName) appName.value = 'Board of Trustees';
+            if (appTitle) appTitle.value = 'Audit Committee Chairperson';
+        });
+    }
+
     function syncPeriodFields() {
         if (!reportPeriod) return;
 

@@ -101,6 +101,19 @@
         });
     });
 
+    // Handle technician presets
+    document.addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-tech-preset]');
+        if (!chip) return;
+        event.preventDefault();
+        var targetId = chip.getAttribute('data-target') || 'maintenanceTechnician';
+        var targetEl = document.getElementById(targetId);
+        if (targetEl) {
+            targetEl.value = chip.getAttribute('data-tech-preset');
+            targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+
     function populateView(record) {
         if (!viewModal) return;
         viewModal.querySelectorAll('[data-maintenance-view]').forEach(function (field) {
@@ -194,6 +207,16 @@
         if (!idField || !addForm) return;
         addForm.reset();
         fillAssetFields();
+        var todayStr = new Date().toISOString().split('T')[0];
+        var dateField = document.getElementById('maintenanceDate');
+        if (dateField) {
+            dateField.value = todayStr;
+            var freqField = document.getElementById('maintenanceFrequency');
+            var nextDueField = document.getElementById('maintenanceNextDueDate');
+            if (freqField && nextDueField && freqField.value) {
+                nextDueField.value = computeNextDueDate(todayStr, freqField.value);
+            }
+        }
         idField.value = '';
         addButton.disabled = true;
         try {

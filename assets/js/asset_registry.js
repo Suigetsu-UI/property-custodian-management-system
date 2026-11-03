@@ -91,7 +91,9 @@
         ].filter(Boolean).join(' — ');
         document.getElementById('assignEmployeeID').value = '';
         document.getElementById('assignCustodianName').value = '';
-        document.getElementById('assignDate').value = '';
+        var todayStr = new Date().toISOString().split('T')[0];
+        var dateField = document.getElementById('assignDate');
+        if (dateField) dateField.value = todayStr;
     }
 
     async function loadAsset(assetId) {
@@ -313,6 +315,131 @@
     var assignmentDate = document.getElementById('assignDate');
     if (acquisitionDate) acquisitionDate.max = today;
     if (assignmentDate) assignmentDate.max = today;
+
+    // Auto-Generate Serial Number button
+    var genSerialBtn = document.getElementById('generateSerialBtn');
+    if (genSerialBtn) {
+        genSerialBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var serialField = document.getElementById('registerAssetSerial');
+            if (serialField) {
+                var randNum = Math.floor(1000 + Math.random() * 9000);
+                serialField.value = 'SN-SAAC-2026-' + randNum;
+                serialField.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        });
+    }
+
+    // 1-Click Available Stock Quick-Picker
+    document.addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-pick-inventory-id]');
+        if (!chip) return;
+        event.preventDefault();
+
+        var invId = chip.dataset.pickInventoryId || '';
+        var name = chip.dataset.pickName || '';
+        var cat = chip.dataset.pickCategory || '';
+        var brand = chip.dataset.pickBrand || '';
+        var model = chip.dataset.pickModel || '';
+        var specs = chip.dataset.pickSpecs || '';
+
+        if (inventoryId) inventoryId.value = invId;
+        if (inventorySearch) inventorySearch.value = invId + ' — ' + name;
+        if (assetName) assetName.value = name;
+        if (assetCategory) assetCategory.value = cat;
+
+        var brandInput = document.getElementById('registerAssetBrand');
+        var modelInput = document.getElementById('registerAssetModel');
+        var specsInput = document.getElementById('registerAssetSpecifications');
+        var costInput = document.getElementById('registerAssetCost');
+        var acqInput = document.getElementById('acquisitionDate');
+        var suppInput = document.getElementById('registerAssetSupplier');
+        var locInput = document.getElementById('registerAssetLocation');
+        var serialField = document.getElementById('registerAssetSerial');
+
+        if (brandInput && brand) brandInput.value = brand;
+        if (modelInput && model) modelInput.value = model;
+        if (specsInput && specs) specsInput.value = specs;
+        if (acqInput && !acqInput.value) acqInput.value = today;
+
+        if (costInput && (!costInput.value || Number(costInput.value) <= 0)) {
+            var costMap = {
+                'Computer': 42500,
+                'ICT Equipment': 28000,
+                'Furniture': 8500,
+                'Laboratory Equipment': 35000,
+                'Office Equipment': 16500,
+                'Electronics': 19500
+            };
+            costInput.value = costMap[cat] || 15000;
+        }
+
+        if (suppInput && !suppInput.value) {
+            suppInput.value = 'Columbia Technologies, Inc.';
+        }
+
+        if (locInput && !locInput.value) {
+            var locMap = {
+                'Computer': 'Computer Laboratory 1',
+                'ICT Equipment': 'Audio-Visual Room (AVR)',
+                'Furniture': 'Faculty Room',
+                'Laboratory Equipment': 'Science Laboratory',
+                'Office Equipment': 'Administration Office',
+                'Electronics': 'Audio-Visual Room (AVR)'
+            };
+            locInput.value = locMap[cat] || 'Administration Office';
+        }
+
+        if (serialField && !serialField.value) {
+            var randNum = Math.floor(1000 + Math.random() * 9000);
+            serialField.value = 'SN-SAAC-2026-' + randNum;
+        }
+
+        closeInventorySuggestions();
+    });
+
+    // 1-Click Custodian Staff Presets
+    document.addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-staff-preset]');
+        if (!chip) return;
+        event.preventDefault();
+
+        var form = chip.closest('form') || document.getElementById('assignCustodianForm');
+        if (!form) return;
+
+        var empField = form.querySelector('[name="employee_id"]') || document.getElementById('assignEmployeeID');
+        var nameField = form.querySelector('[name="custodian"]') || document.getElementById('assignCustodianName');
+        var deptField = form.querySelector('[name="department"]') || document.getElementById('assignDepartment');
+        var dateField = form.querySelector('[name="date_assigned"]') || document.getElementById('assignDate');
+
+        if (empField) empField.value = chip.dataset.empId || '';
+        if (nameField) nameField.value = chip.dataset.staffName || '';
+        if (deptField && chip.dataset.dept) {
+            deptField.value = chip.dataset.dept;
+        }
+        if (dateField && !dateField.value) {
+            dateField.value = today;
+        }
+    });
+
+    // Auto-open Register modal if navigated from Inventory with ?register_from=INV-XXXXXX
+    (function checkUrlRegistration() {
+        var params = new URLSearchParams(window.location.search);
+        var registerFrom = params.get('register_from');
+        if (!registerFrom || !openRegister) return;
+
+        window.setTimeout(function () {
+            openRegister.click();
+            var checkInterval = window.setInterval(function () {
+                var chip = document.querySelector('[data-pick-inventory-id="' + registerFrom + '"]');
+                if (chip) {
+                    chip.click();
+                    window.clearInterval(checkInterval);
+                }
+            }, 100);
+            window.setTimeout(function () { window.clearInterval(checkInterval); }, 2000);
+        }, 200);
+    })();
 
     function submitFilters() {
         if (filterForm) filterForm.requestSubmit();

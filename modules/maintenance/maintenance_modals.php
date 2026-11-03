@@ -29,14 +29,24 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
     <div class="form-row"><label for="maintenanceFrequency">Schedule Frequency</label><select id="maintenanceFrequency" name="frequency" required><?php foreach ($maintenanceFrequencies as $freq): ?><option value="<?= htmlspecialchars($freq) ?>" <?= $freq === 'Quarterly' ? 'selected' : '' ?>><?= htmlspecialchars($freq) ?></option><?php endforeach; ?></select></div>
     <div class="form-row"><label for="maintenanceDate">Scheduled Date</label><input type="date" id="maintenanceDate" name="scheduled_date" required></div>
     <div class="form-row"><label for="maintenanceNextDueDate">Next Preventive Due Date</label><input type="date" id="maintenanceNextDueDate" name="next_due_date"><small style="color:#4b5563;">Auto-calculated for Preventive schedules (+1m / +3m / +6m / +1y).</small></div>
-    <div class="form-row"><label for="maintenanceTechnician">Assigned Technician / Personnel</label><input type="text" id="maintenanceTechnician" name="assigned_technician" maxlength="150" placeholder="e.g., ICT Maintenance Technician"></div>
+    <div class="form-row">
+        <label for="maintenanceTechnician">Assigned Technician / Personnel</label>
+        <div class="pcms-preset-bar" style="margin-bottom:6px;">
+            <button type="button" class="pcms-preset-chip" data-tech-preset="ICT Maintenance Technician" data-target="maintenanceTechnician">👨‍💻 ICT Tech</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Facilities &amp; General Services" data-target="maintenanceTechnician">🏢 Facilities Team</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Lab Equipment Specialist" data-target="maintenanceTechnician">🔬 Lab Specialist</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Authorized Service Center" data-target="maintenanceTechnician">🛠️ Authorized Center</button>
+        </div>
+        <input type="text" id="maintenanceTechnician" name="assigned_technician" maxlength="150" placeholder="e.g., ICT Maintenance Technician">
+    </div>
     <div class="form-row"><label for="maintenanceStatus">Status</label><select id="maintenanceStatus" name="status" required><?php foreach ($maintenanceStatuses as $value): ?><option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($value) ?></option><?php endforeach; ?></select></div>
     <div class="form-row pcms-form-span-2">
         <label for="maintenanceChecklist">Preventive Maintenance Schedule &amp; Task Checklist</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="preventive_it" data-target="maintenanceChecklist">+ IT / Computer Preventive Preset</button>
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="preventive_facility" data-target="maintenanceChecklist">+ Equipment / Furniture Preset</button>
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="corrective_repair" data-target="maintenanceChecklist">+ Corrective Repair Preset</button>
+        <div class="pcms-preset-bar" style="margin-bottom:6px;">
+            <span class="pcms-preset-label">⚡ 1-Click Checklists:</span>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_it" data-target="maintenanceChecklist">💻 IT / Computer PM</button>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_facility" data-target="maintenanceChecklist">🪑 Equipment / Furniture</button>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="corrective_repair" data-target="maintenanceChecklist">🔧 Corrective Repair</button>
         </div>
         <textarea id="maintenanceChecklist" name="maintenance_checklist" rows="3" placeholder="<?= htmlspecialchars($checklistPlaceholder) ?>"></textarea>
     </div>
@@ -74,14 +84,24 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
     <div class="form-row"><label for="editMaintenanceFrequency">Schedule Frequency</label><select id="editMaintenanceFrequency" name="frequency" required><?php foreach ($maintenanceFrequencies as $freq): ?><option value="<?= htmlspecialchars($freq) ?>"><?= htmlspecialchars($freq) ?></option><?php endforeach; ?></select></div>
     <div class="form-row"><label for="editMaintenanceDate">Scheduled Date</label><input type="date" id="editMaintenanceDate" name="scheduled_date" required></div>
     <div class="form-row"><label for="editMaintenanceNextDueDate">Next Preventive Due Date</label><input type="date" id="editMaintenanceNextDueDate" name="next_due_date"></div>
-    <div class="form-row"><label for="editMaintenanceTechnician">Assigned Technician / Personnel</label><input type="text" id="editMaintenanceTechnician" name="assigned_technician" maxlength="150" placeholder="e.g., ICT Maintenance Technician"></div>
+    <div class="form-row">
+        <label for="editMaintenanceTechnician">Assigned Technician / Personnel</label>
+        <div class="pcms-preset-bar" style="margin-bottom:6px;">
+            <button type="button" class="pcms-preset-chip" data-tech-preset="ICT Maintenance Technician" data-target="editMaintenanceTechnician">👨‍💻 ICT Tech</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Facilities &amp; General Services" data-target="editMaintenanceTechnician">🏢 Facilities Team</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Lab Equipment Specialist" data-target="editMaintenanceTechnician">🔬 Lab Specialist</button>
+            <button type="button" class="pcms-preset-chip" data-tech-preset="Authorized Service Center" data-target="editMaintenanceTechnician">🛠️ Authorized Center</button>
+        </div>
+        <input type="text" id="editMaintenanceTechnician" name="assigned_technician" maxlength="150" placeholder="e.g., ICT Maintenance Technician">
+    </div>
     <div class="form-row"><label for="editMaintenanceStatus">Status</label><select id="editMaintenanceStatus" name="status" required><?php foreach ($maintenanceStatuses as $value): ?><option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($value) ?></option><?php endforeach; ?></select></div>
     <div class="form-row pcms-form-span-2">
         <label for="editMaintenanceChecklist">Preventive Maintenance Schedule &amp; Task Checklist</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="preventive_it" data-target="editMaintenanceChecklist">+ IT / Computer Preventive Preset</button>
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="preventive_facility" data-target="editMaintenanceChecklist">+ Equipment / Furniture Preset</button>
-            <button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:0.8rem;" data-checklist-preset="corrective_repair" data-target="editMaintenanceChecklist">+ Corrective Repair Preset</button>
+        <div class="pcms-preset-bar" style="margin-bottom:6px;">
+            <span class="pcms-preset-label">⚡ 1-Click Checklists:</span>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_it" data-target="editMaintenanceChecklist">💻 IT / Computer PM</button>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_facility" data-target="editMaintenanceChecklist">🪑 Equipment / Furniture</button>
+            <button type="button" class="pcms-preset-chip" data-checklist-preset="corrective_repair" data-target="editMaintenanceChecklist">🔧 Corrective Repair</button>
         </div>
         <textarea id="editMaintenanceChecklist" name="maintenance_checklist" rows="3" placeholder="<?= htmlspecialchars($checklistPlaceholder) ?>"></textarea>
     </div>

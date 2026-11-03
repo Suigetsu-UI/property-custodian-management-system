@@ -220,6 +220,16 @@ include __DIR__ . '/../../includes/header.php';
             This is advisory and never approves sale, bidding, or disposal.
         </div>
 
+        <div class="pcms-preset-bar" style="margin-bottom:12px;">
+            <span class="pcms-preset-label">⚡ Lifespan Presets:</span>
+            <button type="button" class="pcms-preset-chip" data-category-preset="Computer" data-years="5" data-months="0">💻 Computer (5 yrs)</button>
+            <button type="button" class="pcms-preset-chip" data-category-preset="ICT Equipment" data-years="5" data-months="0">📡 ICT Equipment (5 yrs)</button>
+            <button type="button" class="pcms-preset-chip" data-category-preset="Furniture" data-years="10" data-months="0">🪑 Furniture (10 yrs)</button>
+            <button type="button" class="pcms-preset-chip" data-category-preset="Laboratory Equipment" data-years="8" data-months="0">🔬 Lab Equipment (8 yrs)</button>
+            <button type="button" class="pcms-preset-chip" data-category-preset="Office Equipment" data-years="7" data-months="0">🖨️ Office Equipment (7 yrs)</button>
+            <button type="button" class="pcms-preset-chip" data-category-preset="Electronics" data-years="4" data-months="0">⚡ Electronics (4 yrs)</button>
+        </div>
+
         <form method="POST" action="save_category.php" class="pcms-form-grid lifecycle-category-form">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <div class="form-row">
@@ -334,5 +344,21 @@ include __DIR__ . '/../../includes/header.php';
     </section>
 </main>
 </div>
+
+<script>
+document.querySelectorAll('[data-category-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var cat = btn.getAttribute('data-category-preset');
+        var yrs = btn.getAttribute('data-years');
+        var mos = btn.getAttribute('data-months');
+        var catInput = document.getElementById('lifecycleCategory');
+        var yrsInput = document.getElementById('usefulLifeYears');
+        var mosInput = document.getElementById('usefulLifeMonths');
+        if (catInput) catInput.value = cat;
+        if (yrsInput) yrsInput.value = yrs;
+        if (mosInput) mosInput.value = mos;
+    });
+});
+</script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>

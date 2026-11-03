@@ -101,6 +101,12 @@ $deleteConfirmMsg = sprintf(
     <td class="pcms-nowrap"><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">
+            <?php if ((int) ($item['quantity'] ?? 0) > 0): ?>
+            <a href="../asset_registry/index.php?register_from=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-success" title="Register an Asset from this stock">
+                <i class="fas fa-barcode" aria-hidden="true"></i>
+                <span>Tag Asset</span>
+            </a>
+            <?php endif; ?>
             <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-primary" data-inventory-action="view">
                 <i class="fas fa-eye" aria-hidden="true"></i>
                 <span>View</span>

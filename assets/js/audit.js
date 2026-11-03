@@ -13,6 +13,68 @@
     var assetSelect = document.getElementById('auditAssetSelect');
     var currentRecord = null;
 
+    var AUDIT_PRESETS = {
+        intact: {
+            result: 'Verified',
+            status: 'Completed',
+            tag: 'Verified Intact',
+            condition: 'Good / Operational',
+            custodian: 'Custodian Confirmed',
+            findings: 'Physical property verified intact, barcode tag readable, and operational in designated location.'
+        },
+        faded: {
+            result: 'Verified',
+            status: 'Completed',
+            tag: 'Faded / Needs Re-tagging',
+            condition: 'Fair / Minor Wear',
+            custodian: 'Custodian Confirmed',
+            findings: 'Property is serviceable and in assigned custody; asset barcode tag is faded/worn and scheduled for re-tagging.'
+        },
+        damaged: {
+            result: 'Damaged',
+            status: 'Completed',
+            tag: 'Verified Intact',
+            condition: 'Damaged / Needs Repair',
+            custodian: 'Custodian Confirmed',
+            findings: 'Hardware defect or physical damage identified during audit inspection. Recommending preventive/corrective maintenance work order.'
+        },
+        missing: {
+            result: 'Missing',
+            status: 'Completed',
+            tag: 'Missing Tag',
+            condition: 'Cannot Locate',
+            custodian: 'Custodian Mismatch / Unauthorized Transfer',
+            findings: 'Asset was not located in the expected room/office. Custodian investigation requested.'
+        }
+    };
+
+    // 1-Click Verification Outcome Presets
+    document.addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-audit-preset]');
+        if (!chip) return;
+        event.preventDefault();
+        var key = chip.getAttribute('data-audit-preset');
+        var preset = AUDIT_PRESETS[key];
+        if (!preset) return;
+
+        var form = chip.closest('form') || addForm;
+        if (!form) return;
+
+        var tagField = form.querySelector('[name="tag_verified"]');
+        var condField = form.querySelector('[name="physical_condition"]');
+        var custField = form.querySelector('[name="custodian_verified"]');
+        var resultField = form.querySelector('[name="result"]');
+        var statusField = form.querySelector('[name="status"]');
+        var findingsField = form.querySelector('[name="specific_findings"]');
+
+        if (tagField) modal.setSelectValue(tagField, preset.tag);
+        if (condField) modal.setSelectValue(condField, preset.condition);
+        if (custField) modal.setSelectValue(custField, preset.custodian);
+        if (resultField) modal.setSelectValue(resultField, preset.result);
+        if (statusField) modal.setSelectValue(statusField, preset.status);
+        if (findingsField) findingsField.value = preset.findings;
+    });
+
     function fillAssetFields() {
         if (!assetSelect) return;
         var option = assetSelect.options[assetSelect.selectedIndex];
@@ -171,6 +233,13 @@
         if (!idField || !addForm) return;
         addForm.reset();
         fillAssetFields();
+        var todayStr = new Date().toISOString().split('T')[0];
+        var dateField = document.getElementById('auditDate');
+        if (dateField) dateField.value = todayStr;
+        var auditorField = document.getElementById('auditAuditor');
+        if (auditorField && addForm.dataset.defaultAuditor) {
+            auditorField.value = addForm.dataset.defaultAuditor;
+        }
         idField.value = '';
         addButton.disabled = true;
         try {

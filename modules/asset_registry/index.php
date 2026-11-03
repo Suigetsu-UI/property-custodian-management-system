@@ -41,14 +41,17 @@ $assetSummary = [
     'sold' => 0,
 ];
 $assetServiceAvailable = true;
+$availableStockOptions = [];
 
 try {
     $client = getPropertyCoreServiceClient();
     $assetPage = $client->listAssets($assetFilters);
     $assetFilterOptions = $client->assetFilters();
     $assetSummary = array_replace($assetSummary, $client->assetSummary());
+    $availableStockOptions = $client->listInventory(['page' => 1, 'per_page' => 10])['records'] ?? [];
 } catch (Throwable $error) {
     $assetServiceAvailable = false;
+    $availableStockOptions = [];
 }
 
 include __DIR__ . '/../../includes/header.php';

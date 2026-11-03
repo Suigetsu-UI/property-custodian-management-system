@@ -213,6 +213,12 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
 
 <div class="form-row">
 <label>Assigned Technician / Personnel</label>
+<div class="pcms-preset-bar" style="margin-bottom:6px;">
+    <button type="button" class="pcms-preset-chip" data-tech-preset="ICT Maintenance Technician" data-target="maintenanceTechnician">👨‍💻 ICT Tech</button>
+    <button type="button" class="pcms-preset-chip" data-tech-preset="Facilities &amp; General Services" data-target="maintenanceTechnician">🏢 Facilities Team</button>
+    <button type="button" class="pcms-preset-chip" data-tech-preset="Lab Equipment Specialist" data-target="maintenanceTechnician">🔬 Lab Specialist</button>
+    <button type="button" class="pcms-preset-chip" data-tech-preset="Authorized Service Center" data-target="maintenanceTechnician">🛠️ Authorized Center</button>
+</div>
 <input
     type="text"
     id="maintenanceTechnician"
@@ -225,6 +231,12 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
 
 <div class="form-row">
 <label>Preventive Maintenance Schedule &amp; Task Checklist</label>
+<div class="pcms-preset-bar" style="margin-bottom:6px;">
+    <span class="pcms-preset-label">⚡ 1-Click Checklists:</span>
+    <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_it" data-target="maintenanceChecklist">💻 IT / Computer PM</button>
+    <button type="button" class="pcms-preset-chip" data-checklist-preset="preventive_facility" data-target="maintenanceChecklist">🪑 Equipment / Furniture</button>
+    <button type="button" class="pcms-preset-chip" data-checklist-preset="corrective_repair" data-target="maintenanceChecklist">🔧 Corrective Repair</button>
+</div>
 <textarea
     id="maintenanceChecklist"
     name="maintenance_checklist"
