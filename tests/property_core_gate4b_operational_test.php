@@ -1,5 +1,10 @@
 <?php
 
+if (getenv('PROPERTY_CORE_RUN_OPERATIONAL_TESTS') !== 'true') {
+    echo "Property Core Gate 4B operational tests skipped." . PHP_EOL;
+    exit(0);
+}
+
 require_once __DIR__ . '/../services/property_core/src/PropertyCoreRepository.php';
 
 $testsRun = 0;

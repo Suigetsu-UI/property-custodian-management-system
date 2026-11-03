@@ -97,10 +97,10 @@ include __DIR__ . '/../../includes/header.php';
             </span>
             <div class="pcms-module-hero-copy">
                 <span class="pcms-module-eyebrow">
-                    <i class="fas fa-sliders"></i> System Administrator Governance • Useful-Life Policy
+                    <i class="fas fa-sliders"></i> System Policy
                 </span>
-                <h2>Asset Lifecycle Settings</h2>
-                <p>Configure when Assets enter the Aging stage and set their expected service lifespan by category for straight-line depreciation and AI scoring.</p>
+                <h2>Lifecycle Settings</h2>
+                <p>Set aging thresholds and category useful-life durations.</p>
             </div>
         </div>
     </section>

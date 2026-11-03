@@ -51,10 +51,10 @@ include "../../includes/header.php";
         </span>
         <div class="pcms-module-hero-copy">
             <span class="pcms-module-eyebrow">
-                <i class="fas fa-magnifying-glass-location"></i> Stage 5B • Physical Property Verification
+                <i class="fas fa-magnifying-glass-location"></i> Physical Verification
             </span>
-            <h2>Audit Management</h2>
-            <p>Conduct structured room-by-room physical inspections, verify property tags, physical condition, and custodian accountability, and record official audit findings.</p>
+            <h2>Property Audits</h2>
+            <p>Verify asset locations, barcode tags, and physical conditions.</p>
         </div>
     </div>
     <div class="pcms-module-hero-actions">
@@ -108,35 +108,35 @@ include "../../includes/header.php";
 <div class="error-message" role="alert">
 The Audit ID is invalid or was not issued for this session. Please reopen Add Audit and try again.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'asset'): ?>
 <div class="error-message" role="alert">
 Please select a valid registered Asset.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'asset_sold'): ?>
 <div class="error-message" role="alert">
 Sold Assets are terminal historical records and cannot be changed through Audit.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'delete_forbidden'): ?>
 <div class="error-message" role="alert">
 Delete Validation Failed: Ongoing or Completed audit records cannot be deleted because they serve as official physical verification evidence.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'save_failed'): ?>
 <div class="error-message" role="alert">
 The Audit record could not be saved. Please check the entered values and try again.
 </div>
-<br>
+
 <?php endif; ?>
 
 <form

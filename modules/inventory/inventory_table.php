@@ -80,7 +80,7 @@ $deleteConfirmMsg = sprintf(
     </td>
     <td>
         <span class="pcms-cell-title"><?= htmlspecialchars($item['asset_name']) ?></span>
-        <span class="pcms-cell-meta"><?= htmlspecialchars($brandModel !== '' ? $brandModel : 'No brand / model specified') ?></span>
+        <span class="pcms-cell-meta"><?= htmlspecialchars($brandModel !== '' ? $brandModel : '—') ?></span>
     </td>
     <td class="pcms-nowrap"><?= htmlspecialchars($item['category']) ?></td>
     <td>

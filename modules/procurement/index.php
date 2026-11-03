@@ -69,10 +69,10 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </span>
                 <div class="pcms-module-hero-copy">
                     <span class="pcms-module-eyebrow">
-                        <i class="fas fa-file-signature"></i> Stage 1 • Procurement Microservice
+                        <i class="fas fa-file-signature"></i> Acquisitions
                     </span>
-                    <h2>Procurement Management</h2>
-                    <p>Submit school acquisition requests, coordinate administrative approval with supplier details, and automatically replenish stockroom inventory upon delivery.</p>
+                    <h2>Procurement Requests</h2>
+                    <p>Track purchase requests, approvals, and stockroom deliveries.</p>
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
@@ -127,12 +127,12 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <div class="error-message" role="alert">
             Procurement service is temporarily unavailable. Other PCMS modules remain available.
         </div>
-        <br>
+
         <?php elseif (isset($errorMessages[$errorKey])): ?>
         <div class="error-message" role="alert">
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
         </div>
-        <br>
+
         <?php endif; ?>
 
         <form method="GET" action="index.php" class="pcms-filter-card" id="procurementFilterForm">

@@ -50,10 +50,10 @@ include '../../includes/header.php';
         </span>
         <div class="pcms-module-hero-copy">
             <span class="pcms-module-eyebrow">
-                <i class="fas fa-scale-balanced"></i> Explainable Decision Support • <?= htmlspecialchars(AI_INSIGHT_RULE_VERSION) ?> &bull; <?= htmlspecialchars(AI_V2_INTERPRETATION_VERSION) ?>
+                <i class="fas fa-brain"></i> Decision Support
             </span>
-            <h2>AI-Assisted Asset Insights</h2>
-            <p>Deterministic, read-only Asset Attention scoring, Straight-Line Depreciation valuation, and What-If scenario modeling as of <?= htmlspecialchars($analysisDateLabel) ?>.</p>
+            <h2>AI Asset Insights</h2>
+            <p>Review asset attention scores, book values, and What-If scenarios.</p>
         </div>
     </div>
     <div class="pcms-module-hero-actions">
@@ -67,9 +67,7 @@ include '../../includes/header.php';
 <div class="ai-advisory-notice" role="note">
     <i class="fas fa-circle-info" aria-hidden="true"></i>
     <p>
-        Based on the available records, PCMS highlights Assets that may need
-        attention and explains why. These suggestions do not change system
-        records; every final decision remains with an authorized person.
+        Explainable AI decision support. Suggestions do not modify official records; institutional decisions remain with authorized school personnel.
     </p>
 </div>
 
@@ -111,14 +109,10 @@ include '../../includes/header.php';
 <section class="ai-summary-grid ai-summary-grid--portfolio" aria-label="AI portfolio summary">
 <?php
 $summaryCards = [
-    ['total', 'Assets Analyzed', $portfolio['total'], 'fa-boxes-stacked'],
-    ['critical', 'Critical', $portfolio['levels']['Critical'], 'fa-triangle-exclamation'],
-    ['high', 'High', $portfolio['levels']['High'], 'fa-circle-exclamation'],
-    ['moderate', 'Moderate', $portfolio['levels']['Moderate'], 'fa-magnifying-glass'],
-    ['low', 'Low', $portfolio['levels']['Low'], 'fa-circle-check'],
-    ['strong', 'Complete History', $portfolio['coverage']['Strong'], 'fa-layer-group'],
-    ['limited', 'Limited History', $portfolio['coverage']['Limited'], 'fa-file-circle-question'],
-    ['recurring', 'Repeated Maintenance', $portfolio['recurring'], 'fa-rotate'],
+    ['critical', 'Critical Attention', $portfolio['levels']['Critical'], 'fa-triangle-exclamation'],
+    ['high', 'High Attention', $portfolio['levels']['High'], 'fa-circle-exclamation'],
+    ['moderate', 'Moderate Attention', $portfolio['levels']['Moderate'], 'fa-magnifying-glass'],
+    ['low', 'Low / Normal', $portfolio['levels']['Low'], 'fa-circle-check'],
 ];
 ?>
 <?php foreach ($summaryCards as [$tone, $label, $value, $icon]): ?>
@@ -197,11 +191,13 @@ $summaryCards = [
             <option value="asset">Asset ID</option>
         </select>
     </div>
+    <div class="pcms-filter-actions">
+        <button type="button" class="btn btn-outline" id="clearAiInsightFilters">Clear Filters</button>
+    </div>
 </div>
 
 <div class="asset-filter-summary ai-filter-summary">
     <span id="aiInsightResultCount">Showing <?= count($assetAnalyses) ?> <?= count($assetAnalyses) === 1 ? 'Asset' : 'Assets' ?></span>
-    <button type="button" class="btn btn-outline" id="clearAiInsightFilters">Clear Filters</button>
 </div>
 
 <div class="ai-comparison-bar" id="aiComparisonBar" hidden>

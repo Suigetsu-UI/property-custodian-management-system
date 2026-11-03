@@ -135,8 +135,8 @@ $deleteConfirmMsg = sprintf(
 <td>
     <div class="pcms-audit-checks">
         <span class="pcms-check-pill">Tag: <?= htmlspecialchars($tagCheck) ?></span>
-        <span class="pcms-check-pill"><?= htmlspecialchars($condCheck) ?></span>
-        <span class="pcms-check-pill"><?= htmlspecialchars($custCheck) ?></span>
+        <span class="pcms-check-pill">Cond: <?= htmlspecialchars($condCheck) ?></span>
+        <span class="pcms-check-pill">Custody: <?= htmlspecialchars($custCheck) ?></span>
     </div>
     <?php if ($findingsText !== ''): ?>
     <div class="pcms-cell-clamp pcms-cell-clamp--wide" title="<?= htmlspecialchars($findingsText) ?>">

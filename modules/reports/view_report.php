@@ -90,6 +90,25 @@ include "../../includes/header.php";
 
 <div class="main-content pcms-report-certificate">
 
+<div class="pcms-no-print action-buttons pcms-action-bar" style="justify-content:space-between;margin-bottom:18px;">
+    <a href="index.php" class="btn btn-primary">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Back to Reports</span>
+    </a>
+    <div style="display:inline-flex;gap:8px;">
+        <a href="download_report.php?<?= htmlspecialchars($downloadQuery) ?>" class="btn btn-warning">
+            <i class="fas fa-download" aria-hidden="true"></i>
+            <span>Download</span>
+        </a>
+        <button type="button" class="btn btn-primary pcms-print-trigger" onclick="window.print()">
+            <i class="fas fa-print" aria-hidden="true"></i>
+            <span>Print Certificate</span>
+        </button>
+    </div>
+</div>
+
+<div class="pcms-certificate-sheet">
+
 <div class="pcms-cert-banner">
     <div class="pcms-cert-school">
         <span class="pcms-cert-school-eyebrow"><?= htmlspecialchars($signatories['institution_name']) ?></span>
@@ -270,6 +289,7 @@ include "../../includes/header.php";
         </div>
     </div>
 </section>
+</div>
 
 <div class="pcms-no-print action-buttons pcms-action-bar" style="justify-content:flex-start;">
     <a href="index.php" class="btn btn-primary">

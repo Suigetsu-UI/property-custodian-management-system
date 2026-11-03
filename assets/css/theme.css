@@ -4569,10 +4569,7 @@ body.pcms-modal-open {
 }
 
 .pcms-module-kpi-sub {
-    font-size: 12px;
-    font-weight: 600;
-    color: #6b7280;
-    line-height: 1.3;
+    display: none !important;
 }
 
 .pcms-module-kpi-icon {
@@ -4639,11 +4636,11 @@ body.pcms-modal-open {
 .pcms-filter-field input[type="search"],
 .pcms-filter-field input[type="date"],
 .pcms-filter-field select {
-    height: 40px !important;
-    min-height: 40px !important;
+    height: 38px !important;
+    min-height: 38px !important;
     padding: 0 12px !important;
-    font-size: 13.5px !important;
-    border-radius: 10px !important;
+    font-size: 13px !important;
+    border-radius: 9px !important;
     border: 1px solid #dfd3c8 !important;
     background: #fcfbfa !important;
     color: #1f2937 !important;
@@ -4665,16 +4662,18 @@ body.pcms-modal-open {
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
+    margin-left: auto;
+    height: 38px;
 }
 
 .pcms-filter-actions .btn,
 .pcms-filter-actions button {
-    height: 40px !important;
-    min-height: 40px !important;
-    padding: 0 16px !important;
-    font-size: 13.5px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4717,22 +4716,22 @@ body.pcms-modal-open {
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: nowrap;
 }
 
 .pcms-action-bar .btn,
 .pcms-action-bar button {
-    height: 32px !important;
-    min-height: 32px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 11.5px !important;
     font-weight: 600 !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap !important;
     line-height: 1 !important;
     margin: 0 !important;
@@ -4920,4 +4919,41 @@ body.pcms-modal-open {
     font-size: 13px;
     font-weight: 800;
     color: #3a0a2e;
+}
+
+/* Alert & Notice Spacing (Eliminates need for stray <br> tags) */
+.error-message,
+.success-message,
+.pcms-form-notice,
+.alert {
+    margin-bottom: 16px !important;
+}
+
+/* Certificate Paper Layout for Reports */
+.pcms-certificate-sheet {
+    background: #ffffff;
+    border: 1px solid #e4d8cb;
+    border-radius: 16px;
+    padding: 32px 36px;
+    box-shadow: 0 8px 30px rgba(43, 18, 34, 0.06);
+    margin-bottom: 24px;
+}
+
+/* Fallback Card for Standalone Edit/View Pages */
+.pcms-fallback-card {
+    background: #ffffff;
+    border: 1px solid #eadfd6;
+    border-radius: 16px;
+    padding: 24px 28px;
+    box-shadow: 0 6px 20px rgba(43, 18, 34, 0.04);
+    margin-bottom: 24px;
+}
+
+.pcms-fallback-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid #f0e6dc;
 }

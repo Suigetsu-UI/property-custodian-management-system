@@ -59,25 +59,55 @@ include __DIR__ . '/../../includes/header.php';
 <div class="layout">
 <?php include __DIR__ . '/../../includes/sidebar.php'; ?>
 <main class="main-content disposition-page">
-    <header class="disposition-heading">
-        <div>
-            <p class="section-heading">Asset Disposition / Sale Review</p>
-            <h1><?= htmlspecialchars($assetId) ?> — <?= htmlspecialchars((string) ($asset['asset_name'] ?? 'Asset')) ?></h1>
-            <p>Age and Audit evidence support review only. External institutional authority remains outside Smart AssetTrack.</p>
+    <section class="pcms-module-hero">
+        <div class="pcms-module-hero-main">
+            <span class="pcms-module-hero-icon" aria-hidden="true">
+                <i class="fas fa-scale-balanced"></i>
+            </span>
+            <div class="pcms-module-hero-copy">
+                <span class="pcms-module-eyebrow">
+                    <i class="fas fa-gavel"></i> Asset Retirement Review
+                </span>
+                <h2><?= htmlspecialchars($assetId) ?> &bull; <?= htmlspecialchars((string) ($asset['asset_name'] ?? 'Asset')) ?></h2>
+                <p>Record externally approved sale or bidding dispositions.</p>
+            </div>
         </div>
-        <a class="btn btn-outline" href="index.php">Disposition History</a>
-    </header>
+        <div class="pcms-module-hero-actions">
+            <a class="btn btn-outline" href="index.php">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                <span>Back to Reviews</span>
+            </a>
+        </div>
+    </section>
 
     <?php if ($message !== null): ?><div class="<?= htmlspecialchars($message[0]) ?>" role="status"><?= htmlspecialchars($message[1]) ?></div><?php endif; ?>
     <?php if (!isPropertyCustodian()): ?><div class="pcms-form-notice" role="note">Read-only System Administrator view. Only the Property Custodian may record disposition transactions.</div><?php endif; ?>
 
-    <section class="disposition-summary-grid" aria-label="Asset disposition evidence">
-        <article><span>Asset Status</span><strong><?= htmlspecialchars((string) ($asset['status'] ?? '')) ?></strong></article>
-        <article><span>Asset Age</span><strong><?= htmlspecialchars((string) ($asset['asset_age'] ?? 'Not recorded')) ?></strong></article>
-        <article><span>Useful Life</span><strong><?= htmlspecialchars((string) ($asset['useful_life'] ?? 'Not configured')) ?></strong></article>
-        <article><span>Lifecycle</span><strong><?= htmlspecialchars((string) ($asset['lifecycle'] ?? 'Not configured')) ?></strong></article>
-        <article><span>Lifecycle Usage</span><strong><?= isset($asset['lifecycle_usage_percent']) && $asset['lifecycle_usage_percent'] !== null ? htmlspecialchars(number_format((float) $asset['lifecycle_usage_percent'], 1) . '%') : 'Not available' ?></strong></article>
-        <article><span>Latest Completed Audit</span><strong><?= $audit === null ? 'None' : htmlspecialchars((string) (($audit['audit_id'] ?? '') . ' — ' . ($audit['result'] ?? ''))) ?></strong></article>
+    <section class="pcms-module-kpis" style="grid-template-columns: repeat(3, minmax(0, 1fr));" aria-label="Asset disposition evidence">
+        <article class="pcms-module-kpi" data-tone="plum">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Current Status</span>
+                <strong class="pcms-module-kpi-value" style="font-size:18px;"><?= htmlspecialchars((string) ($asset['status'] ?? '')) ?></strong>
+                <span class="pcms-module-kpi-sub"><?= htmlspecialchars((string) ($asset['lifecycle'] ?? 'Lifecycle')) ?></span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-tag"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="amber">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Asset Age &amp; Lifespan</span>
+                <strong class="pcms-module-kpi-value" style="font-size:18px;"><?= htmlspecialchars((string) ($asset['asset_age'] ?? '—')) ?></strong>
+                <span class="pcms-module-kpi-sub">Expected: <?= htmlspecialchars((string) ($asset['useful_life'] ?? 'Not configured')) ?></span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+        </article>
+        <article class="pcms-module-kpi" data-tone="emerald">
+            <div class="pcms-module-kpi-copy">
+                <span class="pcms-module-kpi-label">Latest Audit Finding</span>
+                <strong class="pcms-module-kpi-value" style="font-size:18px;"><?= $audit === null ? 'None' : htmlspecialchars((string) ($audit['result'] ?? 'Completed')) ?></strong>
+                <span class="pcms-module-kpi-sub"><?= $audit === null ? 'No completed audit' : htmlspecialchars((string) ($audit['audit_id'] ?? '')) ?></span>
+            </div>
+            <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></span>
+        </article>
     </section>
 
     <section class="lifecycle-settings-card">

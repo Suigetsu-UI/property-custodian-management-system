@@ -93,14 +93,14 @@ include __DIR__ . '/includes/header.php';
         </div>
         <h1>Welcome back, <?= htmlspecialchars($_SESSION['user']['name'] ?? 'Administrator') ?>!</h1>
         <p class="dashboard-hero-subtitle">
-            Monitoring <strong><?= (int) $dashboard['kpis']['total'] ?></strong> registered institutional assets and <strong><?= (int) $dashboard['operational']['inventory_units'] ?></strong> stockroom inventory units across all school departments as of <?= htmlspecialchars($dashboardDate) ?>.
+            Managing <strong><?= (int) $dashboard['kpis']['total'] ?></strong> registered assets and <strong><?= (int) $dashboard['operational']['inventory_units'] ?></strong> stockroom units as of <?= htmlspecialchars($dashboardDate) ?>.
         </p>
     </div>
 
     <div class="dashboard-hero-actions">
         <a class="dashboard-hero-btn dashboard-hero-btn--primary" href="<?= BASE_URL ?>modules/asset_registry/index.php">
             <i class="fas fa-plus" aria-hidden="true"></i>
-            <span>+ Register Asset</span>
+            <span>Register Asset</span>
         </a>
         <a class="dashboard-hero-btn dashboard-hero-btn--glass" href="<?= BASE_URL ?>modules/ai_insights/index.php">
             <i class="fas fa-brain" aria-hidden="true"></i>
@@ -138,7 +138,7 @@ include __DIR__ . '/includes/header.php';
                     <?php else: ?>
                         <span class="dashboard-pipeline-metric"><?= (int) $dashboard['operational']['open_procurement'] ?> Open Requests</span>
                     <?php endif; ?>
-                    <small>Pending + Approved</small>
+
                 </div>
             </div>
         </a>
@@ -155,7 +155,7 @@ include __DIR__ . '/includes/header.php';
                 <div class="dashboard-pipeline-copy">
                     <strong>Stockroom Inventory</strong>
                     <span class="dashboard-pipeline-metric"><?= (int) $dashboard['operational']['inventory_units'] ?> Units in Stock</span>
-                    <small>Verified receiving catalog</small>
+
                 </div>
             </div>
         </a>
@@ -172,7 +172,7 @@ include __DIR__ . '/includes/header.php';
                 <div class="dashboard-pipeline-copy">
                     <strong>Registered Assets</strong>
                     <span class="dashboard-pipeline-metric"><?= (int) $dashboard['kpis']['total'] ?> Tagged Assets</span>
-                    <small><?= (int) $dashboard['kpis']['available'] ?> Available for deployment</small>
+
                 </div>
             </div>
         </a>
@@ -189,7 +189,7 @@ include __DIR__ . '/includes/header.php';
                 <div class="dashboard-pipeline-copy">
                     <strong>Issued to Custodians</strong>
                     <span class="dashboard-pipeline-metric"><?= (int) $dashboard['kpis']['assigned'] ?> Assigned Assets</span>
-                    <small>Active school accountability</small>
+
                 </div>
             </div>
         </a>
@@ -206,7 +206,7 @@ include __DIR__ . '/includes/header.php';
                 <div class="dashboard-pipeline-copy">
                     <strong>Maintenance &amp; Audits</strong>
                     <span class="dashboard-pipeline-metric"><?= (int) $dashboard['operational']['active_maintenance'] ?> Maint. &bull; <?= (int) $dashboard['operational']['pending_audits'] ?> Audits</span>
-                    <small>Preventive &amp; physical checks</small>
+
                 </div>
             </div>
         </a>
@@ -226,7 +226,7 @@ include __DIR__ . '/includes/header.php';
         <div class="dashboard-kpi-body">
             <strong><?= $availableAssets ?></strong>
             <span>Available Ready Assets</span>
-            <small>Ready for immediate custodian issuance</small>
+
         </div>
         <div class="dashboard-kpi-progress" aria-hidden="true">
             <span style="width: <?= $availablePct ?>%;"></span>
@@ -244,7 +244,7 @@ include __DIR__ . '/includes/header.php';
         <div class="dashboard-kpi-body">
             <strong><?= $assignedAssets ?></strong>
             <span>Assigned in Custody</span>
-            <small>Deployed across offices &amp; laboratories</small>
+
         </div>
         <div class="dashboard-kpi-progress" aria-hidden="true">
             <span style="width: <?= $assignedPct ?>%;"></span>
@@ -262,7 +262,7 @@ include __DIR__ . '/includes/header.php';
         <div class="dashboard-kpi-body">
             <strong><?= $maintenanceAssets ?></strong>
             <span>Under Maintenance</span>
-            <small><?= $maintenancePct ?>% of assets in repair / service</small>
+
         </div>
         <div class="dashboard-kpi-progress" aria-hidden="true">
             <span style="width: <?= max($maintenancePct, $maintenanceAssets > 0 ? 12 : 0) ?>%;"></span>
@@ -280,7 +280,7 @@ include __DIR__ . '/includes/header.php';
         <div class="dashboard-kpi-body">
             <strong><?= $needsAttentionAssets ?></strong>
             <span>Critical / Needs Attention</span>
-            <small>Click to inspect AI risk &amp; lost assets &rarr;</small>
+
         </div>
         <div class="dashboard-kpi-progress" aria-hidden="true">
             <span style="width: <?= max($attentionPct, $needsAttentionAssets > 0 ? 15 : 0) ?>%;"></span>

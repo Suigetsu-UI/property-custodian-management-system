@@ -68,10 +68,10 @@ include "../../includes/header.php";
         </span>
         <div class="pcms-module-hero-copy">
             <span class="pcms-module-eyebrow">
-                <i class="fas fa-user-shield"></i> System Administrator Access Control • RBAC &amp; MFA
+                <i class="fas fa-user-shield"></i> Administration
             </span>
             <h2>User Management</h2>
-            <p>Manage institutional accounts, enforce role-based access control, and perform step-up verified MFA resets with automatic session revocation.</p>
+            <p>Manage staff accounts, roles, and authenticator security.</p>
         </div>
     </div>
     <div class="pcms-module-hero-actions">
@@ -122,9 +122,6 @@ include "../../includes/header.php";
 <div class="<?= $message[0] === 'success' ? 'success-message' : 'error-message' ?>" role="alert">
     <?= htmlspecialchars($message[1]) ?>
 </div>
-
-<br>
-
 <?php endif; ?>
 
 <div class="pcms-filter-card">

@@ -77,10 +77,10 @@ include __DIR__ . '/../../includes/header.php';
             </span>
             <div class="pcms-module-hero-copy">
                 <span class="pcms-module-eyebrow">
-                    <i class="fas fa-scale-balanced"></i> Asset Lifecycle Accountability • Property Core
+                    <i class="fas fa-scale-balanced"></i> Asset Retirement
                 </span>
                 <h2>Disposition Reviews</h2>
-                <p>Track externally authorized sale or bidding reviews for retired school property without granting autonomous approval inside Smart AssetTrack.</p>
+                <p>Record externally approved sale or bidding dispositions.</p>
             </div>
         </div>
         <div class="pcms-module-hero-actions">

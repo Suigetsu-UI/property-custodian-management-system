@@ -8,9 +8,7 @@ $headerName = trim((string) ($headerUser['name'] ?? ''));
 if ($headerName === '') {
     $headerName = $headerRole !== '' ? $headerRole : 'User';
 }
-$headerWorkspaceLabel = isAdministrator()
-    ? 'ADMINISTRATOR WORKSPACE'
-    : 'CUSTODIAN WORKSPACE';
+$headerWorkspaceLabel = isAdministrator() ? 'Admin' : 'Custodian';
 $headerTodayFormatted = (new DateTimeImmutable(
     'now',
     new DateTimeZone('Asia/Manila')
@@ -75,12 +73,8 @@ if ($headerInitials === '') {
 
         <span class="pcms-service-pill" title="Web Core, Procurement, and Property Core services active">
             <span class="pcms-live-dot" aria-hidden="true"></span>
-            Microservices Online
+            Online
         </span>
-
-        <div class="system-title">
-            Smart AssetTrack PCMS
-        </div>
     </div>
 
     <div class="top-header-right">

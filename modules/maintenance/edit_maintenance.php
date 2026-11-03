@@ -343,11 +343,30 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Edit Maintenance</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-pen-to-square"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-calendar-check"></i> Upkeep &amp; Service
+            </span>
+            <h2>Edit Maintenance &bull; <?= htmlspecialchars($maintenance['maintenance_id']) ?></h2>
+            <p>Update preventive maintenance cycles, technician notes, or service resolution.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Maintenance</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php include "maintenance_form.php"; ?>
+</div>
 
 </div>
 

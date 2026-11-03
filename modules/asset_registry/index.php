@@ -81,10 +81,10 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </span>
                 <div class="pcms-module-hero-copy">
                     <span class="pcms-module-eyebrow">
-                        <i class="fas fa-shield-halved"></i> Stage 3 &amp; 4 • Property Core Custody &amp; Lifecycle
+                        <i class="fas fa-shield-halved"></i> Property Registry
                     </span>
                     <h2>Asset Registry</h2>
-                    <p>Register serialized school property from stockroom inventory, assign accountable custodians, and track useful-life aging and straight-line depreciation.</p>
+                    <p>Tag individual school assets, assign custodians, and track useful life.</p>
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
@@ -139,12 +139,12 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <div class="error-message" role="alert">
             Property Core service is temporarily unavailable. Other PCMS modules remain available.
         </div>
-        <br>
+
         <?php elseif (isset($errorMessages[$errorKey])): ?>
         <div class="error-message" role="alert">
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
         </div>
-        <br>
+
         <?php endif; ?>
 
         <?php include __DIR__ . '/asset_search.php'; ?>

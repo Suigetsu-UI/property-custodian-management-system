@@ -68,10 +68,10 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </span>
                 <div class="pcms-module-hero-copy">
                     <span class="pcms-module-eyebrow">
-                        <i class="fas fa-Microchip"></i> Stage 2 • Property Core Stockroom
+                        <i class="fas fa-warehouse"></i> Stockroom
                     </span>
-                    <h2>Inventory Management</h2>
-                    <p>Track stockroom item lines, brand/model specifications, unit balances, and physical condition before registering individual tagged school assets.</p>
+                    <h2>Inventory</h2>
+                    <p>Manage bulk stock quantities, item specifications, and conditions.</p>
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
@@ -126,13 +126,12 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <div class="error-message" role="alert">
             Property Core service is temporarily unavailable. Other PCMS modules remain available.
         </div>
-        <br>
         <?php elseif (isset($errorMessages[$errorKey])): ?>
         <div class="error-message" role="alert">
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
         </div>
-        <br>
         <?php endif; ?>
+
 
         <form method="GET" action="index.php" class="pcms-filter-card" id="inventorySearchForm">
             <div class="pcms-filter-field pcms-filter-field--search">

@@ -65,10 +65,10 @@ include "../../includes/header.php";
         </span>
         <div class="pcms-module-hero-copy">
             <span class="pcms-module-eyebrow">
-                <i class="fas fa-calendar-check"></i> Stage 5A • Preventive &amp; Corrective Maintenance
+                <i class="fas fa-calendar-check"></i> Upkeep &amp; Service
             </span>
-            <h2>Maintenance Management</h2>
-            <p>Schedule recurring preventive maintenance cycles, assign technicians, track checklists, and automatically synchronize Asset custody status during servicing.</p>
+            <h2>Maintenance</h2>
+            <p>Schedule preventive upkeep and log corrective asset repairs.</p>
         </div>
     </div>
     <div class="pcms-module-hero-actions">
@@ -122,42 +122,42 @@ include "../../includes/header.php";
 <div class="error-message" role="alert">
 The Maintenance ID is invalid or was not issued for this session. Please reopen Add Maintenance and try again.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'asset'): ?>
 <div class="error-message" role="alert">
 Please select a valid registered Asset.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'asset_unavailable'): ?>
 <div class="error-message" role="alert">
 The selected Asset is not currently available for a new Maintenance record.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'asset_sold'): ?>
 <div class="error-message" role="alert">
 Sold Assets are terminal historical records and cannot be changed through Maintenance.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'delete_forbidden'): ?>
 <div class="error-message" role="alert">
 Delete Validation Failed: In-Progress or Completed maintenance records cannot be deleted because they are part of the Asset's official maintenance history.
 </div>
-<br>
+
 <?php endif; ?>
 
 <?php if (($_GET['error'] ?? '') === 'save_failed'): ?>
 <div class="error-message" role="alert">
 The Maintenance record could not be saved. Please check the entered values and try again.
 </div>
-<br>
+
 <?php endif; ?>
 
 <form

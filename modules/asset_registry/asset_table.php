@@ -74,9 +74,8 @@ $deleteConfirmMsg = sprintf(
     <td>
         <?php if ($custodianName !== ''): ?>
         <span class="pcms-cell-title"><?= htmlspecialchars($custodianName) ?></span>
-        <span class="pcms-cell-meta">Accountable Custodian</span>
         <?php else: ?>
-        <span class="pcms-cell-meta">Unassigned • In Stockroom</span>
+        <span class="pcms-cell-meta">Unassigned</span>
         <?php endif; ?>
     </td>
     <td class="pcms-nowrap">

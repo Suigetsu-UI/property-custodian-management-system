@@ -49,12 +49,31 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>View Maintenance</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-screwdriver-wrench"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-calendar-check"></i> Upkeep &amp; Service
+            </span>
+            <h2><?= htmlspecialchars($maintenance['maintenance_id'] ?? 'Maintenance Details') ?></h2>
+            <p>Preventive maintenance schedule, technician checklist, and service resolution.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Maintenance</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php if ($maintenance): ?>
 
+<div class="pcms-table-scroll pcms-card-table-shell">
 <table class="asset-table">
 
 <tr>
@@ -122,28 +141,14 @@ include "../../includes/header.php";
 </tr>
 
 </table>
-
-<br>
-
-<a
-    href="index.php"
-    class="btn btn-primary"
->
-Back to Maintenance
-</a>
+</div>
 
 <?php else: ?>
 
-<p>Maintenance record not found.</p>
-
-<a
-    href="index.php"
-    class="btn btn-primary"
->
-Back
-</a>
+<div class="error-message" role="alert">Maintenance record not found.</div>
 
 <?php endif; ?>
+</div>
 
 </div>
 

@@ -397,11 +397,30 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Schedule Audit</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-clipboard-check"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-magnifying-glass-location"></i> Physical Verification
+            </span>
+            <h2>Schedule Property Audit</h2>
+            <p>Schedule an on-site physical inspection to verify barcode tags, location, and asset custody.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Property Audits</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php include "audit_form.php"; ?>
+</div>
 
 </div>
 

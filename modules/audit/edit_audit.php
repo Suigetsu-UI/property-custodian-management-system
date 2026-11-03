@@ -394,11 +394,30 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Edit Audit</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-pen-to-square"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-magnifying-glass-location"></i> Physical Verification Record
+            </span>
+            <h2>Edit Audit &bull; <?= htmlspecialchars($audit['audit_id']) ?></h2>
+            <p>Update physical verification criteria, room inspection notes, and official audit findings.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Property Audits</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php include "audit_form.php"; ?>
+</div>
 
 </div>
 

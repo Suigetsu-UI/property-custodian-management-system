@@ -35,11 +35,30 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>Add Maintenance</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-screwdriver-wrench"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-calendar-check"></i> Upkeep &amp; Service
+            </span>
+            <h2>New Maintenance Record</h2>
+            <p>Log corrective servicing or schedule recurring preventive asset upkeep.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Maintenance</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php include "maintenance_form.php"; ?>
+</div>
 
 </div>
 

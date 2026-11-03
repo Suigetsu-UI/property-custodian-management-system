@@ -74,10 +74,10 @@ include __DIR__ . '/../../includes/header.php';
         </span>
         <div class="pcms-module-hero-copy">
             <span class="pcms-module-eyebrow">
-                <i class="fas fa-lock"></i> Account Protection • TOTP Authenticator Verification
+                <i class="fas fa-lock"></i> Account Protection
             </span>
             <h2>Account Security</h2>
-            <p>Review and manage time-based authenticator verification and session protection for your PCMS account.</p>
+            <p>Manage two-step authenticator verification for your account.</p>
         </div>
     </div>
 </section>

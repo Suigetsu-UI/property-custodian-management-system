@@ -134,16 +134,9 @@ $deleteConfirmMsg = sprintf(
         <span class="pcms-cell-meta"><?= htmlspecialchars(trim((string) ($item['request_date'] ?? '')) ?: '—') ?></span>
     </td>
     <td class="pcms-nowrap">
-        <div>
-            <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
-                <?= htmlspecialchars($statusVal) ?>
-            </span>
-        </div>
-        <div class="pcms-step-progress" aria-label="Procurement workflow progression">
-            <span class="pcms-step-node <?= $step1Class ?>">1. Req</span>
-            <span class="pcms-step-node <?= $step2Class ?>"><?= $statusVal === 'Rejected' ? '2. Rej' : '2. Appr' ?></span>
-            <span class="pcms-step-node <?= $step3Class ?>">3. Deliv</span>
-        </div>
+        <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
+            <?= htmlspecialchars($statusVal) ?>
+        </span>
     </td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">

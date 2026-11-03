@@ -47,17 +47,36 @@ include "../../includes/header.php";
 
 <div class="main-content">
 
-<h1>View Audit</h1>
+<section class="pcms-module-hero">
+    <div class="pcms-module-hero-main">
+        <span class="pcms-module-hero-icon" aria-hidden="true">
+            <i class="fas fa-clipboard-check"></i>
+        </span>
+        <div class="pcms-module-hero-copy">
+            <span class="pcms-module-eyebrow">
+                <i class="fas fa-magnifying-glass-location"></i> Physical Verification Record
+            </span>
+            <h2><?= htmlspecialchars($audit['audit_id'] ?? 'Audit Inspection') ?></h2>
+            <p>Physical room verification, barcode tag integrity, and custodian confirmation.</p>
+        </div>
+    </div>
+    <div class="pcms-module-hero-actions">
+        <a href="index.php" class="btn btn-outline">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Back to Property Audits</span>
+        </a>
+    </div>
+</section>
 
-<hr>
-
+<div class="pcms-fallback-card">
 <?php if ($audit): ?>
 
+<div class="pcms-table-scroll pcms-card-table-shell">
 <table class="asset-table">
 
 <tr>
 <th style="width:240px;">Audit ID</th>
-<td><?= htmlspecialchars($audit['audit_id']) ?></td>
+<td><span class="pcms-id-pill"><?= htmlspecialchars($audit['audit_id']) ?></span></td>
 </tr>
 
 <tr>
@@ -66,13 +85,13 @@ include "../../includes/header.php";
 </tr>
 
 <tr>
-<th>Asset</th>
-<td><?= htmlspecialchars($audit['asset_name_snap']) ?></td>
+<th>Asset Name</th>
+<td><strong><?= htmlspecialchars($audit['asset_name_snap']) ?></strong></td>
 </tr>
 
 <tr>
 <th>Category</th>
-<td><?= htmlspecialchars($audit['category_snap'] ?? '') ?></td>
+<td><?= htmlspecialchars($audit['category_snap'] ?? '—') ?></td>
 </tr>
 
 <tr>
@@ -100,28 +119,23 @@ include "../../includes/header.php";
 </tr>
 
 <tr>
-<th>Custodian &amp; Assignment Check</th>
-<td><?= htmlspecialchars($audit['custodian_verified'] ?? 'Custodian Confirmed') ?></td>
-</tr>
-
-<tr>
 <th>Auditor</th>
 <td><?= htmlspecialchars($audit['auditor']) ?></td>
 </tr>
 
 <tr>
-<th>Date</th>
-<td><?= htmlspecialchars($audit['audit_date'] ?? '') ?></td>
+<th>Audit Date</th>
+<td><?= htmlspecialchars($audit['audit_date']) ?></td>
 </tr>
 
 <tr>
 <th>Status</th>
-<td><?= htmlspecialchars($audit['status']) ?></td>
+<td><span class="pcms-status-badge" data-status="<?= htmlspecialchars(strtolower(str_replace(' ', '-', (string)$audit['status']))) ?>"><?= htmlspecialchars($audit['status']) ?></span></td>
 </tr>
 
 <tr>
 <th>Result</th>
-<td><?= htmlspecialchars($audit['result']) ?></td>
+<td><span class="pcms-status-badge" data-status="<?= htmlspecialchars(strtolower(str_replace(' ', '-', (string)$audit['result']))) ?>"><?= htmlspecialchars($audit['result']) ?></span></td>
 </tr>
 
 <tr>
@@ -135,28 +149,14 @@ include "../../includes/header.php";
 </tr>
 
 </table>
-
-<br>
-
-<a
-    href="index.php"
-    class="btn btn-primary"
->
-Back to Audit
-</a>
+</div>
 
 <?php else: ?>
 
-<p>Audit record not found.</p>
-
-<a
-    href="index.php"
-    class="btn btn-primary"
->
-Back
-</a>
+<div class="error-message" role="alert">Audit record not found.</div>
 
 <?php endif; ?>
+</div>
 
 </div>
 
