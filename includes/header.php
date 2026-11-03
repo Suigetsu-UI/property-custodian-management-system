@@ -93,9 +93,26 @@ if ($headerInitials === '') {
         </div>
 
                 <button type="button" class="pcms-theme-toggle" id="pcmsThemeToggle" aria-label="Toggle dark mode" title="Switch between Light and Dark mode">
-            <i class="fas fa-moon" id="pcmsThemeIcon" aria-hidden="true"></i>
-            <span id="pcmsThemeLabel">Dark</span>
+            <span class="pcms-theme-toggle-icon-wrap" aria-hidden="true">
+                <i class="fas fa-moon" id="pcmsThemeIcon"></i>
+            </span>
+            <span id="pcmsThemeLabel" class="pcms-theme-toggle-label">Dark Mode</span>
         </button>
+        <script>
+        (function() {
+            if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                var icon = document.getElementById('pcmsThemeIcon');
+                var label = document.getElementById('pcmsThemeLabel');
+                var btn = document.getElementById('pcmsThemeToggle');
+                if (icon) icon.className = 'fas fa-sun';
+                if (label) label.textContent = 'Light Mode';
+                if (btn) {
+                    btn.setAttribute('aria-pressed', 'true');
+                    btn.setAttribute('title', 'Switch to Light Mode');
+                }
+            }
+        })();
+        </script>
         <a href="<?= BASE_URL ?>modules/ai_insights/index.php" class="header-ai-shortcut" title="Open Explainable AI Asset Insights">
             <i class="fas fa-brain" aria-hidden="true"></i>
             <span>AI Insights</span>
@@ -111,35 +128,3 @@ if ($headerInitials === '') {
     </div>
 
 </header>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    var toggleBtn = document.getElementById('pcmsThemeToggle');
-    var themeIcon = document.getElementById('pcmsThemeIcon');
-    var themeLabel = document.getElementById('pcmsThemeLabel');
-    if (!toggleBtn) return;
-
-    function syncToggleUI(theme) {
-        if (theme === 'dark') {
-            if (themeIcon) themeIcon.className = 'fas fa-sun';
-            if (themeLabel) themeLabel.textContent = 'Light';
-            toggleBtn.setAttribute('aria-pressed', 'true');
-        } else {
-            if (themeIcon) themeIcon.className = 'fas fa-moon';
-            if (themeLabel) themeLabel.textContent = 'Dark';
-            toggleBtn.setAttribute('aria-pressed', 'false');
-        }
-    }
-
-    var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-    syncToggleUI(currentTheme);
-
-    toggleBtn.addEventListener('click', function () {
-        var cur = document.documentElement.getAttribute('data-theme') || 'light';
-        var next = cur === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('pcms_theme', next); } catch (e) {}
-        syncToggleUI(next);
-    });
-});
-</script>

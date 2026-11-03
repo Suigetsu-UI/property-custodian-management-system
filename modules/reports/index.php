@@ -148,3 +148,4 @@ Please provide a valid activity date range with the Start Date on or before the 
 </div>
 
 <script src="../../assets/js/reports.js"></script>
+<?php include __DIR__ . '/../../includes/footer.php'; ?>

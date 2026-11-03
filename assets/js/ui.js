@@ -147,36 +147,58 @@
 
     applyViewportState();
 
-    // Theme toggle state handler
-    (function initTheme() {
+    // Global theme helpers
+    window.togglePcmsTheme = function () {
+        var now = Date.now();
+        if (window._lastThemeToggle && (now - window._lastThemeToggle) < 250) {
+            return;
+        }
+        window._lastThemeToggle = now;
+
+        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        window.applyPcmsTheme(next);
+    };
+
+    window.applyPcmsTheme = function (theme) {
+        var isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        try {
+            localStorage.setItem('pcms_theme', isDark ? 'dark' : 'light');
+        } catch (e) {}
+
         var toggleBtn = document.getElementById('pcmsThemeToggle');
         var themeIcon = document.getElementById('pcmsThemeIcon');
         var themeLabel = document.getElementById('pcmsThemeLabel');
-        if (!toggleBtn) return;
 
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            try { localStorage.setItem('pcms_theme', theme); } catch (e) {}
-            if (theme === 'dark') {
-                if (themeIcon) themeIcon.className = 'fas fa-sun';
-                if (themeLabel) themeLabel.textContent = 'Light';
-                toggleBtn.setAttribute('aria-pressed', 'true');
-            } else {
-                if (themeIcon) themeIcon.className = 'fas fa-moon';
-                if (themeLabel) themeLabel.textContent = 'Dark';
-                toggleBtn.setAttribute('aria-pressed', 'false');
-            }
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+            toggleBtn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
         }
+        if (themeIcon) {
+            themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        if (themeLabel) {
+            themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+    };
 
+    // Theme toggle state handler
+    (function initTheme() {
         var saved = null;
-        try { saved = localStorage.getItem('pcms_theme'); } catch (e) {}
+        try {
+            saved = localStorage.getItem('pcms_theme');
+        } catch (e) {}
         var initial = saved === 'dark' ? 'dark' : (document.documentElement.getAttribute('data-theme') || 'light');
-        applyTheme(initial);
+        window.applyPcmsTheme(initial);
 
-        toggleBtn.addEventListener('click', function () {
-            var cur = document.documentElement.getAttribute('data-theme') || 'light';
-            var next = cur === 'dark' ? 'light' : 'dark';
-            applyTheme(next);
-        });
+        var toggleBtn = document.getElementById('pcmsThemeToggle');
+        if (toggleBtn && !toggleBtn.dataset.themeBound) {
+            toggleBtn.dataset.themeBound = 'true';
+            toggleBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                window.togglePcmsTheme();
+            });
+        }
     })();
 })();
