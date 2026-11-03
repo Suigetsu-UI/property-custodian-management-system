@@ -146,4 +146,37 @@
     }
 
     applyViewportState();
+
+    // Theme toggle state handler
+    (function initTheme() {
+        var toggleBtn = document.getElementById('pcmsThemeToggle');
+        var themeIcon = document.getElementById('pcmsThemeIcon');
+        var themeLabel = document.getElementById('pcmsThemeLabel');
+        if (!toggleBtn) return;
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            try { localStorage.setItem('pcms_theme', theme); } catch (e) {}
+            if (theme === 'dark') {
+                if (themeIcon) themeIcon.className = 'fas fa-sun';
+                if (themeLabel) themeLabel.textContent = 'Light';
+                toggleBtn.setAttribute('aria-pressed', 'true');
+            } else {
+                if (themeIcon) themeIcon.className = 'fas fa-moon';
+                if (themeLabel) themeLabel.textContent = 'Dark';
+                toggleBtn.setAttribute('aria-pressed', 'false');
+            }
+        }
+
+        var saved = null;
+        try { saved = localStorage.getItem('pcms_theme'); } catch (e) {}
+        var initial = saved === 'dark' ? 'dark' : (document.documentElement.getAttribute('data-theme') || 'light');
+        applyTheme(initial);
+
+        toggleBtn.addEventListener('click', function () {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+        });
+    })();
 })();

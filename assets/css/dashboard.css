@@ -1406,3 +1406,194 @@
         align-items: flex-start;
     }
 }
+
+
+/* ==========================================================================
+   DASHBOARD VISUAL BOUNDARIES, ZONE DIVIDERS & HIERARCHY
+   ========================================================================== */
+.dashboard-zone-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 -4px;
+}
+
+.dashboard-zone-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #3a0a2e;
+    color: #ffffff;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(58, 10, 46, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.dashboard-zone-pill i {
+    color: #f472b6;
+}
+
+.dashboard-zone-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(58, 10, 46, 0.28) 0%, rgba(58, 10, 46, 0.04) 100%);
+    border-radius: 2px;
+}
+
+/* Distinct Widget Frames, Tinted Header Bar Caps & Recessed Inner Sub-Cards */
+.dashboard-panel,
+.dashboard-pipeline-section {
+    background: #ffffff;
+    border: 2px solid #d6c7b8;
+    border-top: 4px solid #6b215c;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px rgba(43, 18, 34, 0.08);
+}
+
+.dashboard-panel-header {
+    background: #f5efe6;
+    border-bottom: 1.5px solid #e2d5c6;
+    margin: -22px -24px 16px -24px;
+    padding: 15px 24px;
+    border-radius: 14px 14px 0 0;
+}
+
+.dashboard-pipeline-step,
+.dashboard-valuation-strip,
+.dashboard-attention-item,
+.dashboard-workflow-group,
+.dashboard-timeline-item,
+.dashboard-quick-links a {
+    background: #f8f4ee;
+    border: 1.5px solid #e2d6c8;
+}
+
+/* Tinted KPI Cards with Strong Colored Borders & Top Accent Bars */
+.dashboard-kpi[data-tone="success"] {
+    background: linear-gradient(180deg, #ffffff 0%, #ecfdf5 100%);
+    border: 2px solid #86efac;
+    border-top: 5px solid #16a34a;
+}
+
+.dashboard-kpi[data-tone="info"] {
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+    border: 2px solid #93c5fd;
+    border-top: 5px solid #2563eb;
+}
+
+.dashboard-kpi[data-tone="warning"] {
+    background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+    border: 2px solid #fcd34d;
+    border-top: 5px solid #d97706;
+}
+
+.dashboard-kpi[data-tone="danger"] {
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+    border: 2px solid #fda4af;
+    border-top: 5px solid #e11d48;
+    box-shadow: 0 10px 24px rgba(225, 29, 72, 0.14);
+}
+
+/* Dark Mode Dashboard Overrides */
+html[data-theme="dark"] .dashboard-zone-pill {
+    background: #1c2433;
+    border-color: #3b82f6;
+    color: #93c5fd;
+}
+
+html[data-theme="dark"] .dashboard-zone-pill i {
+    color: #60a5fa;
+}
+
+html[data-theme="dark"] .dashboard-zone-line {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.35) 0%, rgba(59, 130, 246, 0.04) 100%);
+}
+
+html[data-theme="dark"] .dashboard-panel,
+html[data-theme="dark"] .dashboard-pipeline-section {
+    background: #151b26 !important;
+    border-color: #2a364f !important;
+    border-top: 4px solid #86198f !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
+}
+
+html[data-theme="dark"] .dashboard-panel-header {
+    background: #1c2433 !important;
+    border-bottom: 1.5px solid #2a364f !important;
+}
+
+html[data-theme="dark"] .dashboard-panel-header h2 {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .dashboard-panel-eyebrow {
+    color: #f472b6 !important;
+}
+
+html[data-theme="dark"] .dashboard-pipeline-step,
+html[data-theme="dark"] .dashboard-valuation-strip,
+html[data-theme="dark"] .dashboard-attention-item,
+html[data-theme="dark"] .dashboard-workflow-group,
+html[data-theme="dark"] .dashboard-timeline-item,
+html[data-theme="dark"] .dashboard-quick-links a {
+    background: #1c2433 !important;
+    border-color: #2e3b52 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .dashboard-pipeline-copy strong,
+html[data-theme="dark"] .dashboard-attention-item strong,
+html[data-theme="dark"] .dashboard-timeline-item strong,
+html[data-theme="dark"] .dashboard-workflow-group strong {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .dashboard-pipeline-copy small,
+html[data-theme="dark"] .dashboard-attention-item small,
+html[data-theme="dark"] .dashboard-timeline-item small,
+html[data-theme="dark"] .dashboard-workflow-group small {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi[data-tone="success"] {
+    background: linear-gradient(180deg, #151b26 0%, #0f291e 100%) !important;
+    border-color: #15803d !important;
+    border-top: 5px solid #22c55e !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi[data-tone="info"] {
+    background: linear-gradient(180deg, #151b26 0%, #11223d 100%) !important;
+    border-color: #1d4ed8 !important;
+    border-top: 5px solid #3b82f6 !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi[data-tone="warning"] {
+    background: linear-gradient(180deg, #151b26 0%, #2b1f0d 100%) !important;
+    border-color: #b45309 !important;
+    border-top: 5px solid #f59e0b !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi[data-tone="danger"] {
+    background: linear-gradient(135deg, #2a121d 0%, #3b1122 100%) !important;
+    border-color: #e11d48 !important;
+    border-top: 5px solid #f43f5e !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi-body strong {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .dashboard-kpi-sub {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .dashboard-count-badge {
+    background: #1c2433 !important;
+    border-color: #3b82f6 !important;
+    color: #93c5fd !important;
+}

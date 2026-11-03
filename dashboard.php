@@ -113,6 +113,10 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<div class="dashboard-zone-divider">
+    <span class="dashboard-zone-pill"><i class="fas fa-diagram-project" aria-hidden="true"></i> 01 &bull; WORKFLOW PIPELINE</span>
+    <span class="dashboard-zone-line" aria-hidden="true"></span>
+</div>
 <!-- ZONE 2: Interactive 5-Stage Property Lifecycle Pipeline Strip -->
 <section class="dashboard-pipeline-section" aria-label="Property lifecycle pipeline">
     <div class="dashboard-pipeline-header">
@@ -213,6 +217,10 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
+<div class="dashboard-zone-divider">
+    <span class="dashboard-zone-pill"><i class="fas fa-heart-pulse" aria-hidden="true"></i> 02 &bull; PORTFOLIO HEALTH &amp; RISK METRICS</span>
+    <span class="dashboard-zone-line" aria-hidden="true"></span>
+</div>
 <!-- ZONE 3A: 4 High-Impact Asset Health KPI Cards -->
 <section class="dashboard-kpi-grid" aria-label="Executive property health indicators">
     <!-- Card 1: Available Ready Assets -->
@@ -288,6 +296,10 @@ include __DIR__ . '/includes/header.php';
     </a>
 </section>
 
+<div class="dashboard-zone-divider">
+    <span class="dashboard-zone-pill"><i class="fas fa-brain" aria-hidden="true"></i> 03 &bull; AI DECISION SUPPORT &amp; PRIORITY ALERTS</span>
+    <span class="dashboard-zone-line" aria-hidden="true"></span>
+</div>
 <!-- ZONE 3B: 2-Column Decision Support & Priority Center -->
 <div class="dashboard-section-grid">
     <!-- Left Card: Explainable AI Asset Attention & Portfolio Depreciation Valuation -->
@@ -419,6 +431,10 @@ include __DIR__ . '/includes/header.php';
     </section>
 </div>
 
+<div class="dashboard-zone-divider">
+    <span class="dashboard-zone-pill"><i class="fas fa-chart-pie" aria-hidden="true"></i> 04 &bull; ANALYTICS &amp; AUDIT LEDGER</span>
+    <span class="dashboard-zone-line" aria-hidden="true"></span>
+</div>
 <!-- ZONE 4A: Visual Analytics (Asset Status Distribution + 6-Month Property Activity Trend) -->
 <div class="dashboard-section-grid">
     <!-- Left Panel: Asset Status Distribution (Segmented Bar + Detailed Legend) -->
