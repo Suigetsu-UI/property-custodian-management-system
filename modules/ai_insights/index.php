@@ -286,7 +286,7 @@ $depPercentClamped = max(0, min(100, (int) round((float) ($depRateVal ?? 0))));
         <span class="pcms-cell-title">
             <?= htmlspecialchars($bookVal !== null ? formatAiCurrency((float) $bookVal) : '—') ?>
             <?php if ($purchaseCostVal !== null && (float) $purchaseCostVal > 0): ?>
-            <small style="font-weight:400;color:#6b7280;">(of <?= htmlspecialchars(formatAiCurrency((float) $purchaseCostVal)) ?>)</small>
+            <small class="ai-purchase-cost-hint">(of <?= htmlspecialchars(formatAiCurrency((float) $purchaseCostVal)) ?>)</small>
             <?php endif; ?>
         </span>
         <?php if ($depRateVal !== null): ?>

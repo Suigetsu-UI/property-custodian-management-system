@@ -118,12 +118,12 @@ include "../../includes/header.php";
     <div class="pcms-cert-control">
         <span>Document Control Number</span>
         <strong><?= htmlspecialchars($signatories['control_number']) ?></strong>
-        <small style="font-size:11px;color:#166534;font-weight:700;">Verified Historical Record &bull; <?= htmlspecialchars($signatories['generated_at']) ?></small>
+        <small class="pcms-cert-verified-badge">Verified Historical Record &bull; <?= htmlspecialchars($signatories['generated_at']) ?></small>
     </div>
 </div>
 
-<details class="pcms-no-print" style="border:1px solid #eadfd6;border-radius:14px;padding:14px 18px;background:#ffffff;">
-    <summary style="cursor:pointer;font-weight:700;color:#3a0a2e;">Customize Official Signatories &amp; Designations Before Printing / Downloading</summary>
+<details class="pcms-no-print pcms-cert-details">
+    <summary class="pcms-cert-summary">Customize Official Signatories &amp; Designations Before Printing / Downloading</summary>
     <form method="GET" action="view_report.php" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end;">
         <input type="hidden" name="report_type" value="<?= htmlspecialchars($type) ?>">
         <input type="hidden" name="generated_by" value="<?= htmlspecialchars($generatedBy) ?>">
@@ -173,8 +173,8 @@ include "../../includes/header.php";
 </table>
 
 <div>
-    <h3 style="margin:0 0 6px;color:#2b1222;">Period Activity</h3>
-    <p style="margin:0 0 12px;color:#5b4b56;font-size:13.5px;">
+    <h3 class="pcms-cert-section-title">Period Activity</h3>
+    <p class="pcms-cert-section-desc">
         <strong><?= htmlspecialchars($periodLabel) ?></strong>
         — every figure and timeline row below comes only from
         <?= htmlspecialchars(implode(', ', getReportEventModules($type))) ?> events dated inside the selected period.
@@ -192,7 +192,7 @@ include "../../includes/header.php";
 
 <?php if ($type === 'Full System Report'): ?>
 <div>
-    <h3 style="margin:0 0 10px;color:#2b1222;">Events by Module</h3>
+    <h3 class="pcms-cert-section-title">Events by Module</h3>
     <table class="asset-table">
     <?php foreach ($history['module_totals'] as $module => $count): ?>
     <tr><th><?= htmlspecialchars($module) ?></th><td><strong><?= (int) $count ?></strong></td></tr>
@@ -205,7 +205,7 @@ include "../../includes/header.php";
 <?php endif; ?>
 
 <div>
-    <h3 style="margin:0 0 10px;color:#2b1222;">Events by Type</h3>
+    <h3 class="pcms-cert-section-title">Events by Type</h3>
     <table class="asset-table">
     <?php foreach ($history['event_type_totals'] as $eventType => $count): ?>
     <tr><th><?= htmlspecialchars($eventType) ?></th><td><strong><?= (int) $count ?></strong></td></tr>
@@ -217,7 +217,7 @@ include "../../includes/header.php";
 </div>
 
 <div>
-    <h3 style="margin:0 0 10px;color:#2b1222;">Activity Timeline</h3>
+    <h3 class="pcms-cert-section-title">Activity Timeline</h3>
     <div class="pcms-table-scroll">
     <table class="asset-table">
     <thead>
@@ -257,34 +257,34 @@ include "../../includes/header.php";
     </div>
 </div>
 
-<section class="pcms-report-signatories" style="margin-top:8px;padding:22px 24px;border:1px solid #e4d8cb;border-radius:14px;background:#ffffff;page-break-inside:avoid;">
-    <h3 style="margin-top:0;color:#2b1222;">Report Validity &amp; Official Signatories</h3>
-    <p style="font-style:italic;color:#4b5563;font-size:13.5px;margin-bottom:28px;">
+<section class="pcms-report-signatories">
+    <h3 class="pcms-cert-section-title">Report Validity &amp; Official Signatories</h3>
+    <p class="pcms-signatory-validity">
         "<?= htmlspecialchars($signatories['validity_statement']) ?>"
     </p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;text-align:center;">
-        <div style="padding:12px;">
-            <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:800;letter-spacing:0.06em;margin-bottom:36px;">Prepared By</div>
-            <div style="border-top:1.5px solid #2b1222;padding-top:8px;">
-                <strong style="font-size:14.5px;color:#111827;"><?= htmlspecialchars($signatories['prepared_by_name']) ?></strong>
-                <div style="font-size:12.5px;color:#5b4b56;font-weight:600;"><?= htmlspecialchars($signatories['prepared_by_title']) ?></div>
-                <small style="color:#6b7280;">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
+    <div class="pcms-signatory-grid">
+        <div class="pcms-signatory-card">
+            <div class="pcms-signatory-role">Prepared By</div>
+            <div class="pcms-signatory-line">
+                <strong class="pcms-signatory-name"><?= htmlspecialchars($signatories['prepared_by_name']) ?></strong>
+                <div class="pcms-signatory-title"><?= htmlspecialchars($signatories['prepared_by_title']) ?></div>
+                <small class="pcms-signatory-date">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
             </div>
         </div>
-        <div style="padding:12px;">
-            <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:800;letter-spacing:0.06em;margin-bottom:36px;">Verified &amp; Checked By</div>
-            <div style="border-top:1.5px solid #2b1222;padding-top:8px;">
-                <strong style="font-size:14.5px;color:#111827;"><?= htmlspecialchars($signatories['verified_by_name']) ?></strong>
-                <div style="font-size:12.5px;color:#5b4b56;font-weight:600;"><?= htmlspecialchars($signatories['verified_by_title']) ?></div>
-                <small style="color:#6b7280;">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
+        <div class="pcms-signatory-card">
+            <div class="pcms-signatory-role">Verified &amp; Checked By</div>
+            <div class="pcms-signatory-line">
+                <strong class="pcms-signatory-name"><?= htmlspecialchars($signatories['verified_by_name']) ?></strong>
+                <div class="pcms-signatory-title"><?= htmlspecialchars($signatories['verified_by_title']) ?></div>
+                <small class="pcms-signatory-date">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
             </div>
         </div>
-        <div style="padding:12px;">
-            <div style="font-size:11px;text-transform:uppercase;color:#6b7280;font-weight:800;letter-spacing:0.06em;margin-bottom:36px;">Approved By</div>
-            <div style="border-top:1.5px solid #2b1222;padding-top:8px;">
-                <strong style="font-size:14.5px;color:#111827;"><?= htmlspecialchars($signatories['approved_by_name']) ?></strong>
-                <div style="font-size:12.5px;color:#5b4b56;font-weight:600;"><?= htmlspecialchars($signatories['approved_by_title']) ?></div>
-                <small style="color:#6b7280;">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
+        <div class="pcms-signatory-card">
+            <div class="pcms-signatory-role">Approved By</div>
+            <div class="pcms-signatory-line">
+                <strong class="pcms-signatory-name"><?= htmlspecialchars($signatories['approved_by_name']) ?></strong>
+                <div class="pcms-signatory-title"><?= htmlspecialchars($signatories['approved_by_title']) ?></div>
+                <small class="pcms-signatory-date">Date Signed: <?= htmlspecialchars($signatories['date_signed']) ?></small>
             </div>
         </div>
     </div>

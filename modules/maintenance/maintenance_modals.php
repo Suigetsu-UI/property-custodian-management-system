@@ -28,7 +28,7 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
     <div class="form-row"><label for="maintenanceType">Maintenance Type</label><select id="maintenanceType" name="maintenance_type" required><?php foreach ($maintenanceTypes as $value): ?><option value="<?= htmlspecialchars($value) ?>"><?= htmlspecialchars($value) ?></option><?php endforeach; ?></select></div>
     <div class="form-row"><label for="maintenanceFrequency">Schedule Frequency</label><select id="maintenanceFrequency" name="frequency" required><?php foreach ($maintenanceFrequencies as $freq): ?><option value="<?= htmlspecialchars($freq) ?>" <?= $freq === 'Quarterly' ? 'selected' : '' ?>><?= htmlspecialchars($freq) ?></option><?php endforeach; ?></select></div>
     <div class="form-row"><label for="maintenanceDate">Scheduled Date</label><input type="date" id="maintenanceDate" name="scheduled_date" required></div>
-    <div class="form-row"><label for="maintenanceNextDueDate">Next Preventive Due Date</label><input type="date" id="maintenanceNextDueDate" name="next_due_date"><small style="color:#4b5563;">Auto-calculated for Preventive schedules (+1m / +3m / +6m / +1y).</small></div>
+    <div class="form-row"><label for="maintenanceNextDueDate">Next Preventive Due Date</label><input type="date" id="maintenanceNextDueDate" name="next_due_date"><small class="pcms-form-hint">Auto-calculated for Preventive schedules (+1m / +3m / +6m / +1y).</small></div>
     <div class="form-row">
         <label for="maintenanceTechnician">Assigned Technician / Personnel</label>
         <div class="pcms-preset-bar" style="margin-bottom:6px;">
@@ -120,7 +120,7 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
         <div><dt>Current Status</dt><dd id="deleteMaintenanceStatusText">—</dd></div>
         <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="deleteMaintenanceAssetText">—</dd></div>
     </dl>
-    <div id="deleteMaintenancePolicyNotice" style="padding:12px;border-radius:6px;background:#f8fafc;border-left:4px solid #2563eb;font-size:0.9rem;">
+    <div id="deleteMaintenancePolicyNotice" class="pcms-delete-policy-box">
         <strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> maintenance entries that have not started may be deleted. <em>In Progress</em> or <em>Completed</em> maintenance records are protected as part of the Asset's official maintenance history.
     </div>
 </div>

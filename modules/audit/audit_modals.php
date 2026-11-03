@@ -125,7 +125,7 @@ $auditStatuses = ['Scheduled', 'Ongoing', 'Completed'];
         <div><dt>Current Status</dt><dd id="deleteAuditStatusText">—</dd></div>
         <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="deleteAuditAssetText">—</dd></div>
     </dl>
-    <div id="deleteAuditPolicyNotice" style="padding:12px;border-radius:6px;background:#f8fafc;border-left:4px solid #2563eb;font-size:0.9rem;">
+    <div id="deleteAuditPolicyNotice" class="pcms-delete-policy-box">
         <strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> audits that have not started may be deleted. <em>Ongoing</em> or <em>Completed</em> audit records serve as official physical verification evidence and cannot be deleted.
     </div>
 </div>

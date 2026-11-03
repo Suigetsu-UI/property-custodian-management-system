@@ -5052,6 +5052,125 @@ body.pcms-modal-open {
 }
 
 
+/* Semantic Classes for Reports & Signatories */
+.pcms-cert-details {
+    border: 1px solid #eadfd6;
+    border-radius: 14px;
+    padding: 14px 18px;
+    background: #ffffff;
+    margin-bottom: 16px;
+}
+
+.pcms-cert-summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #3a0a2e;
+}
+
+.pcms-cert-section-title {
+    margin: 0 0 10px;
+    color: #2b1222;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.pcms-cert-section-desc {
+    margin: 0 0 12px;
+    color: #5b4b56;
+    font-size: 13.5px;
+}
+
+.pcms-cert-verified-badge {
+    font-size: 11px;
+    color: #166534;
+    font-weight: 700;
+}
+
+.pcms-report-signatories {
+    margin-top: 8px;
+    padding: 22px 24px;
+    border: 1px solid #e4d8cb;
+    border-radius: 14px;
+    background: #ffffff;
+    page-break-inside: avoid;
+}
+
+.pcms-signatory-validity {
+    font-style: italic;
+    color: #4b5563;
+    font-size: 13.5px;
+    margin-bottom: 28px;
+}
+
+.pcms-signatory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    text-align: center;
+}
+
+.pcms-signatory-card {
+    padding: 12px;
+}
+
+.pcms-signatory-role {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #6b7280;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    margin-bottom: 36px;
+}
+
+.pcms-signatory-line {
+    border-top: 1.5px solid #2b1222;
+    padding-top: 8px;
+}
+
+.pcms-signatory-name {
+    display: block;
+    font-size: 14.5px;
+    color: #111827;
+    font-weight: 800;
+}
+
+.pcms-signatory-title {
+    font-size: 12.5px;
+    color: #5b4b56;
+    font-weight: 600;
+}
+
+.pcms-signatory-date {
+    display: block;
+    font-size: 11.5px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+/* Institutional Delete Policy Boxes */
+.pcms-delete-policy-box {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    color: #1e3a8a;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.pcms-form-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #4b5563;
+}
+
+.ai-purchase-cost-hint {
+    font-weight: 400;
+    color: #6b7280;
+}
+
 /* ==========================================================================
    FULL-SYSTEM DARK MODE (html[data-theme="dark"]) & HIGH-CONTRAST THEME TOGGLE
    ========================================================================== */
@@ -5127,16 +5246,24 @@ body.pcms-modal-open {
     }
 }
 
-/* Dark Mode Tokens & Overrides */
+/* ==========================================================================
+   DARK MODE ROOT TOKENS & COLOR CONTRAST RULES
+   ========================================================================== */
 html[data-theme="dark"] {
-    --bg: #0b0e14;
-    --bg-content: #0f131c;
-    --card-bg: #151b26;
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --bg-content: #0f1520;
+    --card-bg: #151d2a;
     --text: #f1f5f9;
     --text-secondary: #cbd5e1;
     --muted: #94a3b8;
-    --borders: #263147;
-    --borders-soft: #2a364f;
+    --text-muted: #94a3b8;
+    --borders: #263349;
+    --borders-soft: #1e293b;
+    --accent-maroon: #f472b6;
+    --accent-primary: #c084fc;
+    --accent-pink: #f472b6;
+    --accent-pink-soft: rgba(244, 114, 182, 0.2);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.5);
     --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.6);
@@ -5145,7 +5272,7 @@ html[data-theme="dark"] {
 html[data-theme="dark"] body,
 html[data-theme="dark"] .main-content,
 html[data-theme="dark"] .layout {
-    background: #0b0e14 !important;
+    background: #0b0f17 !important;
     color: #f1f5f9 !important;
 }
 
@@ -5207,7 +5334,7 @@ html[data-theme="dark"] .header-profile-pill .user-info-role {
     color: #94a3b8 !important;
 }
 
-/* Theme Toggle Button Style (Dark Mode - high-contrast slate & neon sky) */
+/* Theme Toggle Button Style in Dark Mode */
 html[data-theme="dark"] .pcms-theme-toggle {
     background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
     border-color: #38bdf8 !important;
@@ -5249,8 +5376,8 @@ html[data-theme="dark"] .asset-form,
 html[data-theme="dark"] .modal-content,
 html[data-theme="dark"] .pcms-fallback-card,
 html[data-theme="dark"] .pcms-module-kpi {
-    background: #151b26 !important;
-    border-color: #2a364f !important;
+    background: #151d2a !important;
+    border-color: #263349 !important;
     color: #f1f5f9 !important;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
 }
@@ -5259,8 +5386,8 @@ html[data-theme="dark"] .pcms-modal-header,
 html[data-theme="dark"] .lifecycle-settings-card-header,
 html[data-theme="dark"] .account-security-card-header,
 html[data-theme="dark"] .pcms-modal-footer {
-    background: #1c2433 !important;
-    border-color: #2a364f !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
     color: #f8fafc !important;
 }
 
@@ -5271,8 +5398,8 @@ html[data-theme="dark"] .lifecycle-settings-card-header p {
 
 /* Recessed Sub-Cards & Preset Bars in Dark Mode */
 html[data-theme="dark"] .pcms-preset-bar {
-    background: #1c2433 !important;
-    border-color: #2e3b52 !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
 }
 
 html[data-theme="dark"] .pcms-preset-label {
@@ -5281,19 +5408,19 @@ html[data-theme="dark"] .pcms-preset-label {
 
 html[data-theme="dark"] .pcms-preset-chip {
     background: #131924 !important;
-    border-color: #2e3b52 !important;
+    border-color: #263349 !important;
     color: #cbd5e1 !important;
 }
 
 html[data-theme="dark"] .pcms-preset-chip:hover {
-    background: #273449 !important;
+    background: #27354f !important;
     border-color: #f472b6 !important;
     color: #ffffff !important;
 }
 
 html[data-theme="dark"] .pcms-detail-section {
-    background: #1c2433 !important;
-    border-color: #2e3b52 !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
 }
 
 html[data-theme="dark"] .pcms-detail-grid > div {
@@ -5309,26 +5436,34 @@ html[data-theme="dark"] .pcms-detail-grid dd {
     color: #f8fafc !important;
 }
 
-/* Tables, Rows & Headers in Dark Mode */
+/* Tables, Rows & Headers in Dark Mode (NO HOVER FLASH) */
 html[data-theme="dark"] .asset-table,
 html[data-theme="dark"] .asset-table td {
-    background: #151b26 !important;
-    border-color: #263147 !important;
+    background: #151d2a !important;
+    border-color: #263349 !important;
     color: #cbd5e1 !important;
 }
 
 html[data-theme="dark"] .asset-table thead th {
-    background: #1c2433 !important;
-    border-color: #2a364f !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
     color: #f8fafc !important;
 }
 
+html[data-theme="dark"] .main-content > .asset-table th {
+    background: #1c2637 !important;
+    border-color: #263349 !important;
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .asset-table tbody tr:hover,
 html[data-theme="dark"] .asset-table tbody tr:hover td {
-    background: #1c2536 !important;
+    background: #1c2638 !important;
+    color: #f1f5f9 !important;
 }
 
 html[data-theme="dark"] .pcms-id-pill {
-    background: #1c2433 !important;
+    background: #1c2637 !important;
     border-color: #3b82f6 !important;
     color: #93c5fd !important;
 }
@@ -5347,17 +5482,49 @@ html[data-theme="dark"] input[type="number"],
 html[data-theme="dark"] input[type="password"],
 html[data-theme="dark"] input[type="email"],
 html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .pcms-filter-field input,
+html[data-theme="dark"] .pcms-filter-field select {
     background: #131924 !important;
-    border-color: #2e3b52 !important;
+    border-color: #263349 !important;
     color: #f1f5f9 !important;
 }
 
 html[data-theme="dark"] input:focus,
 html[data-theme="dark"] select:focus,
-html[data-theme="dark"] textarea:focus {
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] .pcms-filter-field input:focus,
+html[data-theme="dark"] .pcms-filter-field select:focus {
+    background: #172030 !important;
     border-color: #e879f9 !important;
     box-shadow: 0 0 0 3px rgba(232, 121, 249, 0.25) !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #64748b !important;
+}
+
+html[data-theme="dark"] select option {
+    background: #131924 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .pcms-typeahead-list {
+    background: #151d2a !important;
+    border-color: #263349 !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6) !important;
+}
+
+html[data-theme="dark"] .pcms-typeahead-option {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-typeahead-option:hover,
+html[data-theme="dark"] .pcms-typeahead-option.is-active,
+html[data-theme="dark"] .pcms-typeahead-option[aria-selected="true"] {
+    background: #2a1532 !important;
+    color: #f472b6 !important;
 }
 
 html[data-theme="dark"] .pcms-filter-field label,
@@ -5367,6 +5534,7 @@ html[data-theme="dark"] label {
 
 html[data-theme="dark"] .pcms-cell-title,
 html[data-theme="dark"] .pcms-module-hero-copy h2,
+html[data-theme="dark"] .pcms-module-kpi-value,
 html[data-theme="dark"] h1,
 html[data-theme="dark"] h2,
 html[data-theme="dark"] h3 {
@@ -5374,27 +5542,38 @@ html[data-theme="dark"] h3 {
 }
 
 html[data-theme="dark"] .pcms-cell-meta,
-html[data-theme="dark"] .pcms-module-hero-copy p {
+html[data-theme="dark"] .pcms-module-hero-copy p,
+html[data-theme="dark"] .pcms-module-kpi-label,
+html[data-theme="dark"] .pcms-form-hint,
+html[data-theme="dark"] .ai-purchase-cost-hint {
     color: #94a3b8 !important;
+}
+
+/* Institutional Policy Notices in Dark Mode */
+html[data-theme="dark"] .pcms-delete-policy-box {
+    background: #172033 !important;
+    border: 1px solid #2a3952 !important;
+    border-left: 4px solid #3b82f6 !important;
+    color: #e2e8f0 !important;
 }
 
 /* AI Insights in Dark Mode */
 html[data-theme="dark"] .ai-summary-card {
-    background: #151b26 !important;
-    border-color: #2a364f !important;
+    background: #151d2a !important;
+    border-color: #263349 !important;
     color: #f1f5f9 !important;
 }
 
 html[data-theme="dark"] .ai-portfolio-context > div {
-    background: #1c2433 !important;
-    border-color: #2e3b52 !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
     color: #e2e8f0 !important;
 }
 
 html[data-theme="dark"] .ai-score-overview > div,
 html[data-theme="dark"] .ai-interpretation-grid > div {
-    background: #1c2433 !important;
-    border-color: #2e3b52 !important;
+    background: #1c2637 !important;
+    border-color: #263349 !important;
 }
 
 html[data-theme="dark"] .ai-comparison-bar {
@@ -5403,8 +5582,298 @@ html[data-theme="dark"] .ai-comparison-bar {
     color: #c7d2fe !important;
 }
 
-html[data-theme="dark"] .pcms-pagination .btn-outline {
-    background: #151b26 !important;
-    border-color: #2a364f !important;
+html[data-theme="dark"] .pcms-pagination .btn-outline,
+html[data-theme="dark"] .pcms-filter-actions .btn-outline {
+    background: #1c2637 !important;
+    border-color: #263349 !important;
     color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-pagination .btn-outline:hover,
+html[data-theme="dark"] .pcms-filter-actions .btn-outline:hover {
+    background: #27354f !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+/* All Status Badges in Dark Mode (no more pastel/white clashes) */
+html[data-theme="dark"] .pcms-status-badge[data-status="delivered"],
+html[data-theme="dark"] .pcms-status-badge[data-status="completed"],
+html[data-theme="dark"] .pcms-status-badge[data-status="verified"],
+html[data-theme="dark"] .pcms-status-badge[data-status="active"] {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-status-badge[data-status="assigned"],
+html[data-theme="dark"] .pcms-status-badge[data-status="approved"],
+html[data-theme="dark"] .pcms-status-badge[data-status="ongoing"],
+html[data-theme="dark"] .pcms-status-badge[data-status="in-progress"] {
+    background: rgba(59, 130, 246, 0.18) !important;
+    color: #93c5fd !important;
+    border: 1px solid rgba(59, 130, 246, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-status-badge[data-status="pending"],
+html[data-theme="dark"] .pcms-status-badge[data-status="scheduled"],
+html[data-theme="dark"] .pcms-status-badge[data-status="under-maintenance"],
+html[data-theme="dark"] .pcms-status-badge[data-status="for-investigation"] {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-status-badge[data-status="rejected"],
+html[data-theme="dark"] .pcms-status-badge[data-status="lost"],
+html[data-theme="dark"] .pcms-status-badge[data-status="damaged"],
+html[data-theme="dark"] .pcms-status-badge[data-status="missing"],
+html[data-theme="dark"] .pcms-status-badge[data-status="inactive"] {
+    background: rgba(244, 63, 94, 0.18) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-status-badge[data-status="sold"],
+html[data-theme="dark"] .pcms-status-badge[data-status="cancelled"] {
+    background: rgba(148, 163, 184, 0.16) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+}
+
+/* Condition Badges in Dark Mode */
+html[data-theme="dark"] .pcms-condition-badge,
+html[data-theme="dark"] .condition-badge {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-condition-badge[data-condition="fair"] {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-condition-badge[data-condition="needs-repair"],
+html[data-theme="dark"] .pcms-condition-badge[data-condition="unserviceable"] {
+    background: rgba(244, 63, 94, 0.18) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Lifecycle Badges in Dark Mode */
+html[data-theme="dark"] .pcms-lifecycle-badge,
+html[data-theme="dark"] .lifecycle-badge {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #6ee7b7 !important;
+    border: 1px solid rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="aging"],
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="Aging"] {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fcd34d !important;
+    border: 1px solid rgba(245, 158, 11, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="retirement-review"],
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="Retirement Review"] {
+    background: rgba(244, 63, 94, 0.18) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="useful-life-not-configured"],
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="age-not-recorded"],
+html[data-theme="dark"] .pcms-lifecycle-badge[data-lifecycle="not-configured"] {
+    background: rgba(148, 163, 184, 0.16) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(148, 163, 184, 0.3) !important;
+}
+
+/* Module KPI Icon Tones in Dark Mode */
+html[data-theme="dark"] .pcms-module-kpi[data-tone="emerald"] .pcms-module-kpi-icon {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .pcms-module-kpi[data-tone="blue"] .pcms-module-kpi-icon {
+    background: rgba(59, 130, 246, 0.2) !important;
+    color: #93c5fd !important;
+}
+
+html[data-theme="dark"] .pcms-module-kpi[data-tone="amber"] .pcms-module-kpi-icon {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .pcms-module-kpi[data-tone="rose"] .pcms-module-kpi-icon {
+    background: rgba(244, 63, 94, 0.2) !important;
+    color: #fda4af !important;
+}
+
+html[data-theme="dark"] .pcms-module-kpi[data-tone="plum"] .pcms-module-kpi-icon {
+    background: rgba(192, 132, 252, 0.2) !important;
+    color: #d8b4fe !important;
+}
+
+/* Procurement Workflow Nodes & Progress in Dark Mode */
+html[data-theme="dark"] .pcms-step-node {
+    background: #1e293b !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .pcms-step-node.is-done {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+    border-color: rgba(16, 185, 129, 0.4) !important;
+}
+
+html[data-theme="dark"] .pcms-step-node.is-active {
+    background: rgba(59, 130, 246, 0.2) !important;
+    color: #93c5fd !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+}
+
+html[data-theme="dark"] .pcms-step-node.is-rejected {
+    background: rgba(244, 63, 94, 0.2) !important;
+    color: #fda4af !important;
+    border-color: rgba(244, 63, 94, 0.4) !important;
+}
+
+/* Maintenance Due Badges in Dark Mode */
+html[data-theme="dark"] .pcms-due-badge {
+    background: rgba(244, 114, 182, 0.18) !important;
+    color: #f472b6 !important;
+    border-color: rgba(244, 114, 182, 0.35) !important;
+}
+
+html[data-theme="dark"] .pcms-due-badge--overdue {
+    background: rgba(244, 63, 94, 0.2) !important;
+    color: #fda4af !important;
+    border-color: rgba(244, 63, 94, 0.4) !important;
+}
+
+/* Progress & Depreciation Track in Dark Mode */
+html[data-theme="dark"] .pcms-score-track,
+html[data-theme="dark"] .pcms-depr-bar {
+    background: #1e293b !important;
+}
+
+/* Report Certificate Sheet & Signatories in Dark Mode */
+html[data-theme="dark"] .pcms-certificate-sheet {
+    background: #151d2a !important;
+    border-color: #263349 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark"] .pcms-cert-banner {
+    background: linear-gradient(135deg, #1c2637 0%, #151d2a 100%) !important;
+    border-color: #263349 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-school-eyebrow {
+    color: #f472b6 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-school h2 {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-cert-school p {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-control {
+    background: #131924 !important;
+    border-color: #263349 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-control span {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-control strong {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-cert-details {
+    background: #151d2a !important;
+    border-color: #263349 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-summary {
+    color: #f472b6 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-section-title {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-cert-section-desc {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-cert-verified-badge {
+    color: #4ade80 !important;
+}
+
+html[data-theme="dark"] .pcms-report-signatories {
+    background: #151d2a !important;
+    border-color: #263349 !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-validity {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-role {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-line {
+    border-top: 1.5px solid #38bdf8 !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-name {
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-title {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .pcms-signatory-date {
+    color: #94a3b8 !important;
+}
+
+/* Print View Protection (Always black on white regardless of dark mode) */
+@media print {
+    html[data-theme="dark"],
+    html[data-theme="dark"] body,
+    html[data-theme="dark"] .main-content,
+    html[data-theme="dark"] .pcms-certificate-sheet,
+    html[data-theme="dark"] .pcms-cert-banner,
+    html[data-theme="dark"] .pcms-cert-control,
+    html[data-theme="dark"] .pcms-report-signatories,
+    html[data-theme="dark"] .asset-table,
+    html[data-theme="dark"] .asset-table th,
+    html[data-theme="dark"] .asset-table td {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #cccccc !important;
+        box-shadow: none !important;
+    }
+    html[data-theme="dark"] .pcms-cert-school h2,
+    html[data-theme="dark"] .pcms-cert-section-title,
+    html[data-theme="dark"] .pcms-signatory-name {
+        color: #000000 !important;
+    }
+    html[data-theme="dark"] .pcms-signatory-line {
+        border-top-color: #000000 !important;
+    }
 }
