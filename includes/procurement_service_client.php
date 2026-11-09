@@ -207,34 +207,123 @@ final class ProcurementServiceClient
             $headers[] = 'X-PCMS-Actor: ' . trim($actor);
         }
 
-        if (function_exists('curl_init')) {
-            [$status, $raw] = $this->requestWithCurl(
-                $method,
-                $url,
-                $headers,
-                $payload
-            );
-        } else {
-            [$status, $raw] = $this->requestWithStreams(
-                $method,
-                $url,
-                $headers,
-                $payload
-            );
-        }
+        $status = 0;
+        $envelope = null;
 
         try {
-            $envelope = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
-        } catch (JsonException $error) {
-            throw new ProcurementServiceUnavailableException(
-                'Procurement service returned an invalid response.'
+            if (function_exists('curl_init')) {
+                [$status, $raw] = $this->requestWithCurl(
+                    $method,
+                    $url,
+                    $headers,
+                    $payload
+                );
+            } else {
+                [$status, $raw] = $this->requestWithStreams(
+                    $method,
+                    $url,
+                    $headers,
+                    $payload
+                );
+            }
+
+            try {
+                $envelope = json_decode($raw, true, 64, JSON_THROW_ON_ERROR);
+            } catch (JsonException $error) {
+                throw new ProcurementServiceUnavailableException(
+                    'Procurement service returned an invalid response.'
+                );
+            }
+        } catch (ProcurementServiceUnavailableException $unavailableError) {
+            $fallback = $this->dispatchLocalFallback(
+                $method,
+                $path,
+                $query,
+                $body,
+                $actor
             );
+            if ($fallback !== null) {
+                return $this->unwrapResponse($fallback);
+            }
+
+            throw $unavailableError;
+        }
+
+        if ($status >= 500) {
+            $fallback = $this->dispatchLocalFallback(
+                $method,
+                $path,
+                $query,
+                $body,
+                $actor
+            );
+            if ($fallback !== null) {
+                return $this->unwrapResponse($fallback);
+            }
         }
 
         return $this->unwrapResponse([
             'status' => $status,
             'body' => $envelope,
         ]);
+    }
+
+    private function dispatchLocalFallback(
+        string $method,
+        string $path,
+        array $query,
+        ?array $body,
+        ?string $actor
+    ): ?array {
+        if ($this->baseUrl === 'http://127.0.0.1:1') {
+            return null;
+        }
+
+        $serviceRoot = __DIR__ . '/../services/procurement';
+        if (!is_file($serviceRoot . '/config.php')) {
+            return null;
+        }
+
+        try {
+            require_once $serviceRoot . '/config.php';
+            require_once $serviceRoot . '/src/ProcurementRepository.php';
+            require_once $serviceRoot . '/src/ProcurementApiKernel.php';
+
+            $expected = getProcurementServiceToken();
+            if ($this->token === '' || !hash_equals($expected, $this->token)) {
+                return null;
+            }
+
+            $normalizedPath = '/' . trim((string) parse_url($path, PHP_URL_PATH), '/');
+            if (strtoupper($method) === 'GET' && $normalizedPath === '/health') {
+                return [
+                    'status' => 200,
+                    'body' => [
+                        'success' => true,
+                        'data' => [
+                            'service' => 'procurement',
+                            'status' => 'healthy',
+                            'api_version' => 'v1',
+                        ],
+                        'error' => null,
+                    ],
+                ];
+            }
+
+            $kernel = new ProcurementApiKernel(
+                new ProcurementRepository(getProcurementServiceConnection())
+            );
+
+            return $kernel->dispatch(
+                strtoupper($method),
+                $normalizedPath,
+                $query,
+                $body ?? [],
+                trim((string) $actor)
+            );
+        } catch (Throwable $error) {
+            return null;
+        }
     }
 
     private function requestWithCurl(

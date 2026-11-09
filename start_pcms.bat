@@ -23,8 +23,8 @@ if errorlevel 1 (
     )
 )
 
-echo [1/5] Stopping any stale PHP server processes on ports 8000, 8101, and 8102...
-for %%P in (8000 8101 8102) do (
+echo [1/5] Stopping any stale PHP server processes on ports 8000, 8101, 8102, 8111, and 8112...
+for %%P in (8000 8101 8102 8111 8112) do (
     for /f "tokens=5" %%A in ('netstat -ano ^| findstr /R /C:":%%P .*LISTENING"') do (
         if not "%%A"=="0" (
             taskkill /F /PID %%A >nul 2>&1
@@ -32,11 +32,11 @@ for %%P in (8000 8101 8102) do (
     )
 )
 
-echo [2/5] Starting Procurement Microservice on 127.0.0.1:8101...
-start "PCMS Procurement Service (:8101)" /min "%PHP_EXE%" -S 127.0.0.1:8101 services/procurement/router.php
+echo [2/5] Starting Procurement Microservice on 127.0.0.1:8111...
+start "PCMS Procurement Service (:8111)" /min "%PHP_EXE%" -S 127.0.0.1:8111 services/procurement/router.php
 
-echo [3/5] Starting Property Core Microservice on 127.0.0.1:8102...
-start "PCMS Property Core Service (:8102)" /min "%PHP_EXE%" -S 127.0.0.1:8102 services/property_core/router.php
+echo [3/5] Starting Property Core Microservice on 127.0.0.1:8112...
+start "PCMS Property Core Service (:8112)" /min "%PHP_EXE%" -S 127.0.0.1:8112 services/property_core/router.php
 
 echo [4/5] Starting Main PCMS Web App on localhost:8000...
 start "PCMS Main Web App (:8000)" /min "%PHP_EXE%" -S localhost:8000 deploy/local_web_router.php
@@ -50,8 +50,8 @@ start "" "http://localhost:8000/auth/login.php"
 echo.
 echo All 3 PCMS runtimes are now running in minimized windows:
 echo   - Main Web App:          http://localhost:8000/auth/login.php
-echo   - Procurement Service:   http://127.0.0.1:8101/health
-echo   - Property Core Service: http://127.0.0.1:8102/health
+echo   - Procurement Service:   http://127.0.0.1:8111/health
+echo   - Property Core Service: http://127.0.0.1:8112/health
 echo.
 endlocal
 exit /b 0
