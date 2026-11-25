@@ -2089,9 +2089,10 @@ body.pcms-modal-open {
     #auditTable td:nth-child(6)::before { content: "Result"; }
     #auditTable td:nth-child(7)::before { content: "Actions"; }
 
-    #reportTable td:nth-child(1)::before { content: "Report Type"; }
-    #reportTable td:nth-child(2)::before { content: "Description"; }
-    #reportTable td:nth-child(3)::before { content: "Actions"; }
+    #reportTable td:nth-child(1)::before { content: "Code"; }
+    #reportTable td:nth-child(2)::before { content: "Report Type & Scope"; }
+    #reportTable td:nth-child(3)::before { content: "Description"; }
+    #reportTable td:nth-child(4)::before { content: "Actions"; }
 
     #userTable td:nth-child(1)::before { content: "Employee ID"; }
     #userTable td:nth-child(2)::before { content: "Full Name"; }
@@ -4044,6 +4045,7 @@ body.pcms-modal-open {
 .ai-coverage-badge {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
     white-space: nowrap;
     padding: 4px 10px;
@@ -4051,6 +4053,7 @@ body.pcms-modal-open {
     font-weight: 600;
     border-radius: 999px;
     line-height: 1.2;
+    text-align: center;
 }
 
 .pcms-condition-badge {
@@ -5849,6 +5852,206 @@ html[data-theme="dark"] .pcms-signatory-title {
 
 html[data-theme="dark"] .pcms-signatory-date {
     color: #94a3b8 !important;
+}
+
+/* ==========================================================================
+   TABLE COLUMN ALIGNMENT & FIXED-SLOT ACTION GRID
+   ========================================================================== */
+
+/* 1. Consistent Left Alignment & Uniform Padding Across All Module Tables */
+.asset-table thead th,
+.asset-table td,
+.asset-table thead th:last-child,
+.asset-table td:last-child,
+.actions-cell,
+#assetTable thead th:nth-child(5),
+#assetTable td.asset-status {
+    text-align: left !important;
+    vertical-align: middle !important;
+}
+
+.asset-table thead th,
+.asset-table td {
+    padding: 12px 14px;
+}
+
+.asset-table td.pcms-empty-cell,
+.asset-table td.ai-empty-state {
+    text-align: center !important;
+}
+
+.action-buttons {
+    justify-content: flex-start;
+}
+
+/* 2. Fixed-Slot CSS Grids for .pcms-action-bar (Desktop > 600px) */
+.pcms-action-bar {
+    display: inline-grid !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: 6px !important;
+}
+
+.pcms-action-bar > .pcms-inline-action {
+    display: flex !important;
+    width: 100% !important;
+    margin: 0 !important;
+}
+
+.pcms-action-bar .btn,
+.pcms-action-bar button,
+.pcms-action-bar .pcms-action-lock,
+.pcms-action-bar .pcms-action-placeholder {
+    width: 100% !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    white-space: nowrap !important;
+}
+
+.pcms-action-placeholder {
+    border-radius: 7px;
+    border: 1px dashed var(--borders);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.55;
+    user-select: none;
+}
+
+/* Per-Table Exact Vertical Action Column Tracks */
+#assetTable .pcms-action-bar {
+    grid-template-columns: 68px 64px 112px 104px 76px;
+}
+
+#inventoryTable .pcms-action-bar {
+    grid-template-columns: 68px 64px 96px 76px;
+}
+
+#procurementTable .pcms-action-bar {
+    grid-template-columns: 68px 64px 76px;
+}
+
+#maintenanceTable .pcms-action-bar {
+    grid-template-columns: 68px 64px 76px;
+}
+
+#auditTable .pcms-action-bar {
+    grid-template-columns: 68px 64px 76px;
+}
+
+#aiInsightTable .pcms-action-bar {
+    grid-template-columns: 136px 86px;
+}
+
+#reportTable .pcms-action-bar {
+    grid-template-columns: 74px 102px;
+}
+
+#dispositionTable .pcms-action-bar {
+    grid-template-columns: 112px;
+}
+
+#userTable .pcms-action-bar {
+    grid-template-columns: 108px minmax(112px, auto);
+}
+
+#userTable .user-mfa-self-notice {
+    margin-top: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 11.5px;
+    line-height: 1.2;
+}
+
+/* 3. Clean Truncation & Column Width Discipline */
+.pcms-truncate {
+    display: block;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.asset-table .pcms-cell-title:not(.pcms-truncate) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: break-word;
+    line-height: 1.35;
+}
+
+.asset-table .pcms-cell-meta {
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+#auditTable .pcms-audit-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 280px;
+}
+
+.pcms-id-pill {
+    min-width: 96px;
+    justify-content: center;
+}
+
+.pcms-status-badge,
+.pcms-condition-badge {
+    min-width: 92px;
+    justify-content: center;
+}
+
+/* 4. Dark Mode Support for Fixed-Slot Action Elements */
+html[data-theme="dark"] .pcms-action-placeholder {
+    border-color: #334155;
+    color: #64748b;
+}
+
+html[data-theme="dark"] .pcms-action-lock {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+/* 5. Mobile Card Layout Preservation (<= 600px) */
+@media (max-width: 600px) {
+    .pcms-table-scroll .pcms-mobile-card-table,
+    .pcms-mobile-card-table {
+        min-width: 0;
+    }
+
+    .pcms-mobile-card-table td:last-child,
+    .pcms-mobile-card-table .actions-cell {
+        width: auto;
+    }
+
+    .pcms-action-bar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .pcms-action-bar > *,
+    .pcms-action-bar .btn,
+    .pcms-action-bar button,
+    .pcms-action-bar .pcms-action-lock,
+    .pcms-action-bar .pcms-action-placeholder {
+        width: auto !important;
+    }
+
+    .pcms-truncate {
+        max-width: 100%;
+    }
 }
 
 /* Print View Protection (Always black on white regardless of dark mode) */

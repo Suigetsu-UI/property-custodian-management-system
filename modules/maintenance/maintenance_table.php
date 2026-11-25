@@ -159,7 +159,10 @@ $deleteConfirmMsg = sprintf(
     <?php endif; ?>
 </td>
 
-<td class="pcms-nowrap"><?= htmlspecialchars($techLabel !== '' ? $techLabel : 'Unassigned') ?></td>
+<td>
+    <?php $techDisplay = $techLabel !== '' ? $techLabel : 'Unassigned'; ?>
+    <span class="pcms-truncate" title="<?= htmlspecialchars($techDisplay) ?>"><?= htmlspecialchars($techDisplay) ?></span>
+</td>
 
 <td class="pcms-nowrap">
     <span class="pcms-status-badge" data-status="<?= htmlspecialchars(strtolower(str_replace(' ', '-', (string) ($item['status'] ?? 'Scheduled')))) ?>">

@@ -92,9 +92,7 @@ $deleteConfirmMsg = sprintf(
         </span>
     </td>
     <td class="asset-status pcms-nowrap">
-        <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
-            <?= htmlspecialchars($status) ?>
-        </span>
+        <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>"><?= htmlspecialchars($status) ?></span>
     </td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">
@@ -107,6 +105,8 @@ $deleteConfirmMsg = sprintf(
                 <i class="fas fa-pen" aria-hidden="true"></i>
                 <span>Edit</span>
             </a>
+            <?php else: ?>
+            <span class="pcms-action-placeholder" aria-hidden="true">—</span>
             <?php endif; ?>
 
             <?php if ($status === 'Sold'): ?>

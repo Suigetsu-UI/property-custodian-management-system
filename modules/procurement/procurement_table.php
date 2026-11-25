@@ -129,8 +129,9 @@ $deleteConfirmMsg = sprintf(
             <strong><?= (int) $item['quantity'] ?></strong>&nbsp;<?= htmlspecialchars($unitLabel) ?>
         </span>
     </td>
-    <td class="pcms-nowrap">
-        <span class="pcms-cell-title"><?= htmlspecialchars($item['supplier']) ?></span>
+    <td>
+        <?php $supplierText = trim((string) ($item['supplier'] ?? '')) ?: '—'; ?>
+        <span class="pcms-cell-title pcms-truncate" title="<?= htmlspecialchars($supplierText) ?>"><?= htmlspecialchars($supplierText) ?></span>
         <span class="pcms-cell-meta"><?= htmlspecialchars(trim((string) ($item['request_date'] ?? '')) ?: '—') ?></span>
     </td>
     <td class="pcms-nowrap">

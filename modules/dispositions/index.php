@@ -180,7 +180,12 @@ include __DIR__ . '/../../includes/header.php';
                 <span class="pcms-cell-title"><?= htmlspecialchars((string) ($record['requested_at'] ?? '')) ?></span>
                 <span class="pcms-cell-meta"><?= htmlspecialchars((string) ($record['requested_by'] ?? '')) ?></span>
             </td>
-            <td><?= htmlspecialchars((string) ($record['institutional_approval_reference'] ?? '—')) ?></td>
+            <td>
+                <?php $approvalRef = trim((string) ($record['institutional_approval_reference'] ?? '')); ?>
+                <div class="pcms-cell-clamp" title="<?= htmlspecialchars($approvalRef !== '' ? $approvalRef : 'No approval reference recorded') ?>">
+                    <?= htmlspecialchars($approvalRef !== '' ? $approvalRef : '—') ?>
+                </div>
+            </td>
             <td class="actions-cell">
                 <div class="action-buttons pcms-action-bar">
                     <a class="btn btn-primary" href="review.php?asset_id=<?= rawurlencode((string) ($record['asset_business_id'] ?? '')) ?>">

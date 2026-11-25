@@ -284,13 +284,21 @@ include __DIR__ . '/../../includes/header.php';
                 <?php foreach ($configuredCategories as $row): ?>
                     <?php
                     $totalMonths = (int) ($row['useful_life_months'] ?? 0);
+                    $remarksText = trim((string) ($row['remarks'] ?? ''));
                     ?>
                     <tr>
                         <td><strong><?= htmlspecialchars((string) ($row['category'] ?? '')) ?></strong></td>
-                        <td><strong><?= htmlspecialchars($formatLifecycleDuration($totalMonths)) ?></strong><br><small><?= $totalMonths ?> months total</small></td>
-                        <td><?= htmlspecialchars((string) ($row['remarks'] ?? '—')) ?></td>
-                        <td><?= htmlspecialchars((string) ($row['updated_by'] ?? '—')) ?></td>
-                        <td><?= htmlspecialchars($formatLifecycleDate($row['updated_at'] ?? null)) ?></td>
+                        <td class="pcms-nowrap">
+                            <span class="pcms-cell-title"><?= htmlspecialchars($formatLifecycleDuration($totalMonths)) ?></span>
+                            <span class="pcms-cell-meta"><?= $totalMonths ?> months total</span>
+                        </td>
+                        <td>
+                            <div class="pcms-cell-clamp pcms-cell-clamp--wide" title="<?= htmlspecialchars($remarksText !== '' ? $remarksText : 'No policy notes recorded') ?>">
+                                <?= htmlspecialchars($remarksText !== '' ? $remarksText : '—') ?>
+                            </div>
+                        </td>
+                        <td class="pcms-nowrap"><?= htmlspecialchars((string) ($row['updated_by'] ?? '—')) ?></td>
+                        <td class="pcms-nowrap"><?= htmlspecialchars($formatLifecycleDate($row['updated_at'] ?? null)) ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if ($configuredCategories === []): ?>
