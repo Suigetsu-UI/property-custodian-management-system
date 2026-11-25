@@ -75,6 +75,6 @@
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+        <a href="index.php" class="pcms-filter-reset">Reset</a>
     </div>
 </form>

@@ -1597,3 +1597,73 @@ html[data-theme="dark"] .dashboard-count-badge {
     border-color: #3b82f6 !important;
     color: #93c5fd !important;
 }
+
+/* ==========================================================================
+   PHASE 1 SAAS REDESIGN: SLIM DASHBOARD HERO & ABOVE-THE-FOLD DENSITY
+   ========================================================================== */
+.dashboard-page {
+    gap: 16px;
+}
+
+.dashboard-hero {
+    border-radius: 16px;
+    padding: 18px 24px;
+    gap: 18px;
+    box-shadow: 0 10px 26px rgba(43, 18, 34, 0.16);
+}
+
+.dashboard-hero h1 {
+    font-size: 22px !important;
+    line-height: 1.2;
+    margin: 0 0 4px !important;
+}
+
+.dashboard-hero-subtitle {
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.dashboard-hero-btn {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+}
+
+.dashboard-pipeline-section {
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+
+.dashboard-pipeline-header {
+    margin-bottom: 10px;
+}
+
+.dashboard-pipeline-step {
+    padding: 10px 12px;
+    border-radius: 12px;
+}
+
+.dashboard-pipeline-step-num {
+    margin-bottom: 5px;
+}
+
+.dashboard-pipeline-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.dashboard-kpi-grid {
+    gap: 12px;
+}
+
+.dashboard-kpi {
+    padding: 14px 16px;
+    border-radius: 14px;
+}
+
+.dashboard-zone-divider {
+    margin: 2px 0 -4px;
+}

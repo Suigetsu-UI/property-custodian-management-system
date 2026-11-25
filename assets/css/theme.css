@@ -6,8 +6,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --sidebar-width: 288px;
-    --header-height: 72px;
+    --sidebar-width: 236px;
+    --header-height: 56px;
     --sidebar-transition: 0.24s ease;
     --sidebar-bg: #121212;
     --sidebar-bg-bottom: #0e0e0e;
@@ -5925,39 +5925,39 @@ html[data-theme="dark"] .pcms-signatory-date {
 
 /* Per-Table Exact Vertical Action Column Tracks */
 #assetTable .pcms-action-bar {
-    grid-template-columns: 68px 64px 112px 104px 76px;
+    grid-template-columns: 62px 30px 92px 30px 30px;
 }
 
 #inventoryTable .pcms-action-bar {
-    grid-template-columns: 68px 64px 96px 76px;
+    grid-template-columns: 62px 30px 30px 30px;
 }
 
 #procurementTable .pcms-action-bar {
-    grid-template-columns: 68px 64px 76px;
+    grid-template-columns: 62px 30px 30px;
 }
 
 #maintenanceTable .pcms-action-bar {
-    grid-template-columns: 68px 64px 76px;
+    grid-template-columns: 62px 30px 30px;
 }
 
 #auditTable .pcms-action-bar {
-    grid-template-columns: 68px 64px 76px;
+    grid-template-columns: 62px 30px 30px;
 }
 
 #aiInsightTable .pcms-action-bar {
-    grid-template-columns: 136px 86px;
+    grid-template-columns: 86px 76px;
 }
 
 #reportTable .pcms-action-bar {
-    grid-template-columns: 74px 102px;
+    grid-template-columns: 62px 30px;
 }
 
 #dispositionTable .pcms-action-bar {
-    grid-template-columns: 112px;
+    grid-template-columns: 96px;
 }
 
 #userTable .pcms-action-bar {
-    grid-template-columns: 108px minmax(112px, auto);
+    grid-template-columns: 92px minmax(92px, auto);
 }
 
 #userTable .user-mfa-self-notice {
@@ -6052,6 +6052,558 @@ html[data-theme="dark"] .pcms-action-lock {
     .pcms-truncate {
         max-width: 100%;
     }
+}
+
+/* ==========================================================================
+   PHASE 1 SAAS UI REDESIGN: COMPACT SIDEBAR, MINIMAL HEADER, SLIM HERO,
+   UNIFORM KPI CARDS, SINGLE-ROW FILTERS & ZERO-OVERFLOW CALM TABLES
+   ========================================================================== */
+
+/* 1. Compact, All-Modules-Visible Sidebar */
+.sidebar-inner {
+    padding: 12px 12px 14px;
+}
+
+.sidebar-brand {
+    padding: 4px 6px 10px;
+    margin-bottom: 6px;
+    gap: 10px;
+}
+
+.sidebar-logo {
+    width: 36px;
+    height: 36px;
+}
+
+.sidebar-brand-text h2 {
+    font-size: 14px !important;
+    line-height: 1.2;
+}
+
+.sidebar-brand-sub {
+    font-size: 10px;
+    margin-top: 1px;
+}
+
+.sidebar-nav-section {
+    padding: 10px 10px 4px;
+    font-size: 10px;
+    margin-bottom: 0 !important;
+}
+
+.sidebar nav a {
+    padding: 7px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+    gap: 10px;
+    margin-bottom: 2px;
+}
+
+.sidebar nav a i {
+    width: 17px;
+    font-size: 13.5px;
+}
+
+.sidebar-account-footer {
+    padding-top: 10px;
+    gap: 0;
+}
+
+.sidebar-logout-btn {
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+}
+
+@media (min-width: 1025px) {
+    .sidebar-close {
+        display: none !important;
+    }
+}
+
+/* 2. Minimal Top Header & Reclaimed Main Content Padding */
+.top-header {
+    height: var(--header-height);
+    padding: 0 20px;
+    gap: 12px;
+}
+
+.main-content {
+    padding: 20px 24px !important;
+}
+
+.menu-toggle {
+    width: 34px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.menu-toggle:hover {
+    background: rgba(17, 17, 17, 0.05);
+    border-color: var(--borders);
+}
+
+.pcms-service-pill {
+    background: transparent !important;
+    border: none !important;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted) !important;
+    gap: 6px;
+}
+
+#pcmsThemeToggle.pcms-theme-toggle {
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    justify-content: center;
+    background: transparent !important;
+    border: 1px solid var(--borders) !important;
+    color: var(--text-secondary) !important;
+    box-shadow: none !important;
+}
+
+#pcmsThemeToggle.pcms-theme-toggle i {
+    font-size: 15px;
+    color: var(--text-secondary) !important;
+    filter: none !important;
+}
+
+#pcmsThemeToggle.pcms-theme-toggle:hover {
+    background: rgba(124, 45, 145, 0.08) !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+#pcmsThemeToggle.pcms-theme-toggle:hover i {
+    color: var(--accent-primary) !important;
+    transform: none !important;
+}
+
+.header-profile-pill {
+    padding: 3px 10px 3px 4px;
+    gap: 8px;
+}
+
+.header-profile-pill .header-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11.5px;
+}
+
+/* 3. Slim Flat SaaS Page Header on All Inner Modules */
+.pcms-module-hero {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--borders) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 0 14px 0 !important;
+    margin-bottom: 16px !important;
+    min-height: 0 !important;
+    color: var(--text) !important;
+    overflow: visible !important;
+}
+
+.pcms-module-hero::after,
+.pcms-module-hero-icon,
+.pcms-module-eyebrow {
+    display: none !important;
+}
+
+.pcms-module-hero-main {
+    align-items: center;
+    gap: 0;
+}
+
+.pcms-module-hero-copy {
+    gap: 2px;
+}
+
+.pcms-module-hero-copy h2 {
+    font-size: 22px !important;
+    font-weight: 800 !important;
+    color: var(--text) !important;
+    margin: 0 0 2px !important;
+    letter-spacing: -0.02em;
+}
+
+.pcms-module-hero-copy p {
+    font-size: 13px !important;
+    color: var(--muted) !important;
+    margin: 0 !important;
+}
+
+.pcms-module-hero-actions .btn,
+.pcms-module-hero-actions button.btn {
+    height: 38px !important;
+    padding: 0 16px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+}
+
+.pcms-module-hero-actions .btn-outline,
+.pcms-module-hero-actions a.btn-outline {
+    background: var(--card-bg) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--borders) !important;
+    box-shadow: none !important;
+}
+
+.pcms-module-hero-actions .btn-outline:hover,
+.pcms-module-hero-actions a.btn-outline:hover {
+    background: var(--bg-content) !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+/* 4. Straight-Line Uniform KPI Cards & Calm Neutral Icons */
+.pcms-module-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    margin-bottom: 14px !important;
+}
+
+.pcms-module-kpi {
+    padding: 12px 16px !important;
+    align-items: center !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+.pcms-module-kpi::before {
+    width: 3px !important;
+}
+
+.pcms-module-kpi-label {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 11px !important;
+}
+
+.pcms-module-kpi-value {
+    font-size: 22px !important;
+}
+
+.pcms-module-kpi-icon,
+.pcms-module-kpi[data-tone] .pcms-module-kpi-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 9px !important;
+    font-size: 14px !important;
+    background: rgba(107, 33, 92, 0.07) !important;
+    color: var(--muted) !important;
+}
+
+/* 5. Single-Row Filter Bars (.pcms-filter-card) */
+.pcms-filter-card {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 14px !important;
+    border-radius: 12px !important;
+}
+
+.pcms-filter-card.ai-insight-toolbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+}
+
+.pcms-filter-field {
+    flex: 1 1 0 !important;
+    min-width: 110px !important;
+    gap: 4px !important;
+}
+
+.pcms-filter-field--search {
+    flex: 1.8 1 0 !important;
+    min-width: 170px !important;
+}
+
+.pcms-filter-field--date {
+    flex: 0.9 1 0 !important;
+    min-width: 125px !important;
+}
+
+.pcms-filter-field label {
+    font-size: 10.5px !important;
+    white-space: nowrap;
+}
+
+.pcms-filter-field input[type="text"],
+.pcms-filter-field input[type="search"],
+.pcms-filter-field input[type="date"],
+.pcms-filter-field select,
+.ai-insight-toolbar input,
+.ai-insight-toolbar select {
+    flex: 0 0 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    line-height: 36px !important;
+    font-size: 13px !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+}
+
+.pcms-filter-actions {
+    height: 36px !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+    margin-left: 0 !important;
+}
+
+.pcms-filter-actions .btn,
+.pcms-filter-actions button.btn-primary {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 12px !important;
+    font-size: 12.5px !important;
+    border-radius: 8px !important;
+}
+
+.pcms-filter-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, background 0.15s ease;
+}
+
+.pcms-filter-reset:hover {
+    color: var(--text);
+    background: rgba(17, 17, 17, 0.05);
+}
+
+@media (max-width: 1023px) {
+    .pcms-filter-card,
+    .pcms-filter-card.ai-insight-toolbar {
+        flex-wrap: wrap !important;
+    }
+
+    .pcms-filter-field {
+        flex: 1 1 160px !important;
+    }
+
+    .pcms-module-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .pcms-module-kpis {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* 6. Calm Zero-Overflow Tables & Compact Icon Action Controls */
+.pcms-table-scroll .asset-table,
+.asset-table,
+.ai-insight-table {
+    min-width: 0 !important;
+    width: 100% !important;
+}
+
+.asset-table thead th {
+    padding: 10px 12px !important;
+    font-size: 11px !important;
+}
+
+.asset-table td {
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+}
+
+.pcms-action-bar .pcms-btn-view {
+    background: var(--bg-content) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--borders) !important;
+    font-weight: 600 !important;
+}
+
+.pcms-action-bar .pcms-btn-view:hover {
+    background: #f3ede6 !important;
+    border-color: var(--accent-primary) !important;
+    color: var(--accent-primary) !important;
+}
+
+.pcms-action-bar .pcms-btn-state {
+    background: var(--card-bg) !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--borders) !important;
+    font-weight: 600 !important;
+}
+
+.pcms-action-bar .pcms-btn-state--assign:hover,
+.pcms-action-bar .pcms-btn-state--return:hover {
+    color: #16a34a !important;
+    border-color: #86efac !important;
+    background: rgba(22, 163, 74, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--muted) !important;
+    border: 1px solid var(--borders) !important;
+    border-radius: 7px !important;
+    font-size: 12.5px !important;
+}
+
+.pcms-action-bar .pcms-icon-btn span {
+    display: none !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--edit:hover {
+    color: #d97706 !important;
+    border-color: #fcd34d !important;
+    background: rgba(245, 158, 11, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--tag:hover {
+    color: #16a34a !important;
+    border-color: #86efac !important;
+    background: rgba(22, 163, 74, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--disposition:hover {
+    color: #7c2d91 !important;
+    border-color: #d8b4fe !important;
+    background: rgba(124, 45, 145, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--delete:hover {
+    color: #dc2626 !important;
+    border-color: #fca5a5 !important;
+    background: rgba(220, 38, 38, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-lock {
+    width: 30px !important;
+    padding: 0 !important;
+    border-radius: 7px !important;
+}
+
+@media (max-width: 600px) {
+    .pcms-action-bar .pcms-icon-btn {
+        width: auto !important;
+        padding: 0 10px !important;
+    }
+
+    .pcms-action-bar .pcms-icon-btn span {
+        display: inline !important;
+    }
+}
+
+/* 7. Dark Mode Polish for Phase 1 SaaS Redesign */
+html[data-theme="dark"] .menu-toggle {
+    color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .menu-toggle:hover {
+    background: #1c2637 !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-service-pill {
+    background: transparent !important;
+    border: none !important;
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] #pcmsThemeToggle.pcms-theme-toggle {
+    background: #1c2433 !important;
+    border-color: #334155 !important;
+    color: #facc15 !important;
+    box-shadow: none !important;
+}
+
+html[data-theme="dark"] #pcmsThemeToggle.pcms-theme-toggle i {
+    color: #facc15 !important;
+}
+
+html[data-theme="dark"] #pcmsThemeToggle.pcms-theme-toggle:hover {
+    background: #27354f !important;
+    border-color: #38bdf8 !important;
+}
+
+html[data-theme="dark"] .pcms-module-hero {
+    background: transparent !important;
+    border-bottom-color: #263349 !important;
+}
+
+html[data-theme="dark"] .pcms-module-hero-actions .btn-outline,
+html[data-theme="dark"] .pcms-module-hero-actions a.btn-outline {
+    background: #1c2637 !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .pcms-module-hero-actions .btn-outline:hover,
+html[data-theme="dark"] .pcms-module-hero-actions a.btn-outline:hover {
+    background: #27354f !important;
+    border-color: #c084fc !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .pcms-module-kpi-icon,
+html[data-theme="dark"] .pcms-module-kpi[data-tone] .pcms-module-kpi-icon {
+    background: rgba(148, 163, 184, 0.12) !important;
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .pcms-filter-reset {
+    color: #94a3b8 !important;
+}
+
+html[data-theme="dark"] .pcms-filter-reset:hover {
+    color: #f8fafc !important;
+    background: #1c2637 !important;
+}
+
+html[data-theme="dark"] .pcms-action-bar .pcms-btn-view,
+html[data-theme="dark"] .pcms-action-bar .pcms-btn-state {
+    background: #1c2637 !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .pcms-action-bar .pcms-btn-view:hover {
+    background: #27354f !important;
+    border-color: #c084fc !important;
+    color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .pcms-action-bar .pcms-icon-btn {
+    border-color: #334155 !important;
+    color: #94a3b8 !important;
 }
 
 /* Print View Protection (Always black on white regardless of dark mode) */

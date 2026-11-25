@@ -86,7 +86,7 @@ include "../../includes/header.php";
 <section class="pcms-module-kpis" aria-label="Maintenance summary metrics">
     <article class="pcms-module-kpi" data-tone="blue">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Preventive Scheduled</span>
+            <span class="pcms-module-kpi-label">Preventive</span>
             <strong class="pcms-module-kpi-value"><?= $summaryCounts['preventive_scheduled'] ?></strong>
             <span class="pcms-module-kpi-sub">Scheduled preventive cycles</span>
         </div>
@@ -94,7 +94,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="plum">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Upcoming Preventive Due</span>
+            <span class="pcms-module-kpi-label">Upcoming Due</span>
             <strong class="pcms-module-kpi-value"><?= $summaryCounts['upcoming_preventive_due'] ?></strong>
             <span class="pcms-module-kpi-sub">Next recurring due dates tracked</span>
         </div>
@@ -212,7 +212,7 @@ The Maintenance record could not be saved. Please check the entered values and t
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+        <a href="index.php" class="pcms-filter-reset">Reset</a>
     </div>
 </form>
 

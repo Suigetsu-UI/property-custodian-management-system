@@ -174,7 +174,7 @@ $deleteConfirmMsg = sprintf(
     <div class="action-buttons pcms-action-bar">
         <a
             href="view_maintenance.php?id=<?= (int) $item['id'] ?>"
-            class="btn btn-primary"
+            class="btn pcms-btn-view"
             data-maintenance-action="view"
         >
             <i class="fas fa-eye" aria-hidden="true"></i>
@@ -183,8 +183,10 @@ $deleteConfirmMsg = sprintf(
 
         <a
             href="edit_maintenance.php?id=<?= (int) $item['id'] ?>"
-            class="btn btn-warning"
+            class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit"
             data-maintenance-action="edit"
+            title="Edit Maintenance Record"
+            aria-label="Edit Maintenance Record"
         >
             <i class="fas fa-pen" aria-hidden="true"></i>
             <span>Edit</span>
@@ -202,7 +204,7 @@ $deleteConfirmMsg = sprintf(
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <button type="submit" class="btn btn-danger" data-maintenance-action="delete">
+            <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" data-maintenance-action="delete" title="Delete Maintenance Record" aria-label="Delete Maintenance Record">
                 <i class="fas fa-trash-can" aria-hidden="true"></i>
                 <span>Delete</span>
             </button>

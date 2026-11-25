@@ -106,7 +106,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <section class="pcms-module-kpis" aria-label="Asset Registry summary metrics">
             <article class="pcms-module-kpi" data-tone="plum">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Total Registered Assets</span>
+                    <span class="pcms-module-kpi-label">Total Assets</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['total'] ?></strong>
                     <span class="pcms-module-kpi-sub">Tagged school property records</span>
                 </div>
@@ -114,7 +114,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="emerald">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Available Ready</span>
+                    <span class="pcms-module-kpi-label">Available</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['available'] ?></strong>
                     <span class="pcms-module-kpi-sub">Unassigned &amp; ready for issuance</span>
                 </div>
@@ -122,7 +122,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="blue">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Assigned in Custody</span>
+                    <span class="pcms-module-kpi-label">Assigned</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['assigned'] ?></strong>
                     <span class="pcms-module-kpi-sub">Issued to accountable custodians</span>
                 </div>
@@ -130,7 +130,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="amber">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Maintenance / Lost / Sold</span>
+                    <span class="pcms-module-kpi-label">Maint / Lost</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $assetSummary['under_maintenance'] + (int) $assetSummary['lost'] + (int) $assetSummary['sold'] ?></strong>
                     <span class="pcms-module-kpi-sub"><?= (int) $assetSummary['under_maintenance'] ?> maint • <?= (int) $assetSummary['lost'] ?> lost • <?= (int) $assetSummary['sold'] ?> sold</span>
                 </div>

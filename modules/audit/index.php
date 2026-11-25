@@ -80,7 +80,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="emerald">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Verified Intact</span>
+            <span class="pcms-module-kpi-label">Verified</span>
             <strong class="pcms-module-kpi-value"><?= $auditSummary['verified'] ?></strong>
             <span class="pcms-module-kpi-sub">Tag, location &amp; custody confirmed</span>
         </div>
@@ -88,7 +88,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="amber">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Damaged Findings</span>
+            <span class="pcms-module-kpi-label">Damaged</span>
             <strong class="pcms-module-kpi-value"><?= $auditSummary['damaged'] ?></strong>
             <span class="pcms-module-kpi-sub">Flagged for corrective repair</span>
         </div>
@@ -96,7 +96,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="rose">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">For Investigation / Missing</span>
+            <span class="pcms-module-kpi-label">Flagged</span>
             <strong class="pcms-module-kpi-value"><?= $auditSummary['flagged'] ?></strong>
             <span class="pcms-module-kpi-sub">Requires administrative follow-up</span>
         </div>
@@ -190,7 +190,7 @@ The Audit record could not be saved. Please check the entered values and try aga
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+        <a href="index.php" class="pcms-filter-reset">Reset</a>
     </div>
 </form>
 

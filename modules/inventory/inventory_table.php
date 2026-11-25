@@ -101,26 +101,28 @@ $deleteConfirmMsg = sprintf(
     <td class="pcms-nowrap"><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">
-            <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-primary" data-inventory-action="view">
+            <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn pcms-btn-view" data-inventory-action="view">
                 <i class="fas fa-eye" aria-hidden="true"></i>
                 <span>View</span>
             </a>
-            <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning" data-inventory-action="edit">
+            <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit" data-inventory-action="edit" title="Edit Inventory" aria-label="Edit Inventory">
                 <i class="fas fa-pen" aria-hidden="true"></i>
                 <span>Edit</span>
             </a>
             <?php if ((int) ($item['quantity'] ?? 0) > 0): ?>
-            <a href="../asset_registry/index.php?register_from=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-success" title="Register an Asset from this stock">
+            <a href="../asset_registry/index.php?register_from=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-success pcms-icon-btn pcms-icon-btn--tag" title="Register an Asset from this stock" aria-label="Tag Asset">
                 <i class="fas fa-barcode" aria-hidden="true"></i>
                 <span>Tag Asset</span>
             </a>
             <?php else: ?>
-            <span class="pcms-action-lock" title="Out of stock">No Stock</span>
+            <span class="pcms-action-lock pcms-icon-lock" title="Out of stock" aria-label="Out of stock">
+                <i class="fas fa-ban" aria-hidden="true"></i>
+            </span>
             <?php endif; ?>
             <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
-                <button type="submit" class="btn btn-danger">
+                <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" title="Delete Inventory" aria-label="Delete Inventory">
                     <i class="fas fa-trash-can" aria-hidden="true"></i>
                     <span>Delete</span>
                 </button>

@@ -108,7 +108,7 @@ include __DIR__ . '/../../includes/header.php';
     <section class="pcms-module-kpis" aria-label="Lifecycle configuration metrics">
         <article class="pcms-module-kpi" data-tone="amber">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Aging Threshold</span>
+                <span class="pcms-module-kpi-label">Aging Limit</span>
                 <strong class="pcms-module-kpi-value"><?= $agingThreshold ?>%</strong>
                 <span class="pcms-module-kpi-sub">Triggers Aging classification</span>
             </div>
@@ -116,7 +116,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="plum">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Configured Categories</span>
+                <span class="pcms-module-kpi-label">Categories</span>
                 <strong class="pcms-module-kpi-value"><?= count($configuredCategories) ?></strong>
                 <span class="pcms-module-kpi-sub">Active useful-life policies</span>
             </div>
@@ -124,7 +124,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="rose">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Retirement Review</span>
+                <span class="pcms-module-kpi-label">Retirement</span>
                 <strong class="pcms-module-kpi-value">100%</strong>
                 <span class="pcms-module-kpi-sub">Full useful-life threshold</span>
             </div>
@@ -132,7 +132,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="blue">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Audit Trail Events</span>
+                <span class="pcms-module-kpi-label">Audit Trail</span>
                 <strong class="pcms-module-kpi-value"><?= count($configuration['history'] ?? []) ?></strong>
                 <span class="pcms-module-kpi-sub">Logged policy updates</span>
             </div>

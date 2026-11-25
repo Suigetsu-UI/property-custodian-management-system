@@ -87,11 +87,7 @@ include __DIR__ . '/includes/header.php';
 <!-- ZONE 1: Executive Hero Banner -->
 <section class="dashboard-hero" aria-label="Executive overview banner">
     <div class="dashboard-hero-copy">
-        <div class="dashboard-hero-chip">
-            <i class="fas fa-school" aria-hidden="true"></i>
-            <span>ST. AGNES ACADEMY OF CALOOCAN &bull; SMART ASSETTRACK PCMS</span>
-        </div>
-        <h1>Welcome back, <?= htmlspecialchars($_SESSION['user']['name'] ?? 'Administrator') ?>!</h1>
+        <h1>Dashboard Overview</h1>
         <p class="dashboard-hero-subtitle">
             Managing <strong><?= (int) $dashboard['kpis']['total'] ?></strong> registered assets and <strong><?= (int) $dashboard['operational']['inventory_units'] ?></strong> stockroom units as of <?= htmlspecialchars($dashboardDate) ?>.
         </p>
@@ -113,18 +109,14 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<div class="dashboard-zone-divider">
-    <span class="dashboard-zone-pill"><i class="fas fa-diagram-project" aria-hidden="true"></i> 01 &bull; WORKFLOW PIPELINE</span>
-    <span class="dashboard-zone-line" aria-hidden="true"></span>
-</div>
 <!-- ZONE 2: Interactive 5-Stage Property Lifecycle Pipeline Strip -->
 <section class="dashboard-pipeline-section" aria-label="Property lifecycle pipeline">
     <div class="dashboard-pipeline-header">
         <span class="dashboard-pipeline-eyebrow">
             <i class="fas fa-diagram-project" aria-hidden="true"></i>
-            End-to-End Institutional Property Lifecycle Pipeline
+            Property Lifecycle
         </span>
-        <span class="dashboard-pipeline-caption">Click any stage to open its operational module</span>
+        <span class="dashboard-pipeline-caption">Click any stage to open</span>
     </div>
 
     <div class="dashboard-pipeline-strip">

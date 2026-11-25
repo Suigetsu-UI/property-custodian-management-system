@@ -75,11 +75,6 @@ if ($headerInitials === '') {
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
 
-        <span class="workspace-badge">
-            <i class="fas fa-shield-halved" aria-hidden="true"></i>
-            <?= htmlspecialchars($headerWorkspaceLabel) ?>
-        </span>
-
         <span class="pcms-service-pill" title="Web Core, Procurement, and Property Core services active">
             <span class="pcms-live-dot" aria-hidden="true"></span>
             Online
@@ -87,25 +82,15 @@ if ($headerInitials === '') {
     </div>
 
     <div class="top-header-right">
-        <div class="header-date">
-            <span class="header-date-label">Today:</span>
-            <span class="header-date-value" id="headerDate"><?= htmlspecialchars($headerTodayFormatted) ?></span>
-        </div>
-
-                <button type="button" class="pcms-theme-toggle" id="pcmsThemeToggle" aria-label="Toggle dark mode" title="Switch between Light and Dark mode">
-            <span class="pcms-theme-toggle-icon-wrap" aria-hidden="true">
-                <i class="fas fa-moon" id="pcmsThemeIcon"></i>
-            </span>
-            <span id="pcmsThemeLabel" class="pcms-theme-toggle-label">Dark Mode</span>
+        <button type="button" class="pcms-theme-toggle" id="pcmsThemeToggle" aria-label="Switch Light / Dark Mode" title="Switch Light / Dark Mode">
+            <i class="fas fa-moon" id="pcmsThemeIcon" aria-hidden="true"></i>
         </button>
         <script>
         (function() {
             if (document.documentElement.getAttribute('data-theme') === 'dark') {
                 var icon = document.getElementById('pcmsThemeIcon');
-                var label = document.getElementById('pcmsThemeLabel');
                 var btn = document.getElementById('pcmsThemeToggle');
                 if (icon) icon.className = 'fas fa-sun';
-                if (label) label.textContent = 'Light Mode';
                 if (btn) {
                     btn.setAttribute('aria-pressed', 'true');
                     btn.setAttribute('title', 'Switch to Light Mode');
@@ -113,16 +98,14 @@ if ($headerInitials === '') {
             }
         })();
         </script>
-        <a href="<?= BASE_URL ?>modules/ai_insights/index.php" class="header-ai-shortcut" title="Open Explainable AI Asset Insights">
-            <i class="fas fa-brain" aria-hidden="true"></i>
-            <span>AI Insights</span>
-        </a>
 
         <div class="header-profile-pill">
             <div class="header-avatar" aria-hidden="true"><?= htmlspecialchars($headerInitials) ?></div>
             <div class="user-info">
                 <span class="user-info-name"><?= htmlspecialchars($headerName) ?></span>
+                <?php if ($headerRole !== '' && strcasecmp($headerName, $headerRole) !== 0): ?>
                 <span class="user-info-role"><?= htmlspecialchars($headerRole) ?></span>
+                <?php endif; ?>
             </div>
         </div>
     </div>

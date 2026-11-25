@@ -94,7 +94,7 @@ include __DIR__ . '/../../includes/header.php';
     <section class="pcms-module-kpis" aria-label="Disposition summary metrics">
         <article class="pcms-module-kpi" data-tone="plum">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Matching Reviews</span>
+                <span class="pcms-module-kpi-label">Total Reviews</span>
                 <strong class="pcms-module-kpi-value"><?= $total ?></strong>
                 <span class="pcms-module-kpi-sub">Recorded disposition workflows</span>
             </div>
@@ -102,7 +102,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="amber">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Pending Approval</span>
+                <span class="pcms-module-kpi-label">Pending</span>
                 <strong class="pcms-module-kpi-value"><?= $pendingCount ?></strong>
                 <span class="pcms-module-kpi-sub">Awaiting external school authorization</span>
             </div>
@@ -110,7 +110,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="blue">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Approved for Sale / Bid</span>
+                <span class="pcms-module-kpi-label">Approved</span>
                 <strong class="pcms-module-kpi-value"><?= $approvedCount ?></strong>
                 <span class="pcms-module-kpi-sub">Cleared by institutional resolution</span>
             </div>
@@ -118,7 +118,7 @@ include __DIR__ . '/../../includes/header.php';
         </article>
         <article class="pcms-module-kpi" data-tone="emerald">
             <div class="pcms-module-kpi-copy">
-                <span class="pcms-module-kpi-label">Completed Sales</span>
+                <span class="pcms-module-kpi-label">Sold</span>
                 <strong class="pcms-module-kpi-value"><?= $soldCount ?></strong>
                 <span class="pcms-module-kpi-sub">Retained as terminal historical records</span>
             </div>
@@ -155,7 +155,7 @@ include __DIR__ . '/../../includes/header.php';
                 <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
                 <span>Search</span>
             </button>
-            <a class="btn btn-outline" href="index.php">Clear Filters</a>
+            <a class="pcms-filter-reset" href="index.php">Reset</a>
         </div>
     </form>
 
@@ -188,9 +188,9 @@ include __DIR__ . '/../../includes/header.php';
             </td>
             <td class="actions-cell">
                 <div class="action-buttons pcms-action-bar">
-                    <a class="btn btn-primary" href="review.php?asset_id=<?= rawurlencode((string) ($record['asset_business_id'] ?? '')) ?>">
+                    <a class="btn pcms-btn-view" href="review.php?asset_id=<?= rawurlencode((string) ($record['asset_business_id'] ?? '')) ?>">
                         <i class="fas fa-eye" aria-hidden="true"></i>
-                        <span>View Review</span>
+                        <span>Review</span>
                     </a>
                 </div>
             </td>

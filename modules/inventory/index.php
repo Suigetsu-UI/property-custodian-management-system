@@ -90,7 +90,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <section class="pcms-module-kpis" aria-label="Inventory summary metrics">
             <article class="pcms-module-kpi" data-tone="plum">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Stock Item Lines</span>
+                    <span class="pcms-module-kpi-label">Stock Lines</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['total_items'] ?></strong>
                     <span class="pcms-module-kpi-sub">Registered catalog items in stockroom</span>
                 </div>
@@ -98,7 +98,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="blue">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Total Units on Hand</span>
+                    <span class="pcms-module-kpi-label">Total Units</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['total_quantity'] ?></strong>
                     <span class="pcms-module-kpi-sub">Combined physical units across all items</span>
                 </div>
@@ -106,7 +106,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="emerald">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Available Stock Lines</span>
+                    <span class="pcms-module-kpi-label">Available</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['available_items'] ?></strong>
                     <span class="pcms-module-kpi-sub">Ready for Asset Registry tagging</span>
                 </div>
@@ -114,7 +114,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="amber">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Low / Depleted Stock</span>
+                    <span class="pcms-module-kpi-label">Low / Out</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $inventorySummary['low_stock_items'] + (int) $inventorySummary['zero_stock_items'] ?></strong>
                     <span class="pcms-module-kpi-sub"><?= (int) $inventorySummary['low_stock_items'] ?> low (1–5) • <?= (int) $inventorySummary['zero_stock_items'] ?> zero stock</span>
                 </div>
@@ -198,7 +198,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
                     <span>Search</span>
                 </button>
-                <a href="index.php" class="btn btn-outline">Clear Filters</a>
+                <a href="index.php" class="pcms-filter-reset">Reset</a>
             </div>
         </form>
 

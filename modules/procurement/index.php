@@ -99,7 +99,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="amber">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Pending Review</span>
+                    <span class="pcms-module-kpi-label">Pending</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['pending'] ?></strong>
                     <span class="pcms-module-kpi-sub">Awaiting administrative approval</span>
                 </div>
@@ -107,7 +107,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="blue">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Approved Orders</span>
+                    <span class="pcms-module-kpi-label">Approved</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['approved'] ?></strong>
                     <span class="pcms-module-kpi-sub">Authorized for supplier delivery</span>
                 </div>
@@ -115,7 +115,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             </article>
             <article class="pcms-module-kpi" data-tone="emerald">
                 <div class="pcms-module-kpi-copy">
-                    <span class="pcms-module-kpi-label">Delivered to Stock</span>
+                    <span class="pcms-module-kpi-label">Delivered</span>
                     <strong class="pcms-module-kpi-value"><?= (int) $procurementSummary['delivered'] ?></strong>
                     <span class="pcms-module-kpi-sub">Received &amp; synced into Inventory</span>
                 </div>
@@ -176,7 +176,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
                     <span>Search</span>
                 </button>
-                <a href="index.php" class="btn btn-outline">Clear Filters</a>
+                <a href="index.php" class="pcms-filter-reset">Reset</a>
             </div>
         </form>
 

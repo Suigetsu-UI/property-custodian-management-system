@@ -81,18 +81,11 @@ function pcmsNavIsActive(string $requestUri, string $match): bool
         </nav>
 
         <div class="sidebar-account-footer">
-            <div class="sidebar-account-user">
-                <div class="sidebar-user-avatar" aria-hidden="true"><?= htmlspecialchars($userInitial) ?></div>
-                <div class="sidebar-user-info">
-                    <span class="sidebar-user-name"><?= htmlspecialchars($userName) ?></span>
-                    <span class="sidebar-user-role"><?= htmlspecialchars($userRole) ?></span>
-                </div>
-            </div>
             <form method="POST" action="<?= BASE_URL ?>auth/logout.php">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <button type="submit" class="sidebar-logout-btn">
-                <i class="fas fa-right-from-bracket"></i>
-                Logout
+                <i class="fas fa-right-from-bracket" aria-hidden="true"></i>
+                <span>Logout</span>
             </button>
             </form>
         </div>

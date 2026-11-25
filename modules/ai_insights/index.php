@@ -192,7 +192,7 @@ $summaryCards = [
         </select>
     </div>
     <div class="pcms-filter-actions">
-        <button type="button" class="btn btn-outline" id="clearAiInsightFilters">Clear Filters</button>
+        <button type="button" class="pcms-filter-reset" id="clearAiInsightFilters">Reset</button>
     </div>
 </div>
 
@@ -303,9 +303,9 @@ $depPercentClamped = max(0, min(100, (int) round((float) ($depRateVal ?? 0))));
     <td class="pcms-nowrap"><span class="ai-coverage-badge" data-coverage="<?= htmlspecialchars($coverageKey) ?>"><?= htmlspecialchars($analysis['presentation']['coverage']['label']) ?></span></td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">
-            <button type="button" class="btn btn-primary" data-ai-analysis>
+            <button type="button" class="btn pcms-btn-view" data-ai-analysis title="Inspect Evidence">
                 <i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i>
-                <span>Inspect Evidence</span>
+                <span>Inspect</span>
             </button>
             <button type="button" class="btn btn-outline" data-ai-analysis data-ai-scroll-scenario="true">
                 <i class="fas fa-flask" aria-hidden="true"></i>

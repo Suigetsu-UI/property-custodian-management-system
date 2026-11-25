@@ -166,7 +166,7 @@ $deleteConfirmMsg = sprintf(
     <div class="action-buttons pcms-action-bar">
         <a
             href="view_audit.php?id=<?= (int) $item['id'] ?>"
-            class="btn btn-primary"
+            class="btn pcms-btn-view"
             data-audit-action="view"
         >
             <i class="fas fa-eye" aria-hidden="true"></i>
@@ -175,8 +175,10 @@ $deleteConfirmMsg = sprintf(
 
         <a
             href="edit_audit.php?id=<?= (int) $item['id'] ?>"
-            class="btn btn-warning"
+            class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit"
             data-audit-action="edit"
+            title="Edit Audit Record"
+            aria-label="Edit Audit Record"
         >
             <i class="fas fa-pen" aria-hidden="true"></i>
             <span>Edit</span>
@@ -194,7 +196,7 @@ $deleteConfirmMsg = sprintf(
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <button type="submit" class="btn btn-danger" data-audit-action="delete">
+            <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" data-audit-action="delete" title="Delete Audit Record" aria-label="Delete Audit Record">
                 <i class="fas fa-trash-can" aria-hidden="true"></i>
                 <span>Delete</span>
             </button>

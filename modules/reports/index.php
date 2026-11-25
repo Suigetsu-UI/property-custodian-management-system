@@ -49,7 +49,7 @@ include "../../includes/header.php";
 <section class="pcms-module-kpis" aria-label="Reports summary metrics">
     <article class="pcms-module-kpi" data-tone="plum">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Report Domains</span>
+            <span class="pcms-module-kpi-label">Domains</span>
             <strong class="pcms-module-kpi-value"><?= count(getAllowedReportTypes()) ?></strong>
             <span class="pcms-module-kpi-sub">Asset, Inventory, Maint, Proc, Audit &amp; Full</span>
         </div>
@@ -57,7 +57,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="emerald">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Current Month Events</span>
+            <span class="pcms-module-kpi-label">Month Events</span>
             <strong class="pcms-module-kpi-value"><?= (int) ($defaultHistory['total_events'] ?? 0) ?></strong>
             <span class="pcms-module-kpi-sub"><?= htmlspecialchars($defaultRange['start_date']) ?> to <?= htmlspecialchars($defaultRange['end_date']) ?></span>
         </div>
@@ -65,7 +65,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="blue">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Signatory Blocks</span>
+            <span class="pcms-module-kpi-label">Signatories</span>
             <strong class="pcms-module-kpi-value">3</strong>
             <span class="pcms-module-kpi-sub">Prepared • Verified • Approved</span>
         </div>
@@ -73,7 +73,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="amber">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Document Control</span>
+            <span class="pcms-module-kpi-label">Control Code</span>
             <strong class="pcms-module-kpi-value" style="font-size:16px;padding-top:4px;"><?= htmlspecialchars($signatories['control_number']) ?></strong>
             <span class="pcms-module-kpi-sub">Deterministic audit trail control code</span>
         </div>
@@ -135,7 +135,7 @@ Please provide a valid activity date range with the Start Date on or before the 
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="btn btn-outline">Clear Filters</a>
+        <a href="index.php" class="pcms-filter-reset">Reset</a>
     </div>
 </form>
 

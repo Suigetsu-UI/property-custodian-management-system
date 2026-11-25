@@ -96,12 +96,12 @@ $deleteConfirmMsg = sprintf(
     </td>
     <td class="actions-cell">
         <div class="action-buttons pcms-action-bar">
-            <a href="view_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-primary" data-asset-action="view">
+            <a href="view_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn pcms-btn-view" data-asset-action="view">
                 <i class="fas fa-eye" aria-hidden="true"></i>
                 <span>View</span>
             </a>
             <?php if ($status !== 'Sold'): ?>
-            <a href="edit_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-warning" data-asset-action="edit">
+            <a href="edit_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit" data-asset-action="edit" title="Edit Asset" aria-label="Edit Asset">
                 <i class="fas fa-pen" aria-hidden="true"></i>
                 <span>Edit</span>
             </a>
@@ -112,26 +112,26 @@ $deleteConfirmMsg = sprintf(
             <?php if ($status === 'Sold'): ?>
             <span class="pcms-action-lock" title="Terminal — Sold">Sold</span>
             <?php elseif ($status === 'Under Maintenance'): ?>
-            <span class="pcms-action-lock" title="Locked — Under Maintenance">In Maintenance</span>
+            <span class="pcms-action-lock" title="Locked — Under Maintenance">In Maint.</span>
             <?php elseif ($status === 'Lost'): ?>
             <span class="pcms-action-lock" title="Locked — Marked Lost (Pending Audit Resolution)">Lost</span>
             <?php elseif ($status === 'Assigned'): ?>
             <form method="POST" action="return_asset.php" class="pcms-inline-action" onsubmit="return confirm('Return this Asset? It will become Available again.');">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
-                <button type="submit" class="btn btn-success">
+                <button type="submit" class="btn pcms-btn-state pcms-btn-state--return" title="Return Asset to Available">
                     <i class="fas fa-rotate-left" aria-hidden="true"></i>
                     <span>Return</span>
                 </button>
             </form>
             <?php else: ?>
-            <a href="assign_custodian.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-success" data-asset-action="assign">
+            <a href="assign_custodian.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn pcms-btn-state pcms-btn-state--assign" data-asset-action="assign" title="Assign Custodian">
                 <i class="fas fa-user-plus" aria-hidden="true"></i>
                 <span>Assign</span>
             </a>
             <?php endif; ?>
 
-            <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline">
+            <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline pcms-icon-btn pcms-icon-btn--disposition" title="Disposition Review" aria-label="Disposition Review">
                 <i class="fas fa-scale-balanced" aria-hidden="true"></i>
                 <span>Disposition</span>
             </a>
@@ -139,7 +139,7 @@ $deleteConfirmMsg = sprintf(
             <form method="POST" action="delete_asset.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <input type="hidden" name="asset_id" value="<?= htmlspecialchars($asset['asset_id']) ?>">
-                <button type="submit" class="btn btn-danger">
+                <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" title="Delete Asset" aria-label="Delete Asset">
                     <i class="fas fa-trash-can" aria-hidden="true"></i>
                     <span>Delete</span>
                 </button>

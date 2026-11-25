@@ -138,7 +138,7 @@ $query = http_build_query([
 
 <a
     href="view_report.php?<?= htmlspecialchars($query) ?>"
-    class="btn btn-primary"
+    class="btn pcms-btn-view"
     data-report-action="view"
     data-report-type="<?= htmlspecialchars($report['report_type']) ?>"
 >
@@ -148,8 +148,10 @@ $query = http_build_query([
 
 <a
     href="download_report.php?<?= htmlspecialchars($query) ?>"
-    class="btn btn-warning"
+    class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit"
     data-report-action="download"
+    title="Download Report"
+    aria-label="Download Report"
 >
     <i class="fas fa-download" aria-hidden="true"></i>
     <span>Download</span>

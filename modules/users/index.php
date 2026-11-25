@@ -93,7 +93,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="emerald">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Active Accounts</span>
+            <span class="pcms-module-kpi-label">Active</span>
             <strong class="pcms-module-kpi-value"><?= $activeCount ?></strong>
             <span class="pcms-module-kpi-sub">Authorized for system sign-in</span>
         </div>
@@ -101,7 +101,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="blue">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">Administrators</span>
+            <span class="pcms-module-kpi-label">Admins</span>
             <strong class="pcms-module-kpi-value"><?= $adminCount ?></strong>
             <span class="pcms-module-kpi-sub">System governance privileges</span>
         </div>
@@ -109,7 +109,7 @@ include "../../includes/header.php";
     </article>
     <article class="pcms-module-kpi" data-tone="amber">
         <div class="pcms-module-kpi-copy">
-            <span class="pcms-module-kpi-label">TOTP MFA Enrolled</span>
+            <span class="pcms-module-kpi-label">MFA Enrolled</span>
             <strong class="pcms-module-kpi-value"><?= $mfaEnabledCount ?></strong>
             <span class="pcms-module-kpi-sub">Protected by 2-step verification</span>
         </div>
