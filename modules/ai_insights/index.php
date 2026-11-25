@@ -3,10 +3,15 @@
 require_once '../../auth/check_auth.php';
 require_once __DIR__ . '/../../includes/database.php';
 require_once __DIR__ . '/../../includes/ai_v2_recommendations.php';
+require_once __DIR__ . '/../../includes/ml/AiMlEngine.php';
 
 $analysisDate = getAiInsightToday();
 $evidence = loadAiV2Evidence(getDbConnection(), $analysisDate);
 $assetAnalyses = buildAiV2Portfolio($evidence, $analysisDate);
+$mlPortfolio = enrichAiPortfolioWithMl($assetAnalyses, $evidence, $analysisDate);
+$assetAnalyses = $mlPortfolio['analyses'];
+$mlBudgetForecast = $mlPortfolio['budget_forecast'];
+$mlModelCard = $mlPortfolio['model_card'];
 $portfolio = summarizeAiV2Portfolio($assetAnalyses);
 $commonConcernPresentation = getAiConcernPresentation(
     $portfolio['most_common_concern'],
@@ -57,6 +62,10 @@ include '../../includes/header.php';
         </div>
     </div>
     <div class="pcms-module-hero-actions">
+        <button type="button" id="openAiModelCard" class="btn btn-outline">
+            <i class="fas fa-microchip" aria-hidden="true"></i>
+            <span>Model Card (<?= htmlspecialchars(AI_ML_VERSION) ?>)</span>
+        </button>
         <a href="<?= BASE_URL ?>modules/asset_registry/index.php" class="btn btn-outline">
             <i class="fas fa-barcode" aria-hidden="true"></i>
             <span>Open Asset Registry</span>
@@ -104,6 +113,29 @@ include '../../includes/header.php';
         </div>
         <span class="pcms-module-kpi-icon" aria-hidden="true"><i class="fas fa-hourglass-end"></i></span>
     </article>
+</section>
+
+<section class="ai-ml-forecast-strip" aria-label="ML predictive replacement budget and anomaly summary">
+    <div class="ai-ml-forecast-item" data-tone="rose">
+        <span class="ai-ml-forecast-label">0–6 Mo. Replacement Budget</span>
+        <strong class="ai-ml-forecast-value"><?= htmlspecialchars(formatAiCurrency((float) ($mlBudgetForecast['horizon_6m']['estimated_budget'] ?? 0.0))) ?></strong>
+        <small><?= (int) ($mlBudgetForecast['horizon_6m']['count'] ?? 0) ?> valued <?= ((int) ($mlBudgetForecast['horizon_6m']['count'] ?? 0)) === 1 ? 'asset' : 'assets' ?></small>
+    </div>
+    <div class="ai-ml-forecast-item" data-tone="amber">
+        <span class="ai-ml-forecast-label">6–12 Mo. Replacement Budget</span>
+        <strong class="ai-ml-forecast-value"><?= htmlspecialchars(formatAiCurrency((float) ($mlBudgetForecast['horizon_12m']['estimated_budget'] ?? 0.0))) ?></strong>
+        <small><?= (int) ($mlBudgetForecast['horizon_12m']['count'] ?? 0) ?> valued <?= ((int) ($mlBudgetForecast['horizon_12m']['count'] ?? 0)) === 1 ? 'asset' : 'assets' ?></small>
+    </div>
+    <div class="ai-ml-forecast-item" data-tone="plum">
+        <span class="ai-ml-forecast-label">High Failure Risk (&ge;65%)</span>
+        <strong class="ai-ml-forecast-value"><?= (int) ($mlModelCard['high_risk_count'] ?? 0) ?></strong>
+        <small>90-day logistic regression</small>
+    </div>
+    <div class="ai-ml-forecast-item" data-tone="blue">
+        <span class="ai-ml-forecast-label">Peer Outliers (Z &ge; 1.5)</span>
+        <strong class="ai-ml-forecast-value"><?= (int) ($mlModelCard['outlier_count'] ?? 0) ?></strong>
+        <small>Category Z-score check</small>
+    </div>
 </section>
 
 <section class="ai-summary-grid ai-summary-grid--portfolio" aria-label="AI portfolio summary">
@@ -268,12 +300,27 @@ $depPercentClamped = max(0, min(100, (int) round((float) ($depRateVal ?? 0))));
     </td>
     <td class="pcms-nowrap"><span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusKey) ?>"><?= htmlspecialchars($analysis['current_status']) ?></span></td>
     <td class="pcms-nowrap">
+        <?php
+        $mlData = is_array($analysis['ml'] ?? null) ? $analysis['ml'] : [];
+        $mlFailProb = (int) ($mlData['failure_probability'] ?? 0);
+        $mlFailTier = (string) ($mlData['failure_tier'] ?? 'Stable');
+        $mlTierKey = strtolower(str_replace(' ', '-', $mlFailTier));
+        $mlAnomaly = is_array($mlData['anomaly'] ?? null) ? $mlData['anomaly'] : [];
+        $mlZScore = (float) ($mlAnomaly['z_score'] ?? 0.0);
+        $mlIsOutlier = ($mlZScore >= 1.5 && str_starts_with((string) ($mlAnomaly['status'] ?? ''), 'Statistical Outlier'));
+        ?>
         <div class="pcms-score-widget">
             <div class="pcms-score-top">
                 <strong class="ai-score-value"><?= (int) $analysis['score'] ?> / 100</strong>
             </div>
             <div class="pcms-score-track" aria-hidden="true">
                 <div class="pcms-score-fill" data-level="<?= htmlspecialchars($levelKey) ?>" style="width: <?= max(4, min(100, (int) $analysis['score'])) ?>%;"></div>
+            </div>
+            <div class="ai-ml-cell-meta">
+                <span class="ai-ml-risk-tag" data-ml-tier="<?= htmlspecialchars($mlTierKey) ?>">90d Fail Risk: <?= $mlFailProb ?>%</span>
+                <?php if ($mlIsOutlier): ?>
+                <span class="ai-ml-outlier-pill" title="<?= htmlspecialchars((string) ($mlAnomaly['explanation'] ?? '')) ?>">Outlier (Z=<?= htmlspecialchars(number_format($mlZScore, 1)) ?>)</span>
+                <?php endif; ?>
             </div>
         </div>
     </td>

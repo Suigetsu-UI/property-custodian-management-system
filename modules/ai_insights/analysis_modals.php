@@ -40,6 +40,34 @@
     </div>
 </section>
 
+<section class="pcms-detail-section ai-ml-modal-section" aria-label="Machine Learning Prediction and Peer Anomaly">
+    <div class="ai-depreciation-section-header">
+        <h3>Machine Learning Prediction &amp; Peer Anomaly (AIML-V3.0)</h3>
+        <span id="aiMlRiskBadge" class="ai-ml-tier-badge" data-ml-tier="stable">Stable</span>
+    </div>
+    <div class="ai-interpretation-grid ai-ml-modal-grid">
+        <div>
+            <span>90-Day Failure Probability</span>
+            <strong id="aiMlFailureProb">0%</strong>
+            <small id="aiMlFailureNote">Supervised logistic regression estimate</small>
+        </div>
+        <div>
+            <span>Peer-Group Anomaly Check</span>
+            <strong id="aiMlAnomalyStatus">Normal Peer Range</strong>
+            <small id="aiMlAnomalyExplanation"></small>
+        </div>
+        <div>
+            <span>Predicted Replacement Window</span>
+            <strong id="aiMlReplacementWindow">24+ Months</strong>
+            <small>Combined lifecycle &amp; risk forecast</small>
+        </div>
+    </div>
+    <div class="ai-ml-drivers-wrap">
+        <span class="ai-ml-drivers-label">Explainable ML Feature Drivers</span>
+        <div class="ai-ml-driver-pills" id="aiMlDriverPills"></div>
+    </div>
+</section>
+
 <section class="pcms-detail-section">
     <h3>What do the records show?</h3>
     <div class="ai-interpretation-grid">
@@ -156,6 +184,110 @@
         <div class="ai-comparison-grid" id="aiComparisonGrid"></div>
         <p class="ai-comparison-summary" id="aiComparisonSummary"></p>
         <div class="ai-read-only-confirmation"><i class="fas fa-scale-balanced" aria-hidden="true"></i><span>This does not automatically mean an Asset should be replaced. Use the comparison to decide which Asset to review first.</span></div>
+    </div>
+    <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button></footer>
+</div>
+</div>
+
+<?php
+$cardMeta = is_array($mlModelCard ?? null) ? $mlModelCard : [
+    'version' => 'AIML-V3.0',
+    'algorithms' => 'Logistic Regression + Peer Z-Score + Lifecycle Projection',
+    'training_mode' => 'Hybrid Cold-Start Baseline',
+    'sample_count' => 0,
+    'positive_samples' => 0,
+    'learned_weights' => [],
+    'bias' => -2.1,
+    'outlier_count' => 0,
+    'high_risk_count' => 0,
+    'analysis_date' => '',
+];
+$cardBudget = is_array($mlBudgetForecast ?? null) ? $mlBudgetForecast : [
+    'horizon_6m' => ['count' => 0, 'estimated_budget' => 0.0],
+    'horizon_12m' => ['count' => 0, 'estimated_budget' => 0.0],
+    'horizon_24m' => ['count' => 0, 'estimated_budget' => 0.0],
+    'total_24m_budget' => 0.0,
+    'unvalued_risk_count' => 0,
+];
+$maxAbsWeight = 0.01;
+foreach (($cardMeta['learned_weights'] ?? []) as $wRow) {
+    $absW = abs((float) ($wRow['weight'] ?? 0.0));
+    if ($absW > $maxAbsWeight) {
+        $maxAbsWeight = $absW;
+    }
+}
+?>
+<div id="aiModelCardModal" class="modal pcms-modal pcms-modal--lg"
+    role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="aiModelCardTitle">
+<div class="modal-content pcms-modal-dialog">
+    <header class="pcms-modal-header">
+        <div>
+            <span class="pcms-modal-eyebrow">Explainable ML Model Card</span>
+            <div class="pcms-modal-title-row">
+                <h2 id="aiModelCardTitle">Hybrid Machine Learning Engine (<?= htmlspecialchars((string) $cardMeta['version']) ?>)</h2>
+                <span class="pcms-status-badge" data-status="approved"><?= htmlspecialchars((string) $cardMeta['training_mode']) ?></span>
+            </div>
+            <p><?= htmlspecialchars((string) $cardMeta['algorithms']) ?></p>
+        </div>
+        <button type="button" class="close-modal" data-modal-close aria-label="Close Model Card"><span aria-hidden="true">&times;</span></button>
+    </header>
+    <div class="pcms-modal-body">
+        <section class="ai-score-overview" aria-label="Model Card summary">
+            <div><span>Training Mode</span><strong><?= htmlspecialchars((string) $cardMeta['training_mode']) ?></strong></div>
+            <div><span>Portfolio Samples</span><strong><?= (int) $cardMeta['sample_count'] ?> assets (<?= (int) $cardMeta['positive_samples'] ?> risk-labeled)</strong></div>
+            <div><span>24-Month Forecast</span><strong>₱<?= htmlspecialchars(number_format((float) ($cardBudget['total_24m_budget'] ?? 0.0), 2)) ?></strong></div>
+            <div><span>Model Intercept (Bias)</span><strong><?= htmlspecialchars(number_format((float) ($cardMeta['bias'] ?? 0.0), 3)) ?></strong></div>
+        </section>
+
+        <section class="pcms-detail-section" style="margin-top:16px;" aria-label="Learned Feature Weights">
+            <h3>Learned Logistic Regression Feature Weights</h3>
+            <p class="pcms-form-hint" style="margin-bottom:12px;">
+                Positive weights increase predicted 90-day corrective failure probability when each normalized feature (0.0 to 1.0) is present.
+            </p>
+            <div class="ai-ml-weight-list">
+                <?php foreach (($cardMeta['learned_weights'] ?? []) as $wRow): ?>
+                <?php
+                    $wVal = (float) ($wRow['weight'] ?? 0.0);
+                    $wPct = min(100, max(4, (int) round((abs($wVal) / $maxAbsWeight) * 100)));
+                ?>
+                <div class="ai-ml-weight-row">
+                    <div class="ai-ml-weight-head">
+                        <span><?= htmlspecialchars((string) ($wRow['label'] ?? '')) ?></span>
+                        <strong><?= ($wVal >= 0 ? '+' : '') . htmlspecialchars(number_format($wVal, 3)) ?></strong>
+                    </div>
+                    <div class="ai-ml-weight-track" aria-hidden="true">
+                        <div class="ai-ml-weight-bar<?= $wVal < 0 ? ' is-negative' : '' ?>" style="width: <?= $wPct ?>%;"></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </section>
+
+        <section class="pcms-detail-section" style="margin-top:16px;" aria-label="Replacement Budget Horizon Breakdown">
+            <h3>Projected Replacement Budget Horizons</h3>
+            <div class="ai-interpretation-grid">
+                <div>
+                    <span>Immediate / 0–6 Months</span>
+                    <strong>₱<?= htmlspecialchars(number_format((float) ($cardBudget['horizon_6m']['estimated_budget'] ?? 0.0), 2)) ?></strong>
+                    <small><?= (int) ($cardBudget['horizon_6m']['count'] ?? 0) ?> valued assets</small>
+                </div>
+                <div>
+                    <span>Near-Term / 6–12 Months</span>
+                    <strong>₱<?= htmlspecialchars(number_format((float) ($cardBudget['horizon_12m']['estimated_budget'] ?? 0.0), 2)) ?></strong>
+                    <small><?= (int) ($cardBudget['horizon_12m']['count'] ?? 0) ?> valued assets</small>
+                </div>
+                <div>
+                    <span>Medium-Term / 12–24 Months</span>
+                    <strong>₱<?= htmlspecialchars(number_format((float) ($cardBudget['horizon_24m']['estimated_budget'] ?? 0.0), 2)) ?></strong>
+                    <small><?= (int) ($cardBudget['horizon_24m']['count'] ?? 0) ?> valued assets<?php if ((int) ($cardBudget['unvalued_risk_count'] ?? 0) > 0): ?> · <?= (int) $cardBudget['unvalued_risk_count'] ?> unvalued at risk<?php endif; ?></small>
+                </div>
+            </div>
+        </section>
+
+        <div class="ai-read-only-confirmation" role="note">
+            <i class="fas fa-shield-halved" aria-hidden="true"></i>
+            <span>AIML-V3.0 runs 100% in read-only pure PHP with zero external APIs or database mutations. All replacement and maintenance approvals remain human decisions.</span>
+        </div>
     </div>
     <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button></footer>
 </div>

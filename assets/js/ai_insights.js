@@ -4,6 +4,8 @@
     var modalApi = window.PCMSModal;
     var analysisModal = document.getElementById('aiAnalysisModal');
     var comparisonModal = document.getElementById('aiComparisonModal');
+    var modelCardModal = document.getElementById('aiModelCardModal');
+    var openModelCardBtn = document.getElementById('openAiModelCard');
     var searchInput = document.getElementById('aiInsightSearch');
     var levelFilter = document.getElementById('aiInsightLevelFilter');
     var statusFilter = document.getElementById('aiInsightStatusFilter');
@@ -140,7 +142,9 @@
         setText('aiPrimaryConcern', analysis.presentation.concern.label);
         setText('aiCoverageLabel', analysis.presentation.coverage.label);
         setText('aiAnalysisDate', formatDate(analysis.analysis_date));
-        setText('aiAnalysisRuleVersion', analysis.rule_version + ' · ' + analysis.interpretation_version);
+        var versionParts = [analysis.rule_version, analysis.interpretation_version];
+        if (analysis.ml && analysis.ml.version) versionParts.push(analysis.ml.version);
+        setText('aiAnalysisRuleVersion', versionParts.filter(Boolean).join(' · '));
         setText('aiMaintenancePattern', analysis.presentation.maintenance_label);
         setText('aiMaintenanceExplanation', analysis.presentation.maintenance_explanation);
         setText('aiMaintenancePatternDetail', 'Technical label: ' +
@@ -198,6 +202,35 @@
         var ageLabel = (dep.age_months !== null && dep.age_months !== undefined) ? dep.age_months + ' mos age' : 'Age unrecorded';
         var lifeLabel = (dep.useful_life_months !== null && dep.useful_life_months !== undefined) ? dep.useful_life_months + ' mos useful life' : 'Useful life unconfigured';
         setText('aiDepreciationUsefulLife', ageLabel + ' / ' + lifeLabel);
+
+        var ml = analysis.ml || {};
+        var mlProb = (ml.failure_probability !== undefined && ml.failure_probability !== null) ? ml.failure_probability + '%' : '0%';
+        var mlTier = ml.failure_tier || 'Stable';
+        var mlBadge = document.getElementById('aiMlRiskBadge');
+        if (mlBadge) {
+            mlBadge.textContent = mlTier;
+            mlBadge.dataset.mlTier = mlTier.toLowerCase().replace(/\s+/g, '-');
+        }
+        setText('aiMlFailureProb', mlProb);
+        var mlAnomaly = ml.anomaly || {};
+        var anomalyLabel = mlAnomaly.status || 'Normal Peer Range';
+        if (mlAnomaly.z_score !== undefined && mlAnomaly.z_score !== null && Number(mlAnomaly.peer_count || 0) >= 3) {
+            anomalyLabel += ' (Z = ' + Number(mlAnomaly.z_score).toFixed(2) + ')';
+        }
+        setText('aiMlAnomalyStatus', anomalyLabel);
+        setText('aiMlAnomalyExplanation', mlAnomaly.explanation || '');
+        setText('aiMlReplacementWindow', ml.replacement_window || '24+ Months');
+
+        var driverContainer = document.getElementById('aiMlDriverPills');
+        if (driverContainer) {
+            driverContainer.replaceChildren();
+            (ml.top_drivers || ['No Elevated Risk Factors']).forEach(function (driverText) {
+                var pill = document.createElement('span');
+                pill.className = 'ai-ml-driver-pill';
+                pill.textContent = driverText;
+                driverContainer.appendChild(pill);
+            });
+        }
 
         var floor = analysis.priority_floor || {};
         var floorSection = document.getElementById('aiPriorityFloorSection');
@@ -381,6 +414,11 @@
         if (searchInput) searchInput.focus();
     });
     if (compareButton) compareButton.addEventListener('click', openComparison);
+    if (openModelCardBtn && modelCardModal && modalApi) {
+        openModelCardBtn.addEventListener('click', function () {
+            modalApi.open(modelCardModal, openModelCardBtn);
+        });
+    }
 
     if (scenarioForm) scenarioForm.addEventListener('submit', function (event) {
         event.preventDefault();
