@@ -57,6 +57,17 @@ if ($headerInitials === '') {
 </head>
 
 <body>
+<script>
+(function() {
+    try {
+        if (localStorage.getItem('pcmsSidebarOpenV4') !== 'true') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    } catch (e) {
+        document.body.classList.add('sidebar-collapsed');
+    }
+})();
+</script>
 
 <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
 
@@ -67,10 +78,10 @@ if ($headerInitials === '') {
             type="button"
             class="menu-toggle"
             id="menuToggle"
-            aria-label="Hide navigation"
+            aria-label="Open Menu"
             aria-controls="sidebar"
-            aria-expanded="true"
-            title="Toggle navigation"
+            aria-expanded="false"
+            title="Open Menu"
         >
             <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
@@ -82,6 +93,12 @@ if ($headerInitials === '') {
     </div>
 
     <div class="top-header-right">
+        <button type="button" class="pcms-cmd-trigger" id="pcmsCmdTrigger" title="Quick navigation (Ctrl+K)">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <span>Quick Jump...</span>
+            <kbd>Ctrl K</kbd>
+        </button>
+
         <button type="button" class="pcms-theme-toggle" id="pcmsThemeToggle" aria-label="Switch Light / Dark Mode" title="Switch Light / Dark Mode">
             <i class="fas fa-moon" id="pcmsThemeIcon" aria-hidden="true"></i>
         </button>
