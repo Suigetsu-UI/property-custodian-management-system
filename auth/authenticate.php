@@ -60,12 +60,24 @@ try {
                 clearLoginAccountFailures($pdo, $employeeID);
             }
         } else {
+            error_log(sprintf(
+                '[PCMS Auth] Login rejected (user_found=%s active=%s)',
+                $row ? 'yes' : 'no',
+                ($row && isUserAccountActive($row['is_active'])) ? 'yes' : 'no'
+            ));
             recordLoginFailure($pdo, $employeeID, $clientIp);
         }
+    } else {
+        error_log('[PCMS Auth] Login blocked by throttle cooldown.');
     }
 
     $pdo->commit();
 } catch (Throwable $e) {
+    error_log(sprintf(
+        '[PCMS Auth] Login exception (%s): %s',
+        get_class($e),
+        $e->getMessage()
+    ));
     if ($pdo instanceof PDO && $pdo->inTransaction()) {
         try {
             $pdo->rollBack();

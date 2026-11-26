@@ -39,6 +39,11 @@ try {
         (string) $pendingState['purpose']
     );
 } catch (Throwable $exception) {
+    error_log(sprintf(
+        '[PCMS MFA Enroll] Failed to load enrollment (%s): %s',
+        get_class($exception),
+        $exception->getMessage()
+    ));
     clearPendingMfaSession();
     header('Location: login.php?error=session');
     exit();

@@ -40,6 +40,15 @@ function getDbConnection(): PDO
             ]
         );
     } catch (PDOException $e) {
+        $safeDetail = preg_replace('/password=[^\s;]+/i', 'password=***', $e->getMessage()) ?? 'PDOException';
+        error_log(sprintf(
+            '[PCMS DB] Connection failed (host=%s port=%s db=%s sslmode=%s): %s',
+            $config['DB_HOST'],
+            $config['DB_PORT'],
+            $config['DB_NAME'],
+            $config['DB_SSLMODE'],
+            $safeDetail
+        ));
         throw new RuntimeException(
             'Database connection failed. Check the database configuration.'
         );
