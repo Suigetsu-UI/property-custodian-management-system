@@ -8,3 +8,5 @@ build/
 .tmp/
 credentials.json
 token.json
+
+docs/Manuscript/

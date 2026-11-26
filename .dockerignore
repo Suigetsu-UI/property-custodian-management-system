@@ -4,6 +4,14 @@
 services/procurement/.env
 services/property_core/.env
 services/property_core/.env.test
+docs/Manuscript
+.agents
+.tmp
+directives
+execution
+scratch
+UI-design
+start_pcms.bat
 deliverables
 qa_*
 *.log

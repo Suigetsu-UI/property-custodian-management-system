@@ -279,6 +279,11 @@ final class ProcurementServiceClient
             return null;
         }
 
+        $host = strtolower((string) parse_url($this->baseUrl, PHP_URL_HOST));
+        if (!in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
+            return null;
+        }
+
         $serviceRoot = __DIR__ . '/../services/procurement';
         if (!is_file($serviceRoot . '/config.php')) {
             return null;
