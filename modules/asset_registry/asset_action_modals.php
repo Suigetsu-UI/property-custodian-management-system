@@ -93,7 +93,7 @@
     Close
 </button>
 
-<button type="button" class="btn btn-warning" id="editAssetFromView">
+<button type="button" class="btn btn-warning" id="editAssetFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>
     Edit Asset
 </button>
 
@@ -351,4 +351,38 @@
 
 </div>
 
+</div>
+
+<div
+    id="archiveAssetModal"
+    class="modal pcms-modal pcms-modal--sm"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="archiveAssetTitle"
+>
+<div class="modal-content pcms-modal-dialog">
+<form id="archiveAssetForm" class="pcms-modal-form" method="POST" action="archive_asset.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="archiveAssetBusinessID" name="asset_id">
+<header class="pcms-modal-header">
+    <div><span class="pcms-modal-eyebrow">Archive Validation</span><h2 id="archiveAssetTitle">Archive Registered Asset</h2><p>Move an eligible Available Asset to the Archive.</p></div>
+    <button type="button" class="close-modal" data-modal-close aria-label="Close Archive Asset"><span aria-hidden="true">&times;</span></button>
+</header>
+<div class="pcms-modal-body">
+    <dl class="pcms-detail-grid" style="margin-bottom:12px;">
+        <div><dt>Asset ID</dt><dd id="archiveAssetIDText">—</dd></div>
+        <div><dt>Asset Name</dt><dd id="archiveAssetNameText">—</dd></div>
+    </dl>
+    <div class="pcms-delete-policy-box" style="margin-bottom:12px;">
+        <strong>Institutional Archive Policy:</strong> Only <em>Available</em> Assets with zero Maintenance, Audit, or Disposition history can be archived. Archiving restores <strong>1 stock unit</strong> to linked Inventory. Sold Assets are permanently protected.
+    </div>
+    <div class="form-row">
+        <label for="archiveAssetReason">Archive Reason <span class="pcms-cell-meta">(Optional)</span></label>
+        <input type="text" id="archiveAssetReason" name="archive_reason" maxlength="500" placeholder="e.g., Duplicate tag, returned to bulk stock...">
+    </div>
+</div>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn pcms-btn-archive">Confirm Archive</button></footer>
+</form>
+</div>
 </div>

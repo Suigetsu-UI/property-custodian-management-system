@@ -150,6 +150,31 @@ final class ProcurementServiceClient
         );
     }
 
+    public function archive(
+        string $businessId,
+        array $payload,
+        string $actor
+    ): array {
+        return $this->request(
+            'POST',
+            '/api/v1/procurements/' . rawurlencode($businessId) . '/archive',
+            [],
+            $payload,
+            $actor
+        );
+    }
+
+    public function restore(string $businessId, string $actor): array
+    {
+        return $this->request(
+            'POST',
+            '/api/v1/procurements/' . rawurlencode($businessId) . '/restore',
+            [],
+            [],
+            $actor
+        );
+    }
+
     public function summary(): array
     {
         return $this->request('GET', '/api/v1/procurements/summary');

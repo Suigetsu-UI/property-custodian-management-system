@@ -3,6 +3,9 @@
 require_once __DIR__ . '/../../auth/check_auth.php';
 require_once __DIR__ . '/../../includes/property_core_gateway.php';
 
+$viewMode = trim((string) ($_GET['view'] ?? '')) === 'archived' ? 'archived' : 'active';
+$isArchiveView = $viewMode === 'archived';
+
 $assetFilters = [
     'search' => substr(trim((string) ($_GET['search'] ?? '')), 0, 200),
     'category' => trim((string) ($_GET['category'] ?? '')),
@@ -10,6 +13,7 @@ $assetFilters = [
     'location' => trim((string) ($_GET['location'] ?? '')),
     'lifecycle' => trim((string) ($_GET['lifecycle'] ?? '')),
     'sort' => trim((string) ($_GET['sort'] ?? '')),
+    'archived' => $isArchiveView ? '1' : '',
     'page' => max(1, (int) ($_GET['page'] ?? 1)),
     'per_page' => 25,
 ];
@@ -39,6 +43,7 @@ $assetSummary = [
     'under_maintenance' => 0,
     'lost' => 0,
     'sold' => 0,
+    'archived' => 0,
 ];
 $assetServiceAvailable = true;
 $availableStockOptions = [];
@@ -57,20 +62,29 @@ try {
 include __DIR__ . '/../../includes/header.php';
 
 $errorMessages = [
-    'assigned' => 'Delete Validation Blocked: Assigned Assets, Assets under Maintenance, or Assets with Maintenance/Audit/Disposition history cannot be deleted. Return the Asset from custody first.',
-    'lost' => 'Delete Validation Blocked: This Asset is marked Lost and cannot be deleted or changed until its Audit status is resolved.',
-    'maintenance' => 'Delete Validation Blocked: This Asset is currently under Maintenance. Complete the Maintenance record before changing or deleting it.',
-    'history' => 'Delete Validation Blocked: Assigned Assets, Assets under Maintenance, or Assets with Maintenance/Audit/Disposition history cannot be deleted.',
-    'sold' => 'Delete Validation Blocked: This Asset is Sold and is retained as a read-only historical record.',
+    'assigned' => 'Validation Blocked: Assigned Assets, Assets under Maintenance, or Assets with Maintenance/Audit/Disposition history cannot be archived or permanently deleted. Return the Asset from custody first.',
+    'lost' => 'Validation Blocked: This Asset is marked Lost and cannot be archived, deleted, or changed until its Audit status is resolved.',
+    'maintenance' => 'Validation Blocked: This Asset is currently under Maintenance. Complete the Maintenance record before changing or archiving it.',
+    'history' => 'Validation Blocked: Assigned Assets, Assets under Maintenance, or Assets with Maintenance/Audit/Disposition history cannot be archived or permanently deleted.',
+    'sold' => 'Validation Blocked: This Asset is Sold and is retained as a terminal read-only historical record.',
     'invalid_id' => 'The Asset ID is invalid or was not issued for this session. Please reopen Register Asset and try again.',
-    'stock' => 'The selected Inventory item is no longer available for registration.',
+    'stock' => 'Insufficient Stock: The linked Inventory item has no available stock (quantity >= 1 required) to restore this Asset.',
     'inventory' => 'Please select a valid available Inventory item.',
     'not_found' => 'The requested Asset record was not found.',
+    'archived' => 'Action Blocked: Archived Assets and Inventory items cannot be modified until restored.',
+    'already_archived' => 'This Asset record is already in the Archive.',
+    'not_archived' => 'Only archived Asset records can be restored or permanently deleted.',
     'state_changed' => 'The Asset state changed before the request completed. Refresh and try again.',
     'save_failed' => 'The Asset record could not be saved. Please check the entered values and try again.',
     'service_unavailable' => 'Property Core service is temporarily unavailable. Other PCMS modules remain available.',
 ];
+$statusMessages = [
+    'archived' => 'Asset moved to the Archive and 1 unit was restored to Inventory stock.',
+    'restored' => 'Asset restored to active registry and 1 unit was deducted from Inventory stock.',
+    'deleted' => 'Archived Asset permanently deleted.',
+];
 $errorKey = trim((string) ($_GET['error'] ?? ''));
+$statusMsgKey = trim((string) ($_GET['status_msg'] ?? ''));
 ?>
 
 <div class="layout">
@@ -91,6 +105,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
+                <?php if (!$isArchiveView): ?>
                 <button
                     type="button"
                     id="openAssetModal"
@@ -100,8 +115,21 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-plus" aria-hidden="true"></i>
                     <span>Register Asset</span>
                 </button>
+                <?php endif; ?>
             </div>
         </section>
+
+        <nav class="pcms-view-tabs" aria-label="Asset Registry views">
+            <a href="index.php" class="pcms-view-tab <?= !$isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-list" aria-hidden="true"></i>
+                <span>Active Assets</span>
+            </a>
+            <a href="index.php?view=archived" class="pcms-view-tab <?= $isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
+                <span class="pcms-view-tab-count"><?= (int) $assetSummary['archived'] ?></span>
+            </a>
+        </nav>
 
         <section class="pcms-module-kpis" aria-label="Asset Registry summary metrics">
             <article class="pcms-module-kpi" data-tone="plum">
@@ -146,6 +174,11 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <?php elseif (isset($errorMessages[$errorKey])): ?>
         <div class="error-message" role="alert">
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
+        </div>
+
+        <?php elseif (isset($statusMessages[$statusMsgKey])): ?>
+        <div class="success-message" role="status">
+            <?= htmlspecialchars($statusMessages[$statusMsgKey]) ?>
         </div>
 
         <?php endif; ?>

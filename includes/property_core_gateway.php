@@ -130,6 +130,9 @@ function inventoryGatewayErrorKey(Throwable $error): string
         'DUPLICATE_INVENTORY_ITEM' => 'duplicate_item',
         'INVALID_INVENTORY_ID' => 'invalid_id',
         'INVENTORY_NOT_FOUND' => 'not_found',
+        'RECORD_ARCHIVED' => 'archived',
+        'RECORD_ALREADY_ARCHIVED' => 'already_archived',
+        'RECORD_NOT_ARCHIVED' => 'not_archived',
         default => 'save_failed',
     };
 }
@@ -160,6 +163,9 @@ function assetGatewayErrorKey(Throwable $error): string
         'ASSET_NOT_RETURNABLE',
         'ASSET_DELETE_FORBIDDEN',
         'ASSET_STATE_CHANGED' => 'state_changed',
+        'RECORD_ARCHIVED' => 'archived',
+        'RECORD_ALREADY_ARCHIVED' => 'already_archived',
+        'RECORD_NOT_ARCHIVED' => 'not_archived',
         default => 'save_failed',
     };
 }
@@ -184,6 +190,9 @@ function dispositionGatewayErrorKey(Throwable $error): string
         'ASSET_DISPOSITION_NOT_ELIGIBLE',
         'DISPOSITION_APPROVAL_REQUIRED' => 'not_eligible',
         'ASSET_STATE_CHANGED' => 'state_changed',
+        'RECORD_ARCHIVED' => 'archived',
+        'RECORD_ALREADY_ARCHIVED' => 'already_archived',
+        'RECORD_NOT_ARCHIVED' => 'not_archived',
         default => 'save_failed',
     };
 }

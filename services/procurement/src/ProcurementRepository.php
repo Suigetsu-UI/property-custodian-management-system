@@ -16,7 +16,8 @@ final class ProcurementRepository implements ProcurementStore
         'id, procurement_id, item_name, category, brand, model, ' .
         'specifications, unit, purpose, quantity, supplier, ' .
         'requested_by, request_date, status, approved_by, approval_date, ' .
-        'delivery_date, remarks, delivered_quantity, created_at, updated_at';
+        'delivery_date, remarks, delivered_quantity, archived_at, archived_by, ' .
+        'archive_reason, created_at, updated_at';
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -29,6 +30,11 @@ final class ProcurementRepository implements ProcurementStore
         $search = trim((string) ($filters['search'] ?? ''));
         $status = trim((string) ($filters['status'] ?? ''));
         $supplier = trim((string) ($filters['supplier'] ?? ''));
+        $archivedOnly = in_array(
+            strtolower(trim((string) ($filters['archived'] ?? ''))),
+            ['1', 'true', 'only', 'archived'],
+            true
+        );
 
         if (
             $status !== '' &&
@@ -41,7 +47,7 @@ final class ProcurementRepository implements ProcurementStore
             );
         }
 
-        $where = [];
+        $where = [$archivedOnly ? 'archived_at IS NOT NULL' : 'archived_at IS NULL'];
         $parameters = [];
 
         if ($search !== '') {
@@ -84,10 +90,11 @@ final class ProcurementRepository implements ProcurementStore
         $page = min($page, $totalPages);
         $offset = ($page - 1) * $perPage;
 
+        $orderBy = $archivedOnly ? 'archived_at DESC, id DESC' : 'id ASC';
         $statement = $this->pdo->prepare(
             'SELECT ' . self::RECORD_COLUMNS .
             ' FROM procurement' . $whereSql .
-            ' ORDER BY id ASC LIMIT :limit OFFSET :offset'
+            ' ORDER BY ' . $orderBy . ' LIMIT :limit OFFSET :offset'
         );
 
         foreach ($parameters as $name => $value) {
@@ -102,10 +109,12 @@ final class ProcurementRepository implements ProcurementStore
             $statement->fetchAll()
         );
 
+        $supplierFilterSql = $archivedOnly ? 'archived_at IS NOT NULL' : 'archived_at IS NULL';
         $supplierStatement = $this->pdo->query(
             "SELECT DISTINCT supplier
              FROM procurement
-             WHERE supplier IS NOT NULL
+             WHERE {$supplierFilterSql}
+               AND supplier IS NOT NULL
                AND trim(supplier) <> ''
              ORDER BY supplier ASC
              LIMIT 100"
@@ -123,6 +132,7 @@ final class ProcurementRepository implements ProcurementStore
                 'search' => $search,
                 'status' => $status,
                 'supplier' => $supplier,
+                'archived' => $archivedOnly ? '1' : '',
                 'suppliers' => array_values(array_filter(array_map(
                     static fn (array $row): string =>
                         trim((string) ($row['supplier'] ?? '')),
@@ -301,7 +311,7 @@ final class ProcurementRepository implements ProcurementStore
                         specifications, unit, purpose, quantity,
                         supplier, requested_by, request_date, status,
                         approved_by, approval_date, delivery_date, remarks,
-                        delivered_quantity
+                        delivered_quantity, archived_at
                  FROM procurement
                  WHERE procurement_id = :procurement_id
                  FOR UPDATE"
@@ -314,6 +324,14 @@ final class ProcurementRepository implements ProcurementStore
                     'PROCUREMENT_NOT_FOUND',
                     'The requested procurement record was not found.',
                     404
+                );
+            }
+
+            if (($existing['archived_at'] ?? null) !== null) {
+                throw new ProcurementDomainException(
+                    'RECORD_ARCHIVED',
+                    'Archived procurement records cannot be modified. Restore the record first.',
+                    409
                 );
             }
 
@@ -474,7 +492,7 @@ final class ProcurementRepository implements ProcurementStore
             $this->pdo->beginTransaction();
             $statement = $this->pdo->prepare(
                 "SELECT procurement_id, item_name, category, status,
-                        delivered_quantity
+                        delivered_quantity, archived_at
                  FROM procurement
                  WHERE procurement_id = :procurement_id
                  FOR UPDATE"
@@ -487,6 +505,14 @@ final class ProcurementRepository implements ProcurementStore
                     'PROCUREMENT_NOT_FOUND',
                     'The requested procurement record was not found.',
                     404
+                );
+            }
+
+            if (($record['archived_at'] ?? null) === null) {
+                throw new ProcurementDomainException(
+                    'RECORD_NOT_ARCHIVED',
+                    'Only archived procurement records can be permanently deleted. Archive the record first.',
+                    409
                 );
             }
 
@@ -508,13 +534,14 @@ final class ProcurementRepository implements ProcurementStore
 
             $this->recordPropertyEvent([
                 'module' => 'Procurement',
-                'event_type' => 'Deleted',
+                'event_type' => 'Permanently Deleted',
                 'business_id' => $businessId,
                 'record_name_snap' => $record['item_name'],
                 'category_snap' => $record['category'],
                 'event_date' => $this->today(),
                 'from_status' => $record['status'],
                 'performed_by' => $actor,
+                'description' => 'Archived procurement request permanently deleted.',
             ]);
 
             $delete = $this->pdo->prepare(
@@ -530,18 +557,162 @@ final class ProcurementRepository implements ProcurementStore
         }
     }
 
+    public function archive(string $businessId, array $input, string $actor): array
+    {
+        $reason = $this->optionalString($input['archive_reason'] ?? null, 500);
+
+        try {
+            $this->pdo->beginTransaction();
+            $statement = $this->pdo->prepare(
+                "SELECT procurement_id, item_name, category, status,
+                        delivered_quantity, archived_at
+                 FROM procurement
+                 WHERE procurement_id = :procurement_id
+                 FOR UPDATE"
+            );
+            $statement->execute(['procurement_id' => $businessId]);
+            $record = $statement->fetch();
+
+            if (!$record) {
+                throw new ProcurementDomainException(
+                    'PROCUREMENT_NOT_FOUND',
+                    'The requested procurement record was not found.',
+                    404
+                );
+            }
+
+            if (($record['archived_at'] ?? null) !== null) {
+                throw new ProcurementDomainException(
+                    'RECORD_ALREADY_ARCHIVED',
+                    'This procurement record is already archived.',
+                    409
+                );
+            }
+
+            if ((int) $record['delivered_quantity'] > 0) {
+                throw new ProcurementDomainException(
+                    'DELIVERED_PROCUREMENT_DELETE_FORBIDDEN',
+                    'A delivered procurement record cannot be archived.',
+                    409
+                );
+            }
+
+            if (in_array((string) ($record['status'] ?? ''), ['Approved', 'Delivered'], true)) {
+                throw new ProcurementDomainException(
+                    'PROCUREMENT_DELETE_FORBIDDEN',
+                    'Archive Validation Failed: Approved or Delivered procurement requests cannot be archived to preserve institutional acquisition and stock history.',
+                    409
+                );
+            }
+
+            $archive = $this->pdo->prepare(
+                "UPDATE procurement SET
+                    archived_at = now(),
+                    archived_by = :archived_by,
+                    archive_reason = :archive_reason,
+                    updated_at = now()
+                 WHERE procurement_id = :id"
+            );
+            $archive->execute([
+                'archived_by' => $actor,
+                'archive_reason' => $reason,
+                'id' => $businessId,
+            ]);
+
+            $this->recordPropertyEvent([
+                'module' => 'Procurement',
+                'event_type' => 'Archived',
+                'business_id' => $businessId,
+                'record_name_snap' => $record['item_name'],
+                'category_snap' => $record['category'],
+                'event_date' => $this->today(),
+                'from_status' => $record['status'],
+                'performed_by' => $actor,
+                'description' => $reason ?? 'Procurement request archived.',
+            ]);
+
+            $this->pdo->commit();
+
+            return ['procurement_id' => $businessId, 'archived' => true];
+        } catch (Throwable $error) {
+            $this->rollBackIfNeeded();
+            throw $error;
+        }
+    }
+
+    public function restore(string $businessId, string $actor): array
+    {
+        try {
+            $this->pdo->beginTransaction();
+            $statement = $this->pdo->prepare(
+                "SELECT procurement_id, item_name, category, status, archived_at
+                 FROM procurement
+                 WHERE procurement_id = :procurement_id
+                 FOR UPDATE"
+            );
+            $statement->execute(['procurement_id' => $businessId]);
+            $record = $statement->fetch();
+
+            if (!$record) {
+                throw new ProcurementDomainException(
+                    'PROCUREMENT_NOT_FOUND',
+                    'The requested procurement record was not found.',
+                    404
+                );
+            }
+
+            if (($record['archived_at'] ?? null) === null) {
+                throw new ProcurementDomainException(
+                    'RECORD_NOT_ARCHIVED',
+                    'Only archived procurement records can be restored.',
+                    409
+                );
+            }
+
+            $restore = $this->pdo->prepare(
+                "UPDATE procurement SET
+                    archived_at = NULL,
+                    archived_by = NULL,
+                    archive_reason = NULL,
+                    updated_at = now()
+                 WHERE procurement_id = :id"
+            );
+            $restore->execute(['id' => $businessId]);
+
+            $this->recordPropertyEvent([
+                'module' => 'Procurement',
+                'event_type' => 'Restored',
+                'business_id' => $businessId,
+                'record_name_snap' => $record['item_name'],
+                'category_snap' => $record['category'],
+                'event_date' => $this->today(),
+                'to_status' => $record['status'],
+                'performed_by' => $actor,
+                'description' => 'Procurement request restored from archive.',
+            ]);
+
+            $this->pdo->commit();
+
+            return $this->find($businessId);
+        } catch (Throwable $error) {
+            $this->rollBackIfNeeded();
+            throw $error;
+        }
+    }
+
     public function summary(): array
     {
         $counts = $this->pdo->query(
             "SELECT
-                COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE status = 'Pending') AS pending,
-                COUNT(*) FILTER (WHERE status = 'Approved') AS approved,
-                COUNT(*) FILTER (WHERE status = 'Delivered') AS delivered,
-                COUNT(*) FILTER (WHERE status = 'Rejected') AS rejected,
+                COUNT(*) FILTER (WHERE archived_at IS NULL) AS total,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Pending') AS pending,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Approved') AS approved,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Delivered') AS delivered,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Rejected') AS rejected,
                 COUNT(*) FILTER (
-                    WHERE status IN ('Pending', 'Approved')
-                ) AS open
+                    WHERE archived_at IS NULL AND status IN ('Pending', 'Approved')
+                ) AS open,
+                COUNT(*) FILTER (WHERE archived_at IS NOT NULL) AS archived
              FROM procurement"
         )->fetch();
 
@@ -551,6 +722,7 @@ final class ProcurementRepository implements ProcurementStore
                      THEN 'Unknown' ELSE supplier END AS supplier_name,
                 COUNT(*) AS record_count
              FROM procurement
+             WHERE archived_at IS NULL
              GROUP BY supplier_name
              ORDER BY supplier_name ASC
              LIMIT 100"
@@ -564,12 +736,15 @@ final class ProcurementRepository implements ProcurementStore
 
         $recent = $this->pdo->query(
             "SELECT procurement_id, item_name, quantity, supplier, status
-             FROM procurement ORDER BY id DESC LIMIT 5"
+             FROM procurement
+             WHERE archived_at IS NULL
+             ORDER BY id DESC LIMIT 5"
         )->fetchAll();
         $delivered = $this->pdo->query(
             "SELECT procurement_id, item_name, category, quantity, status
              FROM procurement
-             WHERE status = 'Delivered'
+             WHERE archived_at IS NULL
+               AND status = 'Delivered'
              ORDER BY id DESC LIMIT 5"
         )->fetchAll();
 
@@ -588,6 +763,7 @@ final class ProcurementRepository implements ProcurementStore
             'delivered' => (int) ($counts['delivered'] ?? 0),
             'rejected' => (int) ($counts['rejected'] ?? 0),
             'open' => (int) ($counts['open'] ?? 0),
+            'archived' => (int) ($counts['archived'] ?? 0),
             'by_supplier' => $bySupplier,
             'recent' => $recent,
             'recently_delivered' => $delivered,
@@ -740,6 +916,9 @@ final class ProcurementRepository implements ProcurementStore
                 ? (string) $record['unit']
                 : 'Unit';
         $record['purpose'] = $record['purpose'] ?? null;
+        $record['archived_at'] = $record['archived_at'] ?? null;
+        $record['archived_by'] = $record['archived_by'] ?? null;
+        $record['archive_reason'] = $record['archive_reason'] ?? null;
         return $record;
     }
 
@@ -765,6 +944,7 @@ final class ProcurementRepository implements ProcurementStore
              FROM inventory
              WHERE lower(asset_name) = lower(:asset_name)
                AND lower(category) = lower(:category)
+               AND archived_at IS NULL
              FOR UPDATE"
         );
         $select->execute([
@@ -919,6 +1099,7 @@ final class ProcurementRepository implements ProcurementStore
              FROM inventory
              WHERE lower(asset_name) = lower(:asset_name)
                AND lower(category) = lower(:category)
+               AND archived_at IS NULL
              FOR UPDATE"
         );
         $rows = ['old' => null, 'new' => null];
@@ -1044,6 +1225,7 @@ final class ProcurementRepository implements ProcurementStore
              FROM inventory
              WHERE lower(asset_name) = lower(:asset_name)
                AND lower(category) = lower(:category)
+               AND archived_at IS NULL
              LIMIT 1"
         );
         $statement->execute([

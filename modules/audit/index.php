@@ -5,22 +5,27 @@ require_once __DIR__ . "/../../includes/database.php";
 
 $pdo = getDbConnection();
 
+$viewMode = trim($_GET['view'] ?? '') === 'archived' ? 'archived' : 'active';
+$isArchiveView = $viewMode === 'archived';
+
 $auditSummary = [
     'total' => 0,
     'verified' => 0,
     'damaged' => 0,
     'flagged' => 0,
+    'archived' => 0,
 ];
 
 try {
     $summaryRow = $pdo->query(
         "SELECT
-            COUNT(*) AS total,
-            COUNT(*) FILTER (WHERE result = 'Verified') AS verified,
-            COUNT(*) FILTER (WHERE result = 'Damaged') AS damaged,
+            COUNT(*) FILTER (WHERE archived_at IS NULL) AS total,
+            COUNT(*) FILTER (WHERE archived_at IS NULL AND result = 'Verified') AS verified,
+            COUNT(*) FILTER (WHERE archived_at IS NULL AND result = 'Damaged') AS damaged,
             COUNT(*) FILTER (
-                WHERE result IN ('Missing', 'For Investigation')
-            ) AS flagged
+                WHERE archived_at IS NULL AND result IN ('Missing', 'For Investigation')
+            ) AS flagged,
+            COUNT(*) FILTER (WHERE archived_at IS NOT NULL) AS archived
          FROM audits"
     )->fetch();
 
@@ -29,6 +34,7 @@ try {
         $auditSummary['verified'] = (int) ($summaryRow['verified'] ?? 0);
         $auditSummary['damaged'] = (int) ($summaryRow['damaged'] ?? 0);
         $auditSummary['flagged'] = (int) ($summaryRow['flagged'] ?? 0);
+        $auditSummary['archived'] = (int) ($summaryRow['archived'] ?? 0);
     }
 } catch (Throwable $e) {
     // Keep defaults if query fails
@@ -58,6 +64,7 @@ include "../../includes/header.php";
         </div>
     </div>
     <div class="pcms-module-hero-actions">
+        <?php if (!$isArchiveView): ?>
         <button
             type="button"
             id="openAuditModal"
@@ -66,8 +73,21 @@ include "../../includes/header.php";
             <i class="fas fa-plus" aria-hidden="true"></i>
             <span>Add Audit</span>
         </button>
+        <?php endif; ?>
     </div>
 </section>
+
+<nav class="pcms-view-tabs" aria-label="Audit views">
+    <a href="index.php" class="pcms-view-tab <?= !$isArchiveView ? 'is-active' : '' ?>">
+        <i class="fas fa-list" aria-hidden="true"></i>
+        <span>Active Audits</span>
+    </a>
+    <a href="index.php?view=archived" class="pcms-view-tab <?= $isArchiveView ? 'is-active' : '' ?>">
+        <i class="fas fa-box-archive" aria-hidden="true"></i>
+        <span>Archive</span>
+        <span class="pcms-view-tab-count"><?= (int) $auditSummary['archived'] ?></span>
+    </a>
+</nav>
 
 <section class="pcms-module-kpis" aria-label="Audit summary metrics">
     <article class="pcms-module-kpi" data-tone="plum">
@@ -127,7 +147,42 @@ Sold Assets are terminal historical records and cannot be changed through Audit.
 
 <?php if (($_GET['error'] ?? '') === 'delete_forbidden'): ?>
 <div class="error-message" role="alert">
-Delete Validation Failed: Ongoing or Completed audit records cannot be deleted because they serve as official physical verification evidence.
+Validation Blocked: Ongoing or Completed audit records cannot be archived or permanently deleted because they serve as official physical verification evidence.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'asset_archived'): ?>
+<div class="error-message" role="alert">
+Action Blocked: The parent Asset is currently archived. Restore the Asset before scheduling, updating, or restoring its Audit records.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'archived'): ?>
+<div class="error-message" role="alert">
+Action Blocked: Archived audit records cannot be edited. Restore the record first.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'already_archived'): ?>
+<div class="error-message" role="alert">
+This audit record is already in the Archive.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'not_archived'): ?>
+<div class="error-message" role="alert">
+Only archived audit records can be restored or permanently deleted.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'not_found'): ?>
+<div class="error-message" role="alert">
+The requested Audit record was not found.
 </div>
 
 <?php endif; ?>
@@ -139,11 +194,28 @@ The Audit record could not be saved. Please check the entered values and try aga
 
 <?php endif; ?>
 
+<?php if (($_GET['status_msg'] ?? '') === 'archived'): ?>
+<div class="success-message" role="status">
+Audit record moved to the Archive.
+</div>
+<?php elseif (($_GET['status_msg'] ?? '') === 'restored'): ?>
+<div class="success-message" role="status">
+Audit record restored to active records.
+</div>
+<?php elseif (($_GET['status_msg'] ?? '') === 'deleted'): ?>
+<div class="success-message" role="status">
+Archived audit record permanently deleted.
+</div>
+<?php endif; ?>
+
 <form
     method="GET"
     action="search_audit.php"
     class="pcms-filter-card"
 >
+    <?php if ($isArchiveView): ?>
+    <input type="hidden" name="view" value="archived">
+    <?php endif; ?>
     <div class="pcms-filter-field pcms-filter-field--search">
         <label for="searchInput">Search Keyword</label>
         <input
@@ -190,7 +262,7 @@ The Audit record could not be saved. Please check the entered values and try aga
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="pcms-filter-reset">Reset</a>
+        <a href="<?= $isArchiveView ? 'index.php?view=archived' : 'index.php' ?>" class="pcms-filter-reset">Reset</a>
     </div>
 </form>
 

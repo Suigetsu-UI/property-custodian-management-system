@@ -1,4 +1,7 @@
 <form method="GET" action="index.php" class="pcms-filter-card" id="assetFilterForm">
+    <?php if (!empty($isArchiveView)): ?>
+    <input type="hidden" name="view" value="archived">
+    <?php endif; ?>
     <div class="pcms-filter-field pcms-filter-field--search">
         <label for="searchInput">Search Keyword</label>
         <input
@@ -75,6 +78,6 @@
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="pcms-filter-reset">Reset</a>
+        <a href="<?= !empty($isArchiveView) ? 'index.php?view=archived' : 'index.php' ?>" class="pcms-filter-reset">Reset</a>
     </div>
 </form>

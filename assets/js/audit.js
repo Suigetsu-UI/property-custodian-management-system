@@ -5,7 +5,8 @@
     var addModal = document.getElementById('auditModal');
     var viewModal = document.getElementById('viewAuditModal');
     var editModal = document.getElementById('editAuditModal');
-    var deleteModal = document.getElementById('deleteAuditModal');
+    var archiveModal = document.getElementById('archiveAuditModal');
+    var permDeleteModal = document.getElementById('permanentDeleteAuditModal');
     var addForm = document.getElementById('addAuditForm');
     var editForm = document.getElementById('editAuditForm');
     var addButton = document.getElementById('openAuditModal');
@@ -172,31 +173,40 @@
         modal.setSelectValue(document.getElementById('editAuditStatus'), record.status || 'Scheduled');
     }
 
-    function populateDelete(record) {
-        document.getElementById('deleteAuditRowID').value = record.id || '';
-        document.getElementById('deleteAuditIDText').textContent = record.audit_id || '—';
-        document.getElementById('deleteAuditStatusText').textContent = record.status || '—';
-        document.getElementById('deleteAuditAssetText').textContent = [record.asset_business_id, record.asset_name_snap].filter(Boolean).join(' — ');
+    function populateArchive(record) {
+        document.getElementById('archiveAuditRowID').value = record.id || '';
+        document.getElementById('archiveAuditIDText').textContent = record.audit_id || '—';
+        document.getElementById('archiveAuditStatusText').textContent = record.status || '—';
+        document.getElementById('archiveAuditAssetText').textContent = [record.asset_business_id, record.asset_name_snap].filter(Boolean).join(' — ');
+        var reasonInput = document.getElementById('archiveAuditReason');
+        if (reasonInput) reasonInput.value = '';
 
-        var notice = document.getElementById('deleteAuditPolicyNotice');
-        var confirmBtn = document.getElementById('confirmDeleteAuditBtn');
+        var notice = document.getElementById('archiveAuditPolicyNotice');
+        var confirmBtn = document.getElementById('confirmArchiveAuditBtn');
         var isBlocked = record.status === 'Ongoing' || record.status === 'Completed';
         if (notice) {
             if (isBlocked) {
-                notice.style.borderLeftColor = '#dc2626';
-                notice.style.background = '#fef2f2';
-                notice.innerHTML = '<strong>Delete Validation Blocked:</strong> This audit has status <em>' +
+                notice.classList.add('is-danger');
+                notice.innerHTML = '<strong>Archive Blocked:</strong> This audit has status <em>' +
                     (record.status || '') +
-                    '</em>. Ongoing or Completed audit records cannot be deleted because they serve as official physical verification evidence.';
+                    '</em>. Ongoing or Completed audit records cannot be archived because they serve as official physical verification evidence.';
             } else {
-                notice.style.borderLeftColor = '#2563eb';
-                notice.style.background = '#f8fafc';
-                notice.innerHTML = '<strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> audits that have not started may be deleted. Confirming will remove this scheduled audit entry.';
+                notice.classList.remove('is-danger');
+                notice.innerHTML = '<strong>Institutional Archive Policy:</strong> Only <em>Scheduled</em> audits that have not started may be archived. Confirming moves this audit to Archive.';
             }
         }
         if (confirmBtn) {
-            confirmBtn.textContent = isBlocked ? 'Attempt Delete (Blocked by Policy)' : 'Confirm Delete';
+            confirmBtn.disabled = isBlocked;
+            confirmBtn.textContent = isBlocked ? 'Blocked by Policy' : 'Confirm Archive';
         }
+    }
+
+    function populatePermDelete(record) {
+        if (!permDeleteModal) return;
+        document.getElementById('permDeleteAuditRowID').value = record.id || '';
+        document.getElementById('permDeleteAuditIDText').textContent = record.audit_id || '—';
+        document.getElementById('permDeleteAuditStatusText').textContent = record.status || '—';
+        document.getElementById('permDeleteAuditAssetText').textContent = [record.asset_business_id, record.asset_name_snap].filter(Boolean).join(' — ');
     }
 
     document.querySelectorAll('[data-audit-action]').forEach(function (trigger) {
@@ -213,11 +223,16 @@
                 event.preventDefault();
                 currentRecord = record;
                 modal.open(editModal, trigger);
-            } else if (trigger.dataset.auditAction === 'delete' && deleteModal) {
-                populateDelete(record);
+            } else if (trigger.dataset.auditAction === 'archive' && archiveModal) {
+                populateArchive(record);
                 event.preventDefault();
                 currentRecord = record;
-                modal.open(deleteModal, trigger);
+                modal.open(archiveModal, trigger);
+            } else if (trigger.dataset.auditAction === 'permanent-delete' && permDeleteModal) {
+                populatePermDelete(record);
+                event.preventDefault();
+                currentRecord = record;
+                modal.open(permDeleteModal, trigger);
             }
         });
     });

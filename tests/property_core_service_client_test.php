@@ -77,10 +77,14 @@ assertPropertyCoreClient($requests[4]['actor'] === 'admin', 'Inventory mutation 
 
 $client->createInventory(['inventory_id' => $inventoryId], 'admin');
 $client->updateInventory($inventoryId, ['quantity' => 4], 'admin2');
+$client->archiveInventory($inventoryId, ['archive_reason' => 'Discontinued'], 'custodian1');
+$client->restoreInventory($inventoryId, 'custodian1');
 $client->deleteInventory($inventoryId, 'admin3');
 assertPropertyCoreClient($requests[5]['method'] === 'POST', 'Inventory create must use POST.');
 assertPropertyCoreClient(str_ends_with($requests[6]['path'], '/update'), 'Inventory update must use an explicit endpoint.');
-assertPropertyCoreClient(str_ends_with($requests[7]['path'], '/delete'), 'Inventory delete must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[7]['path'], '/archive'), 'Inventory archive must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[8]['path'], '/restore'), 'Inventory restore must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[9]['path'], '/delete'), 'Inventory delete must use an explicit endpoint.');
 
 $assets = $client->listAssets([
     'search' => 'John',
@@ -94,11 +98,11 @@ $client->assetSummary();
 $client->assetOptions(['search' => 'lap', 'limit' => 10]);
 $client->assetFilters();
 $client->assetSuggestions(['field' => 'brand', 'q' => 'De', 'limit' => 10]);
-assertPropertyCoreClient($requests[9]['path'] === '/api/v1/assets/AST-000001', 'Asset lookup must use a business ID.');
-assertPropertyCoreClient($requests[10]['path'] === '/api/v1/assets/summary', 'Asset summary must be coarse grained.');
-assertPropertyCoreClient($requests[11]['query']['limit'] === 10, 'Asset options must preserve their limit.');
-assertPropertyCoreClient($requests[12]['path'] === '/api/v1/assets/filters', 'Asset filters must use one endpoint.');
-assertPropertyCoreClient($requests[13]['query']['field'] === 'brand', 'Suggestions must preserve the approved field.');
+assertPropertyCoreClient($requests[11]['path'] === '/api/v1/assets/AST-000001', 'Asset lookup must use a business ID.');
+assertPropertyCoreClient($requests[12]['path'] === '/api/v1/assets/summary', 'Asset summary must be coarse grained.');
+assertPropertyCoreClient($requests[13]['query']['limit'] === 10, 'Asset options must preserve their limit.');
+assertPropertyCoreClient($requests[14]['path'] === '/api/v1/assets/filters', 'Asset filters must use one endpoint.');
+assertPropertyCoreClient($requests[15]['query']['field'] === 'brand', 'Suggestions must preserve the approved field.');
 
 $client->lifecycleConfiguration();
 $client->updateLifecycleSettings(['aging_threshold_percent' => 75], 'admin');
@@ -106,9 +110,9 @@ $client->saveCategoryUsefulLife([
     'category' => 'Computer',
     'useful_life_months' => 60,
 ], 'admin2');
-assertPropertyCoreClient($requests[14]['path'] === '/api/v1/lifecycle/configuration', 'Lifecycle configuration must use its versioned endpoint.');
-assertPropertyCoreClient($requests[15]['body']['aging_threshold_percent'] === 75, 'Threshold updates must preserve their payload.');
-assertPropertyCoreClient($requests[16]['actor'] === 'admin2', 'Useful-life changes must preserve the Administrator actor.');
+assertPropertyCoreClient($requests[16]['path'] === '/api/v1/lifecycle/configuration', 'Lifecycle configuration must use its versioned endpoint.');
+assertPropertyCoreClient($requests[17]['body']['aging_threshold_percent'] === 75, 'Threshold updates must preserve their payload.');
+assertPropertyCoreClient($requests[18]['actor'] === 'admin2', 'Useful-life changes must preserve the Administrator actor.');
 
 $assetId = $client->nextAssetBusinessId('admin');
 assertPropertyCoreClient($assetId === 'AST-000101', 'Asset next-ID must be unwrapped.');
@@ -117,13 +121,17 @@ $client->registerAsset(['asset_id' => $assetId, 'inventory_id' => 'INV-000001'],
 $client->updateAsset($assetId, ['location' => 'Office'], 'admin2');
 $client->assignAsset($assetId, ['custodian' => 'John'], 'admin2');
 $client->returnAsset($assetId, 'admin2');
+$client->archiveAsset($assetId, ['archive_reason' => 'Duplicate'], 'custodian1');
+$client->restoreAsset($assetId, 'custodian1');
 $client->deleteAsset($assetId, 'admin3');
-assertPropertyCoreClient($requests[18]['path'] === '/api/v1/assets/register', 'Asset registration must use its lifecycle endpoint.');
-assertPropertyCoreClient(str_ends_with($requests[19]['path'], '/update'), 'Asset update must use an explicit endpoint.');
-assertPropertyCoreClient(str_ends_with($requests[20]['path'], '/assign'), 'Asset assignment must use an explicit endpoint.');
-assertPropertyCoreClient(str_ends_with($requests[21]['path'], '/return'), 'Asset return must use an explicit endpoint.');
-assertPropertyCoreClient(str_ends_with($requests[22]['path'], '/delete'), 'Asset delete must use an explicit endpoint.');
-assertPropertyCoreClient($requests[22]['actor'] === 'admin3', 'Asset mutation actor must reach the transport.');
+assertPropertyCoreClient($requests[20]['path'] === '/api/v1/assets/register', 'Asset registration must use its lifecycle endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[21]['path'], '/update'), 'Asset update must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[22]['path'], '/assign'), 'Asset assignment must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[23]['path'], '/return'), 'Asset return must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[24]['path'], '/archive'), 'Asset archive must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[25]['path'], '/restore'), 'Asset restore must use an explicit endpoint.');
+assertPropertyCoreClient(str_ends_with($requests[26]['path'], '/delete'), 'Asset delete must use an explicit endpoint.');
+assertPropertyCoreClient($requests[26]['actor'] === 'admin3', 'Asset mutation actor must reach the transport.');
 
 $client->listDispositions(['status' => 'Pending Institutional Approval']);
 $client->findDisposition('DSP-000001');

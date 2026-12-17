@@ -102,7 +102,8 @@ if ($isPost) {
                 audit_date,
                 result,
                 remarks,
-                status
+                status,
+                archived_at
              FROM audits
              WHERE id = :id
              FOR UPDATE"
@@ -121,6 +122,12 @@ if ($isPost) {
             exit;
         }
 
+        if (($existing['archived_at'] ?? null) !== null) {
+            $pdo->rollBack();
+            header("Location: index.php?view=archived&error=archived");
+            exit;
+        }
+
         $assetStmt = $pdo->prepare(
             "SELECT
                 id,
@@ -129,7 +136,8 @@ if ($isPost) {
                 category,
                 custodian,
                 location,
-                status
+                status,
+                archived_at
              FROM assets
              WHERE id = :id
              FOR UPDATE"
@@ -145,6 +153,12 @@ if ($isPost) {
             throw new RuntimeException(
                 'AUDIT_ASSET_MISSING'
             );
+        }
+
+        if (($asset['archived_at'] ?? null) !== null) {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_archived");
+            exit;
         }
 
         if (($asset['status'] ?? '') === 'Sold') {
@@ -202,6 +216,7 @@ if ($isPost) {
             "SELECT 1
              FROM maintenance
              WHERE asset_id = :asset_id
+               AND archived_at IS NULL
                AND status <> 'Completed'
              LIMIT 1"
         );
@@ -370,7 +385,8 @@ $stmt = $pdo->prepare(
      FROM audits au
      JOIN assets a
        ON a.id = au.asset_id
-     WHERE au.id = :id"
+     WHERE au.id = :id
+       AND au.archived_at IS NULL"
 );
 
 $stmt->execute([
@@ -380,7 +396,7 @@ $stmt->execute([
 $audit = $stmt->fetch();
 
 if (!$audit) {
-    header("Location: index.php");
+    header("Location: index.php?error=archived");
     exit;
 }
 

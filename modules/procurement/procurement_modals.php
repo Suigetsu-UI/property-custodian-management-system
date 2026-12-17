@@ -100,7 +100,7 @@ $defaultToday = date('Y-m-d');
     <div class="pcms-detail-span-2"><dt>Remarks</dt><dd data-procurement-view="remarks">—</dd></div>
 </dl></section>
 </div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editProcurementFromView">Edit Procurement Request</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editProcurementFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>Edit Procurement Request</button></footer>
 </div></div>
 
 <div id="editProcurementModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="editProcurementTitle">
@@ -171,3 +171,31 @@ $defaultToday = date('Y-m-d');
     <option value="Acer">
     <option value="Asus">
 </datalist>
+
+<div id="archiveProcurementModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="archiveProcurementTitle">
+<div class="modal-content pcms-modal-dialog">
+<form id="archiveProcurementForm" class="pcms-modal-form" method="POST" action="archive_procurement.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="archiveProcurementBusinessID" name="procurement_id">
+<header class="pcms-modal-header">
+    <div><span class="pcms-modal-eyebrow">Archive Validation</span><h2 id="archiveProcurementTitle">Archive Procurement Request</h2><p>Move an eligible Pending or Rejected request to the Archive.</p></div>
+    <button type="button" class="close-modal" data-modal-close aria-label="Close Archive Procurement"><span aria-hidden="true">&times;</span></button>
+</header>
+<div class="pcms-modal-body">
+    <dl class="pcms-detail-grid" style="margin-bottom:12px;">
+        <div><dt>Request ID</dt><dd id="archiveProcurementIDText">—</dd></div>
+        <div><dt>Status</dt><dd id="archiveProcurementStatusText">—</dd></div>
+        <div class="pcms-detail-span-2"><dt>Item Name</dt><dd id="archiveProcurementItemText">—</dd></div>
+    </dl>
+    <div id="archiveProcurementPolicyNotice" class="pcms-delete-policy-box" style="margin-bottom:12px;">
+        <strong>Institutional Archive Policy:</strong> Only <em>Pending</em> or <em>Rejected</em> requests with zero delivered quantity may be archived. Approved or Delivered requests are protected.
+    </div>
+    <div class="form-row">
+        <label for="archiveProcurementReason">Archive Reason <span class="pcms-cell-meta">(Optional)</span></label>
+        <input type="text" id="archiveProcurementReason" name="archive_reason" maxlength="500" placeholder="e.g., Cancelled request, superseded by new quote...">
+    </div>
+</div>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" id="confirmArchiveProcurementBtn" class="btn pcms-btn-archive">Confirm Archive</button></footer>
+</form>
+</div>
+</div>

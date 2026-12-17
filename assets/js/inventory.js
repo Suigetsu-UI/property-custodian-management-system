@@ -5,6 +5,7 @@
     var addModal = document.getElementById('inventoryModal');
     var viewModal = document.getElementById('viewInventoryModal');
     var editModal = document.getElementById('editInventoryModal');
+    var archiveModal = document.getElementById('archiveInventoryModal');
     var addForm = document.getElementById('addInventoryForm');
     var addButton = document.getElementById('openInventoryModal');
     var editFromView = document.getElementById('editInventoryFromView');
@@ -155,6 +156,22 @@
         var inventoryId = row ? row.dataset.inventoryId : '';
 
         if (!inventoryId) return;
+
+        if (trigger.dataset.inventoryAction === 'archive' && archiveModal) {
+            event.preventDefault();
+            var nameEl = row.querySelector('.pcms-cell-title');
+            document.getElementById('archiveInventoryBusinessID').value = inventoryId;
+            document.getElementById('archiveInventoryIDText').textContent = inventoryId;
+            document.getElementById('archiveInventoryNameText').textContent = nameEl ? nameEl.textContent.trim() : '—';
+            var reasonInput = document.getElementById('archiveInventoryReason');
+            if (reasonInput) reasonInput.value = '';
+            modal.open(archiveModal, trigger);
+            return;
+        }
+
+        if (trigger.dataset.inventoryAction === 'permanent-delete') {
+            return;
+        }
 
         event.preventDefault();
         trigger.setAttribute('aria-busy', 'true');

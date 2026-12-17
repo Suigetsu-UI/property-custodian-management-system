@@ -5,31 +5,42 @@ require_once __DIR__ . "/../../includes/database.php";
 
 $pdo = getDbConnection();
 
+$viewMode = trim($_GET['view'] ?? '') === 'archived' ? 'archived' : 'active';
+$isArchiveView = $viewMode === 'archived';
+
 $summaryCounts = [
     'preventive_scheduled' => 0,
     'upcoming_preventive_due' => 0,
     'in_progress' => 0,
     'completed' => 0,
+    'archived' => 0,
 ];
 
 try {
     $summaryRow = $pdo->query(
         "SELECT
             COUNT(*) FILTER (
-                WHERE maintenance_type = 'Preventive'
+                WHERE archived_at IS NULL
+                  AND maintenance_type = 'Preventive'
                   AND status = 'Scheduled'
             ) AS preventive_scheduled,
             COUNT(*) FILTER (
-                WHERE maintenance_type = 'Preventive'
+                WHERE archived_at IS NULL
+                  AND maintenance_type = 'Preventive'
                   AND next_due_date IS NOT NULL
                   AND next_due_date >= CURRENT_DATE
             ) AS upcoming_preventive_due,
             COUNT(*) FILTER (
-                WHERE status = 'In Progress'
+                WHERE archived_at IS NULL
+                  AND status = 'In Progress'
             ) AS in_progress,
             COUNT(*) FILTER (
-                WHERE status = 'Completed'
-            ) AS completed
+                WHERE archived_at IS NULL
+                  AND status = 'Completed'
+            ) AS completed,
+            COUNT(*) FILTER (
+                WHERE archived_at IS NOT NULL
+            ) AS archived
          FROM maintenance"
     )->fetch();
 
@@ -38,6 +49,7 @@ try {
         $summaryCounts['upcoming_preventive_due'] = (int) ($summaryRow['upcoming_preventive_due'] ?? 0);
         $summaryCounts['in_progress'] = (int) ($summaryRow['in_progress'] ?? 0);
         $summaryCounts['completed'] = (int) ($summaryRow['completed'] ?? 0);
+        $summaryCounts['archived'] = (int) ($summaryRow['archived'] ?? 0);
     }
 } catch (Throwable $e) {
     // Keep defaults if query fails
@@ -72,6 +84,7 @@ include "../../includes/header.php";
         </div>
     </div>
     <div class="pcms-module-hero-actions">
+        <?php if (!$isArchiveView): ?>
         <button
             type="button"
             id="openMaintenanceModal"
@@ -80,8 +93,21 @@ include "../../includes/header.php";
             <i class="fas fa-plus" aria-hidden="true"></i>
             <span>Add Maintenance</span>
         </button>
+        <?php endif; ?>
     </div>
 </section>
+
+<nav class="pcms-view-tabs" aria-label="Maintenance views">
+    <a href="index.php" class="pcms-view-tab <?= !$isArchiveView ? 'is-active' : '' ?>">
+        <i class="fas fa-list" aria-hidden="true"></i>
+        <span>Active Schedules</span>
+    </a>
+    <a href="index.php?view=archived" class="pcms-view-tab <?= $isArchiveView ? 'is-active' : '' ?>">
+        <i class="fas fa-box-archive" aria-hidden="true"></i>
+        <span>Archive</span>
+        <span class="pcms-view-tab-count"><?= (int) $summaryCounts['archived'] ?></span>
+    </a>
+</nav>
 
 <section class="pcms-module-kpis" aria-label="Maintenance summary metrics">
     <article class="pcms-module-kpi" data-tone="blue">
@@ -148,7 +174,42 @@ Sold Assets are terminal historical records and cannot be changed through Mainte
 
 <?php if (($_GET['error'] ?? '') === 'delete_forbidden'): ?>
 <div class="error-message" role="alert">
-Delete Validation Failed: In-Progress or Completed maintenance records cannot be deleted because they are part of the Asset's official maintenance history.
+Validation Blocked: In-Progress or Completed maintenance records cannot be archived or permanently deleted because they are part of the Asset's official maintenance history.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'asset_archived'): ?>
+<div class="error-message" role="alert">
+Action Blocked: The parent Asset is currently archived. Restore the Asset before scheduling, updating, or restoring its Maintenance records.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'archived'): ?>
+<div class="error-message" role="alert">
+Action Blocked: Archived maintenance records cannot be edited. Restore the record first.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'already_archived'): ?>
+<div class="error-message" role="alert">
+This maintenance record is already in the Archive.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'not_archived'): ?>
+<div class="error-message" role="alert">
+Only archived maintenance records can be restored or permanently deleted.
+</div>
+
+<?php endif; ?>
+
+<?php if (($_GET['error'] ?? '') === 'not_found'): ?>
+<div class="error-message" role="alert">
+The requested Maintenance record was not found.
 </div>
 
 <?php endif; ?>
@@ -160,11 +221,28 @@ The Maintenance record could not be saved. Please check the entered values and t
 
 <?php endif; ?>
 
+<?php if (($_GET['status_msg'] ?? '') === 'archived'): ?>
+<div class="success-message" role="status">
+Maintenance schedule moved to the Archive.
+</div>
+<?php elseif (($_GET['status_msg'] ?? '') === 'restored'): ?>
+<div class="success-message" role="status">
+Maintenance schedule restored to active records.
+</div>
+<?php elseif (($_GET['status_msg'] ?? '') === 'deleted'): ?>
+<div class="success-message" role="status">
+Archived maintenance record permanently deleted.
+</div>
+<?php endif; ?>
+
 <form
     method="GET"
     action="search_maintenance.php"
     class="pcms-filter-card"
 >
+    <?php if ($isArchiveView): ?>
+    <input type="hidden" name="view" value="archived">
+    <?php endif; ?>
     <div class="pcms-filter-field pcms-filter-field--search">
         <label for="searchInput">Search Keyword</label>
         <input
@@ -212,7 +290,7 @@ The Maintenance record could not be saved. Please check the entered values and t
             <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
             <span>Search</span>
         </button>
-        <a href="index.php" class="pcms-filter-reset">Reset</a>
+        <a href="<?= $isArchiveView ? 'index.php?view=archived' : 'index.php' ?>" class="pcms-filter-reset">Reset</a>
     </div>
 </form>
 

@@ -15,10 +15,15 @@ $totalRecords = max(0, (int) ($pagination['total'] ?? 0));
 $firstRecord = $totalRecords === 0 ? 0 : (($currentPage - 1) * $perPage) + 1;
 $lastRecord = min($totalRecords, $currentPage * $perPage);
 
-$pageUrl = static function (int $page) use ($procurementFilters): string {
+$isArchiveView = ($isArchiveView ?? (trim((string) ($_GET['view'] ?? '')) === 'archived'));
+
+$pageUrl = static function (int $page) use ($procurementFilters, $isArchiveView): string {
     $query = $procurementFilters;
     $query['page'] = $page;
-    unset($query['per_page']);
+    unset($query['per_page'], $query['archived']);
+    if ($isArchiveView) {
+        $query['view'] = 'archived';
+    }
     $query = array_filter(
         $query,
         static fn (mixed $value): bool => $value !== '' && $value !== null
@@ -37,7 +42,11 @@ $pageUrl = static function (int $page) use ($procurementFilters): string {
 <tr>
     <th>Request ID</th>
     <th>Requested Item</th>
+    <?php if ($isArchiveView): ?>
+    <th>Archive Details</th>
+    <?php else: ?>
     <th>Purpose &amp; Specifications</th>
+    <?php endif; ?>
     <th>Qty &amp; Unit</th>
     <th>Supplier</th>
     <th>Status &amp; Progression</th>
@@ -97,8 +106,11 @@ if ($statusVal === 'Pending') {
     $step2Class = 'is-rejected';
 }
 
-$deleteConfirmMsg = sprintf(
-    "Delete Procurement Request %s (%s)?\n\nInstitutional Delete Validation Policy:\nApproved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history. Only Pending or Rejected requests may be removed.",
+$archivedDate = substr(trim((string) ($item['archived_at'] ?? '')), 0, 10);
+$archivedBy = trim((string) ($item['archived_by'] ?? '')) ?: '—';
+$archiveReason = trim((string) ($item['archive_reason'] ?? ''));
+$permDeleteConfirmMsg = sprintf(
+    "PERMANENTLY DELETE Procurement Request %s (%s)?\n\nThis action is IRREVERSIBLE and permanently removes the archived procurement request.",
     (string) ($item['procurement_id'] ?? ''),
     (string) ($item['item_name'] ?? '')
 );
@@ -111,6 +123,16 @@ $deleteConfirmMsg = sprintf(
         <span class="pcms-cell-title"><?= htmlspecialchars($item['item_name']) ?></span>
         <span class="pcms-cell-meta"><?= htmlspecialchars($itemMeta !== '' ? $itemMeta : 'General Acquisition') ?></span>
     </td>
+    <?php if ($isArchiveView): ?>
+    <td>
+        <div class="pcms-archive-meta">
+            <span class="pcms-cell-title"><?= htmlspecialchars($archivedDate !== '' ? $archivedDate : '—') ?> · by <?= htmlspecialchars($archivedBy) ?></span>
+            <div class="pcms-cell-clamp" title="<?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No archive reason recorded') ?>">
+                <?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No reason provided') ?>
+            </div>
+        </div>
+    </td>
+    <?php else: ?>
     <td>
         <div class="pcms-cell-clamp pcms-cell-clamp--wide" title="<?= htmlspecialchars($combinedPurposeSpecs !== '' ? $combinedPurposeSpecs : 'No purpose or specifications recorded') ?>">
             <?php if ($purposeText !== ''): ?>
@@ -124,6 +146,7 @@ $deleteConfirmMsg = sprintf(
             <?php endif; ?>
         </div>
     </td>
+    <?php endif; ?>
     <td class="pcms-nowrap">
         <span class="pcms-check-pill">
             <strong><?= (int) $item['quantity'] ?></strong>&nbsp;<?= htmlspecialchars($unitLabel) ?>
@@ -140,23 +163,42 @@ $deleteConfirmMsg = sprintf(
         </span>
     </td>
     <td class="actions-cell">
-        <div class="action-buttons pcms-action-bar">
+        <div class="action-buttons pcms-action-bar <?= $isArchiveView ? 'pcms-action-bar--archived' : '' ?>">
             <a href="view_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn pcms-btn-view" data-procurement-action="view">
                 <i class="fas fa-eye" aria-hidden="true"></i>
                 <span>View</span>
             </a>
+            <?php if ($isArchiveView): ?>
+            <form method="POST" action="restore_procurement.php" class="pcms-inline-action" onsubmit="return confirm('Restore Procurement Request <?= htmlspecialchars($item['procurement_id'], ENT_QUOTES, 'UTF-8') ?> to active requests?');">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="procurement_id" value="<?= htmlspecialchars($item['procurement_id']) ?>">
+                <button type="submit" class="btn pcms-btn-restore" title="Restore Procurement Request" aria-label="Restore Procurement Request">
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                    <span>Restore</span>
+                </button>
+            </form>
+            <?php if (isAdministrator()): ?>
+            <form method="POST" action="delete_procurement.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($permDeleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="procurement_id" value="<?= htmlspecialchars($item['procurement_id']) ?>">
+                <button type="submit" class="btn btn-danger pcms-btn-perm-delete" title="Delete Permanently" aria-label="Delete Permanently">
+                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                    <span>Delete Permanently</span>
+                </button>
+            </form>
+            <?php else: ?>
+            <span class="pcms-admin-only-note">Permanent deletion requires a System Administrator</span>
+            <?php endif; ?>
+            <?php else: ?>
             <a href="edit_procurement.php?id=<?= rawurlencode($item['procurement_id']) ?>" class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit" data-procurement-action="edit" title="Edit Procurement Request" aria-label="Edit Procurement Request">
                 <i class="fas fa-pen" aria-hidden="true"></i>
                 <span>Edit</span>
             </a>
-            <form method="POST" action="delete_procurement.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" name="procurement_id" value="<?= htmlspecialchars($item['procurement_id']) ?>">
-                <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" title="Delete Procurement Request" aria-label="Delete Procurement Request">
-                    <i class="fas fa-trash-can" aria-hidden="true"></i>
-                    <span>Delete</span>
-                </button>
-            </form>
+            <button type="button" class="btn pcms-icon-btn pcms-icon-btn--archive" data-procurement-action="archive" title="Archive Procurement Request" aria-label="Archive Procurement Request">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
+            </button>
+            <?php endif; ?>
         </div>
     </td>
 </tr>
@@ -166,7 +208,7 @@ $deleteConfirmMsg = sprintf(
 <tr>
     <td colspan="7" style="text-align:center;padding:40px;">
         <?= $procurementServiceAvailable
-            ? 'No procurement records found.'
+            ? ($isArchiveView ? 'No archived procurement records found.' : 'No procurement records found.')
             : 'Procurement records are temporarily unavailable.' ?>
     </td>
 </tr>

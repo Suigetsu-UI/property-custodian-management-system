@@ -74,6 +74,7 @@ function adjustInventoryStockPdo(
          FROM inventory
          WHERE lower(asset_name) = lower(:asset_name)
            AND lower(category) = lower(:category)
+           AND archived_at IS NULL
          FOR UPDATE"
     );
 
@@ -257,6 +258,7 @@ function transferInventoryStockPdo(
          FROM inventory
          WHERE lower(asset_name) = lower(:asset_name)
            AND lower(category) = lower(:category)
+           AND archived_at IS NULL
          FOR UPDATE"
     );
 

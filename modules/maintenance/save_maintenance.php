@@ -124,7 +124,8 @@ try {
             asset_name,
             category,
             custodian,
-            status
+            status,
+            archived_at
          FROM assets
          WHERE id = :id
          FOR UPDATE"
@@ -140,6 +141,12 @@ try {
         $pdo->rollBack();
 
         header("Location: index.php?error=asset");
+        exit;
+    }
+
+    if (($asset['archived_at'] ?? null) !== null) {
+        $pdo->rollBack();
+        header("Location: index.php?error=asset_archived");
         exit;
     }
 

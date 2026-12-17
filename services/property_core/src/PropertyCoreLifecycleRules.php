@@ -233,6 +233,47 @@ final class PropertyCoreLifecycleRules
         }
     }
 
+    public static function archiveReason(mixed $value): ?string
+    {
+        $trimmed = trim((string) ($value ?? ''));
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (self::length($trimmed) > 500) {
+            throw new PropertyCoreDomainException(
+                'INVALID_PROPERTY_CORE_INPUT',
+                'Archive reason must not exceed 500 characters.',
+                422
+            );
+        }
+
+        return $trimmed;
+    }
+
+    public static function assertNotArchived(array $record, string $label): void
+    {
+        if (($record['archived_at'] ?? null) !== null) {
+            throw new PropertyCoreDomainException(
+                'RECORD_ARCHIVED',
+                "{$label} records in the archive cannot be modified until restored.",
+                409
+            );
+        }
+    }
+
+    public static function assertArchived(array $record, string $label): void
+    {
+        if (($record['archived_at'] ?? null) === null) {
+            throw new PropertyCoreDomainException(
+                'RECORD_NOT_ARCHIVED',
+                "Only archived {$label} records can be restored or permanently deleted.",
+                409
+            );
+        }
+    }
+
     public static function businessId(
         mixed $value,
         string $prefix,

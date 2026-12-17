@@ -157,6 +157,31 @@ final class PropertyCoreServiceClient
         );
     }
 
+    public function archiveInventory(
+        string $businessId,
+        array $payload,
+        string $actor
+    ): array {
+        return $this->request(
+            'POST',
+            '/api/v1/inventory/' . rawurlencode($businessId) . '/archive',
+            [],
+            $payload,
+            $actor
+        );
+    }
+
+    public function restoreInventory(string $businessId, string $actor): array
+    {
+        return $this->request(
+            'POST',
+            '/api/v1/inventory/' . rawurlencode($businessId) . '/restore',
+            [],
+            [],
+            $actor
+        );
+    }
+
     public function listAssets(array $filters = []): array
     {
         return $this->request('GET', '/api/v1/assets', $filters);
@@ -349,6 +374,31 @@ final class PropertyCoreServiceClient
         return $this->request(
             'POST',
             '/api/v1/assets/' . rawurlencode($businessId) . '/delete',
+            [],
+            [],
+            $actor
+        );
+    }
+
+    public function archiveAsset(
+        string $businessId,
+        array $payload,
+        string $actor
+    ): array {
+        return $this->request(
+            'POST',
+            '/api/v1/assets/' . rawurlencode($businessId) . '/archive',
+            [],
+            $payload,
+            $actor
+        );
+    }
+
+    public function restoreAsset(string $businessId, string $actor): array
+    {
+        return $this->request(
+            'POST',
+            '/api/v1/assets/' . rawurlencode($businessId) . '/restore',
             [],
             [],
             $actor

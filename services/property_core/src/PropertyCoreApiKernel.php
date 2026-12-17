@@ -147,6 +147,22 @@ final class PropertyCoreApiKernel
             return $this->success(200, $data);
         }
 
+        if (preg_match(
+            '#^/api/v1/inventory/(INV-\d{6})/(archive|restore)$#',
+            $path,
+            $matches
+        ) === 1 && $method === 'POST') {
+            $validActor = $this->requireActor($actor);
+            $data = $matches[2] === 'archive'
+                ? $this->store->archiveInventory(
+                    $matches[1],
+                    $body,
+                    $validActor
+                )
+                : $this->store->restoreInventory($matches[1], $validActor);
+            return $this->success(200, $data);
+        }
+
         return null;
     }
 
@@ -271,6 +287,23 @@ final class PropertyCoreApiKernel
                     $validActor
                 ),
             };
+            return $this->success(200, $data);
+        }
+
+        if (preg_match(
+            '#^/api/v1/assets/(AST-\d{6})/(archive|restore)$#',
+            $path,
+            $matches
+        ) === 1 && $method === 'POST') {
+            $validActor = $this->requireActor($actor);
+            $businessId = $matches[1];
+            $data = $matches[2] === 'archive'
+                ? $this->store->archiveAsset(
+                    $businessId,
+                    $body,
+                    $validActor
+                )
+                : $this->store->restoreAsset($businessId, $validActor);
             return $this->success(200, $data);
         }
 

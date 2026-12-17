@@ -14,12 +14,12 @@ final class PropertyCoreRepository implements PropertyCoreStore
         'Available', 'Assigned', 'Under Maintenance', 'Lost', 'Sold',
     ];
     private const INVENTORY_COLUMNS =
-        'inventory_id, asset_name, category, brand, model, specifications, unit, quantity, condition, created_at, updated_at';
+        'inventory_id, asset_name, category, brand, model, specifications, unit, quantity, condition, archived_at, archived_by, archive_reason, created_at, updated_at';
     private const ASSET_LIST_COLUMNS =
         'asset_id, asset_name, category, acquisition_date, custodian, status,
          asset_age_months, useful_life_months, aging_threshold_percent,
          lifecycle, lifecycle_usage_percent, disposition_id,
-         disposition_status';
+         disposition_status, archived_at, archived_by, archive_reason';
 
     public function __construct(
         private readonly PDO $pdo,
@@ -37,7 +37,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $condition = trim((string) ($filters['condition'] ?? ''));
         $startDate = trim((string) ($filters['start_date'] ?? ''));
         $endDate = trim((string) ($filters['end_date'] ?? ''));
-        $where = [];
+        $archivedOnly = $this->isArchivedFilter($filters['archived'] ?? null);
+        $where = [$archivedOnly ? 'archived_at IS NOT NULL' : 'archived_at IS NULL'];
         $params = [];
 
         if ($search !== '') {
@@ -95,8 +96,10 @@ final class PropertyCoreRepository implements PropertyCoreStore
                 'condition' => $condition,
                 'start_date' => $startDate,
                 'end_date' => $endDate,
+                'archived' => $archivedOnly ? '1' : '',
             ],
-            [$this, 'normalizeInventory']
+            [$this, 'normalizeInventory'],
+            $archivedOnly ? 'archived_at DESC, id DESC' : 'id'
         );
     }
 
@@ -122,13 +125,14 @@ final class PropertyCoreRepository implements PropertyCoreStore
     public function inventorySummary(): array
     {
         $row = $this->pdo->query(
-            "SELECT COUNT(*) AS total_items,
-                COALESCE(SUM(quantity), 0) AS total_quantity,
-                COUNT(*) FILTER (WHERE quantity > 0) AS available_items,
-                COUNT(*) FILTER (WHERE quantity = 0) AS zero_stock_items,
+            "SELECT COUNT(*) FILTER (WHERE archived_at IS NULL) AS total_items,
+                COALESCE(SUM(quantity) FILTER (WHERE archived_at IS NULL), 0) AS total_quantity,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND quantity > 0) AS available_items,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND quantity = 0) AS zero_stock_items,
                 COUNT(*) FILTER (
-                    WHERE quantity BETWEEN 1 AND 5
-                ) AS low_stock_items
+                    WHERE archived_at IS NULL AND quantity BETWEEN 1 AND 5
+                ) AS low_stock_items,
+                COUNT(*) FILTER (WHERE archived_at IS NOT NULL) AS archived_items
              FROM inventory"
         )->fetch();
 
@@ -138,6 +142,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             'available_items' => (int) ($row['available_items'] ?? 0),
             'zero_stock_items' => (int) ($row['zero_stock_items'] ?? 0),
             'low_stock_items' => (int) ($row['low_stock_items'] ?? 0),
+            'archived_items' => (int) ($row['archived_items'] ?? 0),
         ];
     }
 
@@ -153,7 +158,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $statement = $this->pdo->prepare(
             "SELECT " . self::INVENTORY_COLUMNS . "
              FROM inventory
-             WHERE quantity > 0
+             WHERE archived_at IS NULL
+               AND quantity > 0
                AND lower(
                     coalesce(inventory_id, '') || ' ' ||
                     coalesce(asset_name, '') || ' ' ||
@@ -198,6 +204,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     "SELECT 1 FROM inventory
                      WHERE lower(asset_name) = lower(:asset_name)
                        AND lower(category) = lower(:category)
+                       AND archived_at IS NULL
                      LIMIT 1"
                 );
                 $duplicate->execute([
@@ -266,7 +273,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     $lock = $this->pdo->prepare(
                         "SELECT id, inventory_id, asset_name, category,
                                 brand, model, specifications, unit,
-                                quantity, condition
+                                quantity, condition, archived_at
                          FROM inventory
                          WHERE inventory_id = :inventory_id
                          FOR UPDATE"
@@ -282,10 +289,13 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         );
                     }
 
+                    PropertyCoreLifecycleRules::assertNotArchived($existing, 'Inventory');
+
                     $duplicate = $this->pdo->prepare(
                         "SELECT 1 FROM inventory
                          WHERE lower(asset_name) = lower(:asset_name)
                            AND lower(category) = lower(:category)
+                           AND archived_at IS NULL
                            AND id <> :id
                          LIMIT 1"
                     );
@@ -382,7 +392,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             return $this->transaction(
                 function () use ($businessId, $actor): array {
                     $lock = $this->pdo->prepare(
-                        "SELECT id, inventory_id, asset_name, category, quantity
+                        "SELECT id, inventory_id, asset_name, category, quantity, archived_at
                          FROM inventory
                          WHERE inventory_id = :inventory_id
                          FOR UPDATE"
@@ -398,6 +408,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         );
                     }
 
+                    PropertyCoreLifecycleRules::assertArchived($inventory, 'Inventory');
+
                     $linked = $this->pdo->prepare(
                         'SELECT 1 FROM assets WHERE inventory_id = :id LIMIT 1'
                     );
@@ -406,20 +418,21 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     if ($linked->fetch()) {
                         throw new PropertyCoreDomainException(
                             'INVENTORY_LINKED_TO_ASSETS',
-                            'Inventory used by registered Assets cannot be deleted.',
+                            'Inventory used by registered Assets cannot be permanently deleted.',
                             409
                         );
                     }
 
                     $this->recordEvent([
                         'module' => 'Inventory',
-                        'event_type' => 'Deleted',
+                        'event_type' => 'Permanently Deleted',
                         'business_id' => $businessId,
                         'record_name_snap' => $inventory['asset_name'],
                         'category_snap' => $inventory['category'],
                         'event_date' => $this->today(),
-                        'quantity_delta' => -(int) $inventory['quantity'],
+                        'quantity_delta' => null,
                         'performed_by' => $actor,
+                        'description' => 'Archived Inventory record permanently deleted.',
                     ]);
                     $delete = $this->pdo->prepare(
                         'DELETE FROM inventory WHERE id = :id'
@@ -432,7 +445,185 @@ final class PropertyCoreRepository implements PropertyCoreStore
             if ($error->getCode() === '23503') {
                 throw new PropertyCoreDomainException(
                     'INVENTORY_LINKED_TO_ASSETS',
-                    'Inventory used by registered Assets cannot be deleted.',
+                    'Inventory used by registered Assets cannot be permanently deleted.',
+                    409
+                );
+            }
+            throw $error;
+        }
+    }
+
+    public function archiveInventory(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->assertWritesAllowed();
+        PropertyCoreLifecycleRules::businessId(
+            $businessId,
+            'INV',
+            'INVALID_INVENTORY_ID'
+        );
+        $reason = PropertyCoreLifecycleRules::archiveReason(
+            $input['archive_reason'] ?? null
+        );
+
+        return $this->transaction(
+            function () use ($businessId, $reason, $actor): array {
+                $lock = $this->pdo->prepare(
+                    "SELECT id, inventory_id, asset_name, category, quantity, archived_at
+                     FROM inventory
+                     WHERE inventory_id = :inventory_id
+                     FOR UPDATE"
+                );
+                $lock->execute(['inventory_id' => $businessId]);
+                $inventory = $lock->fetch();
+
+                if (!$inventory) {
+                    throw new PropertyCoreDomainException(
+                        'INVENTORY_NOT_FOUND',
+                        'The requested Inventory record was not found.',
+                        404
+                    );
+                }
+
+                if (($inventory['archived_at'] ?? null) !== null) {
+                    throw new PropertyCoreDomainException(
+                        'RECORD_ALREADY_ARCHIVED',
+                        'This Inventory record is already archived.',
+                        409
+                    );
+                }
+
+                $linked = $this->pdo->prepare(
+                    'SELECT 1 FROM assets WHERE inventory_id = :id LIMIT 1'
+                );
+                $linked->execute(['id' => $inventory['id']]);
+
+                if ($linked->fetch()) {
+                    throw new PropertyCoreDomainException(
+                        'INVENTORY_LINKED_TO_ASSETS',
+                        'Inventory used by registered Assets cannot be archived.',
+                        409
+                    );
+                }
+
+                $archive = $this->pdo->prepare(
+                    "UPDATE inventory SET
+                        archived_at = now(),
+                        archived_by = :archived_by,
+                        archive_reason = :archive_reason,
+                        updated_at = now()
+                     WHERE id = :id"
+                );
+                $archive->execute([
+                    'archived_by' => $actor,
+                    'archive_reason' => $reason,
+                    'id' => $inventory['id'],
+                ]);
+
+                $qty = (int) $inventory['quantity'];
+                $this->recordEvent([
+                    'module' => 'Inventory',
+                    'event_type' => 'Archived',
+                    'business_id' => $businessId,
+                    'record_name_snap' => $inventory['asset_name'],
+                    'category_snap' => $inventory['category'],
+                    'event_date' => $this->today(),
+                    'quantity_delta' => $qty > 0 ? -$qty : null,
+                    'performed_by' => $actor,
+                    'description' => $reason ?? 'Inventory item archived.',
+                ]);
+
+                return ['inventory_id' => $businessId, 'archived' => true];
+            }
+        );
+    }
+
+    public function restoreInventory(string $businessId, string $actor): array
+    {
+        $this->assertWritesAllowed();
+        PropertyCoreLifecycleRules::businessId(
+            $businessId,
+            'INV',
+            'INVALID_INVENTORY_ID'
+        );
+
+        try {
+            return $this->transaction(
+                function () use ($businessId, $actor): array {
+                    $lock = $this->pdo->prepare(
+                        "SELECT id, inventory_id, asset_name, category, quantity, archived_at
+                         FROM inventory
+                         WHERE inventory_id = :inventory_id
+                         FOR UPDATE"
+                    );
+                    $lock->execute(['inventory_id' => $businessId]);
+                    $inventory = $lock->fetch();
+
+                    if (!$inventory) {
+                        throw new PropertyCoreDomainException(
+                            'INVENTORY_NOT_FOUND',
+                            'The requested Inventory record was not found.',
+                            404
+                        );
+                    }
+
+                    PropertyCoreLifecycleRules::assertArchived($inventory, 'Inventory');
+
+                    $duplicate = $this->pdo->prepare(
+                        "SELECT 1 FROM inventory
+                         WHERE lower(asset_name) = lower(:asset_name)
+                           AND lower(category) = lower(:category)
+                           AND archived_at IS NULL
+                           AND id <> :id
+                         LIMIT 1"
+                    );
+                    $duplicate->execute([
+                        'asset_name' => $inventory['asset_name'],
+                        'category' => $inventory['category'],
+                        'id' => $inventory['id'],
+                    ]);
+
+                    if ($duplicate->fetch()) {
+                        throw new PropertyCoreDomainException(
+                            'DUPLICATE_INVENTORY_ITEM',
+                            'An active Inventory item with the same name and category already exists.',
+                            409
+                        );
+                    }
+
+                    $restore = $this->pdo->prepare(
+                        "UPDATE inventory SET
+                            archived_at = NULL,
+                            archived_by = NULL,
+                            archive_reason = NULL,
+                            updated_at = now()
+                         WHERE id = :id"
+                    );
+                    $restore->execute(['id' => $inventory['id']]);
+
+                    $qty = (int) $inventory['quantity'];
+                    $this->recordEvent([
+                        'module' => 'Inventory',
+                        'event_type' => 'Restored',
+                        'business_id' => $businessId,
+                        'record_name_snap' => $inventory['asset_name'],
+                        'category_snap' => $inventory['category'],
+                        'event_date' => $this->today(),
+                        'quantity_delta' => $qty > 0 ? $qty : null,
+                        'performed_by' => $actor,
+                        'description' => 'Inventory item restored from archive.',
+                    ]);
+
+                    return $this->findInventory($businessId);
+                }
+            );
+        } catch (PDOException $error) {
+            if ($error->getCode() === '23505') {
+                throw new PropertyCoreDomainException(
+                    'DUPLICATE_INVENTORY_ITEM',
+                    'An active Inventory item with the same name and category already exists.',
                     409
                 );
             }
@@ -449,9 +640,12 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $location = trim((string) ($filters['location'] ?? ''));
         $lifecycle = trim((string) ($filters['lifecycle'] ?? ''));
         $sort = trim((string) ($filters['sort'] ?? ''));
+        $archivedOnly = $this->isArchivedFilter($filters['archived'] ?? null);
         $this->validateAssetStatus($status);
         $this->validateAssetLifecycle($lifecycle);
-        $orderBy = $this->assetOrderBy($sort);
+        $orderBy = ($archivedOnly && $sort === '')
+            ? 'archived_at DESC, id DESC'
+            : $this->assetOrderBy($sort);
         $where = [];
         $params = ['analysis_date' => $this->today()];
 
@@ -488,7 +682,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
         }
 
         return $this->pagedList(
-            $this->assetLifecycleReadModel(),
+            $this->assetLifecycleReadModel($archivedOnly),
             self::ASSET_LIST_COLUMNS,
             $where,
             $params,
@@ -501,6 +695,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                 'location' => $location,
                 'lifecycle' => $lifecycle,
                 'sort' => $sort,
+                'archived' => $archivedOnly ? '1' : '',
             ],
             [$this, 'normalizeAssetLifecycleRecord'],
             $orderBy
@@ -515,6 +710,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                 a.serial_number, a.acquisition_date, a.purchase_cost,
                 a.supplier, a.location, a.remarks, a.status, a.custodian,
                 a.employee_id, a.department, a.date_assigned,
+                a.archived_at, a.archived_by, a.archive_reason,
                 a.created_at, a.updated_at,
                 i.inventory_id AS source_inventory_id
              FROM assets a
@@ -543,19 +739,22 @@ final class PropertyCoreRepository implements PropertyCoreStore
     public function assetSummary(): array
     {
         $counts = $this->pdo->query(
-            "SELECT COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE status = 'Available') AS available,
-                COUNT(*) FILTER (WHERE status = 'Assigned') AS assigned,
+            "SELECT COUNT(*) FILTER (WHERE archived_at IS NULL) AS total,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Available') AS available,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Assigned') AS assigned,
                 COUNT(*) FILTER (
-                    WHERE status = 'Under Maintenance'
+                    WHERE archived_at IS NULL AND status = 'Under Maintenance'
                 ) AS under_maintenance,
-                COUNT(*) FILTER (WHERE status = 'Lost') AS lost
-                , COUNT(*) FILTER (WHERE status = 'Sold') AS sold
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Lost') AS lost,
+                COUNT(*) FILTER (WHERE archived_at IS NULL AND status = 'Sold') AS sold,
+                COUNT(*) FILTER (WHERE archived_at IS NOT NULL) AS archived
              FROM assets"
         )->fetch();
         $rows = $this->pdo->query(
             "SELECT category, COUNT(*) AS record_count
-             FROM assets GROUP BY category ORDER BY category LIMIT 100"
+             FROM assets
+             WHERE archived_at IS NULL
+             GROUP BY category ORDER BY category LIMIT 100"
         )->fetchAll();
         $byCategory = [];
         foreach ($rows as $row) {
@@ -571,6 +770,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                 (int) ($counts['under_maintenance'] ?? 0),
             'lost' => (int) ($counts['lost'] ?? 0),
             'sold' => (int) ($counts['sold'] ?? 0),
+            'archived' => (int) ($counts['archived'] ?? 0),
             'by_category' => $byCategory,
         ];
     }
@@ -593,7 +793,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
             "SELECT id AS asset_row_id, asset_id, asset_name, category,
                 serial_number, location, custodian, status
              FROM assets
-             WHERE lower(
+             WHERE archived_at IS NULL
+               AND lower(
                 coalesce(asset_id, '') || ' ' ||
                 coalesce(asset_name, '') || ' ' ||
                 coalesce(serial_number, '') || ' ' ||
@@ -855,6 +1056,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     a.asset_name, a.category, a.status AS asset_status
                 FROM asset_dispositions d
                 JOIN assets a ON a.id = d.asset_id
+                WHERE a.archived_at IS NULL
             ) dispositions",
             'disposition_id, asset_business_id, asset_name, category,
              asset_status, proposed_method, reason, status, requested_by,
@@ -916,6 +1118,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             'INVALID_ASSET_ID'
         );
         $asset = $this->findAsset($assetBusinessId);
+        PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
         $assetIdStatement = $this->pdo->prepare(
             'SELECT id FROM assets WHERE asset_id = :asset_id'
         );
@@ -966,6 +1169,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             $actor
         ): array {
             $asset = $this->lockAsset($assetBusinessId);
+            PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
             $open = $this->openDispositionForAsset((int) $asset['id'], true);
             AssetDispositionRules::assertNoBlockers(
                 AssetDispositionRules::requestBlockers($asset, $open !== null)
@@ -1234,7 +1438,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $statement = $this->pdo->prepare(
             "SELECT DISTINCT trim({$field}) AS value
              FROM assets
-             WHERE {$field} IS NOT NULL AND trim({$field}) <> ''
+             WHERE archived_at IS NULL
+               AND {$field} IS NOT NULL AND trim({$field}) <> ''
                AND lower({$field}) LIKE :search
              ORDER BY value LIMIT :limit"
         );
@@ -1271,7 +1476,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             return $this->transaction(function () use ($record, $actor): array {
                 $inventoryLock = $this->pdo->prepare(
                     "SELECT id, inventory_id, asset_name, category,
-                            brand, model, specifications, quantity
+                            brand, model, specifications, quantity, archived_at
                      FROM inventory
                      WHERE inventory_id = :inventory_id
                      FOR UPDATE"
@@ -1288,6 +1493,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         404
                     );
                 }
+                PropertyCoreLifecycleRules::assertNotArchived($inventory, 'Inventory');
                 if ((int) $inventory['quantity'] <= 0) {
                     throw new PropertyCoreDomainException(
                         'INSUFFICIENT_INVENTORY_QUANTITY',
@@ -1417,7 +1623,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             $lock = $this->pdo->prepare(
                 "SELECT id, asset_name, category, brand, model,
                         specifications, serial_number, supplier,
-                        location, remarks, status
+                        location, remarks, status, archived_at
                  FROM assets
                  WHERE asset_id = :asset_id
                  FOR UPDATE"
@@ -1432,6 +1638,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     404
                 );
             }
+
+            PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
 
             if (($asset['status'] ?? '') === 'Sold') {
                 throw new PropertyCoreDomainException(
@@ -1502,6 +1710,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
         return $this->transaction(
             function () use ($businessId, $record, $actor): array {
                 $asset = $this->lockAsset($businessId);
+                PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
                 PropertyCoreLifecycleRules::assertAssignable(
                     $asset,
                     $this->hasActiveMaintenance((int) $asset['id'])
@@ -1547,6 +1756,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
 
         return $this->transaction(function () use ($businessId, $actor): array {
             $asset = $this->lockAsset($businessId);
+            PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
             PropertyCoreLifecycleRules::assertReturnable(
                 $asset,
                 $this->hasActiveMaintenance((int) $asset['id'])
@@ -1631,6 +1841,139 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         );
                     }
 
+                    PropertyCoreLifecycleRules::assertArchived($asset, 'Asset');
+
+                    if (($asset['status'] ?? '') === 'Sold') {
+                        throw new PropertyCoreDomainException(
+                            'SOLD_ASSET_CHANGE_FORBIDDEN',
+                            'A Sold Asset is a terminal historical record and cannot be deleted.',
+                            409
+                        );
+                    }
+
+                    $history = $this->pdo->prepare(
+                        "SELECT EXISTS(
+                            SELECT 1 FROM maintenance WHERE asset_id = :mid
+                         ) OR EXISTS(
+                            SELECT 1 FROM audits WHERE asset_id = :aid
+                         ) OR EXISTS(
+                            SELECT 1 FROM asset_dispositions WHERE asset_id = :did
+                         ) AS has_history"
+                    );
+                    $history->execute([
+                        'mid' => $asset['id'],
+                        'aid' => $asset['id'],
+                        'did' => $asset['id'],
+                    ]);
+                    $hasHistory = filter_var(
+                        $history->fetchColumn(),
+                        FILTER_VALIDATE_BOOLEAN
+                    );
+                    if ($hasHistory) {
+                        throw new PropertyCoreDomainException(
+                            'ASSET_HISTORY_DELETE_FORBIDDEN',
+                            'An Asset with Maintenance, Audit, or Disposition history cannot be permanently deleted.',
+                            409
+                        );
+                    }
+
+                    $date = $this->today();
+                    $this->recordEvent([
+                        'module' => 'Asset Registry',
+                        'event_type' => 'Permanently Deleted',
+                        'business_id' => $businessId,
+                        'related_business_id' => $inventory['inventory_id'],
+                        'record_name_snap' => $asset['asset_name'],
+                        'category_snap' => $asset['category'],
+                        'event_date' => $date,
+                        'from_status' => $asset['status'],
+                        'performed_by' => $actor,
+                        'description' =>
+                            'Archived Asset permanently deleted. Inventory stock was already restored on archive.',
+                    ]);
+                    $delete = $this->pdo->prepare(
+                        'DELETE FROM assets WHERE id = :id'
+                    );
+                    $delete->execute(['id' => $asset['id']]);
+                    return ['asset_id' => $businessId, 'deleted' => true];
+                }
+            );
+        } catch (PDOException $error) {
+            if ($error->getCode() === '23503') {
+                throw new PropertyCoreDomainException(
+                    'ASSET_HISTORY_DELETE_FORBIDDEN',
+                    'An Asset with Maintenance, Audit, or Disposition history cannot be permanently deleted.',
+                    409
+                );
+            }
+            throw $error;
+        }
+    }
+
+    public function archiveAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->assertWritesAllowed();
+        PropertyCoreLifecycleRules::businessId(
+            $businessId,
+            'AST',
+            'INVALID_ASSET_ID'
+        );
+        $reason = PropertyCoreLifecycleRules::archiveReason(
+            $input['archive_reason'] ?? null
+        );
+
+        try {
+            return $this->transaction(
+                function () use ($businessId, $reason, $actor): array {
+                    $relationship = $this->pdo->prepare(
+                        'SELECT inventory_id FROM assets WHERE asset_id = :id'
+                    );
+                    $relationship->execute(['id' => $businessId]);
+                    $inventoryRowId = $relationship->fetchColumn();
+
+                    if ($inventoryRowId === false) {
+                        throw new PropertyCoreDomainException(
+                            'ASSET_NOT_FOUND',
+                            'The requested Asset record was not found.',
+                            404
+                        );
+                    }
+
+                    // Canonical two-row lock order: Inventory, then Asset.
+                    $inventoryLock = $this->pdo->prepare(
+                        "SELECT id, inventory_id, asset_name, category
+                         FROM inventory WHERE id = :id FOR UPDATE"
+                    );
+                    $inventoryLock->execute(['id' => $inventoryRowId]);
+                    $inventory = $inventoryLock->fetch();
+
+                    if (!$inventory) {
+                        throw new RuntimeException(
+                            'ASSET_INVENTORY_LINK_MISSING'
+                        );
+                    }
+
+                    $asset = $this->lockAsset($businessId);
+
+                    if ((int) $asset['inventory_id'] !== (int) $inventory['id']) {
+                        throw new PropertyCoreDomainException(
+                            'ASSET_STATE_CHANGED',
+                            'The Asset relationship changed; retry the operation.',
+                            409
+                        );
+                    }
+
+                    if (($asset['archived_at'] ?? null) !== null) {
+                        throw new PropertyCoreDomainException(
+                            'RECORD_ALREADY_ARCHIVED',
+                            'This Asset record is already archived.',
+                            409
+                        );
+                    }
+
                     $activeMaintenance = $this->hasActiveMaintenance(
                         (int) $asset['id']
                     );
@@ -1659,9 +2002,29 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     );
 
                     $date = $this->today();
+                    $archive = $this->pdo->prepare(
+                        "UPDATE assets SET
+                            archived_at = now(),
+                            archived_by = :archived_by,
+                            archive_reason = :archive_reason,
+                            updated_at = now()
+                         WHERE id = :id"
+                    );
+                    $archive->execute([
+                        'archived_by' => $actor,
+                        'archive_reason' => $reason,
+                        'id' => $asset['id'],
+                    ]);
+                    $restoreStock = $this->pdo->prepare(
+                        "UPDATE inventory
+                         SET quantity = quantity + 1, updated_at = now()
+                         WHERE id = :id"
+                    );
+                    $restoreStock->execute(['id' => $inventory['id']]);
+
                     $this->recordEvent([
                         'module' => 'Asset Registry',
-                        'event_type' => 'Deleted',
+                        'event_type' => 'Archived',
                         'business_id' => $businessId,
                         'related_business_id' => $inventory['inventory_id'],
                         'record_name_snap' => $asset['asset_name'],
@@ -1669,6 +2032,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         'event_date' => $date,
                         'from_status' => $asset['status'],
                         'performed_by' => $actor,
+                        'description' => $reason ?? 'Asset archived.',
                     ]);
                     $this->recordEvent([
                         'module' => 'Inventory',
@@ -1681,26 +2045,145 @@ final class PropertyCoreRepository implements PropertyCoreStore
                         'quantity_delta' => 1,
                         'performed_by' => $actor,
                         'description' =>
-                            'Deleted Asset restored one Inventory unit.',
+                            'Archived Asset restored one Inventory unit.',
                     ]);
-                    $delete = $this->pdo->prepare(
-                        'DELETE FROM assets WHERE id = :id'
-                    );
-                    $delete->execute(['id' => $asset['id']]);
-                    $restore = $this->pdo->prepare(
-                        "UPDATE inventory
-                         SET quantity = quantity + 1, updated_at = now()
-                         WHERE id = :id"
-                    );
-                    $restore->execute(['id' => $inventory['id']]);
-                    return ['asset_id' => $businessId, 'deleted' => true];
+
+                    return ['asset_id' => $businessId, 'archived' => true];
                 }
             );
         } catch (PDOException $error) {
-            if ($error->getCode() === '23503') {
+            if ($error->getCode() === '23514') {
                 throw new PropertyCoreDomainException(
-                    'ASSET_HISTORY_DELETE_FORBIDDEN',
-                    'An Asset with Maintenance or Audit history cannot be deleted.',
+                    'SOLD_ASSET_CHANGE_FORBIDDEN',
+                    'A Sold Asset is a terminal historical record and cannot be archived.',
+                    409
+                );
+            }
+            throw $error;
+        }
+    }
+
+    public function restoreAsset(string $businessId, string $actor): array
+    {
+        $this->assertWritesAllowed();
+        PropertyCoreLifecycleRules::businessId(
+            $businessId,
+            'AST',
+            'INVALID_ASSET_ID'
+        );
+
+        try {
+            return $this->transaction(
+                function () use ($businessId, $actor): array {
+                    $relationship = $this->pdo->prepare(
+                        'SELECT inventory_id FROM assets WHERE asset_id = :id'
+                    );
+                    $relationship->execute(['id' => $businessId]);
+                    $inventoryRowId = $relationship->fetchColumn();
+
+                    if ($inventoryRowId === false) {
+                        throw new PropertyCoreDomainException(
+                            'ASSET_NOT_FOUND',
+                            'The requested Asset record was not found.',
+                            404
+                        );
+                    }
+
+                    // Canonical two-row lock order: Inventory, then Asset.
+                    $inventoryLock = $this->pdo->prepare(
+                        "SELECT id, inventory_id, asset_name, category, quantity, archived_at
+                         FROM inventory WHERE id = :id FOR UPDATE"
+                    );
+                    $inventoryLock->execute(['id' => $inventoryRowId]);
+                    $inventory = $inventoryLock->fetch();
+
+                    if (!$inventory) {
+                        throw new RuntimeException(
+                            'ASSET_INVENTORY_LINK_MISSING'
+                        );
+                    }
+
+                    $asset = $this->lockAsset($businessId);
+
+                    if ((int) $asset['inventory_id'] !== (int) $inventory['id']) {
+                        throw new PropertyCoreDomainException(
+                            'ASSET_STATE_CHANGED',
+                            'The Asset relationship changed; retry the operation.',
+                            409
+                        );
+                    }
+
+                    PropertyCoreLifecycleRules::assertArchived($asset, 'Asset');
+                    PropertyCoreLifecycleRules::assertNotArchived($inventory, 'Inventory');
+
+                    if ((int) $inventory['quantity'] < 1) {
+                        throw new PropertyCoreDomainException(
+                            'INSUFFICIENT_INVENTORY_QUANTITY',
+                            'The linked Inventory item has no available stock to restore this Asset.',
+                            409
+                        );
+                    }
+
+                    $decrement = $this->pdo->prepare(
+                        "UPDATE inventory
+                         SET quantity = quantity - 1, updated_at = now()
+                         WHERE id = :id AND quantity > 0"
+                    );
+                    $decrement->execute(['id' => $inventory['id']]);
+
+                    if ($decrement->rowCount() !== 1) {
+                        throw new PropertyCoreDomainException(
+                            'INSUFFICIENT_INVENTORY_QUANTITY',
+                            'The linked Inventory item has no available stock to restore this Asset.',
+                            409
+                        );
+                    }
+
+                    $restoreAsset = $this->pdo->prepare(
+                        "UPDATE assets SET
+                            archived_at = NULL,
+                            archived_by = NULL,
+                            archive_reason = NULL,
+                            updated_at = now()
+                         WHERE id = :id"
+                    );
+                    $restoreAsset->execute(['id' => $asset['id']]);
+
+                    $date = $this->today();
+                    $this->recordEvent([
+                        'module' => 'Asset Registry',
+                        'event_type' => 'Restored',
+                        'business_id' => $businessId,
+                        'related_business_id' => $inventory['inventory_id'],
+                        'record_name_snap' => $asset['asset_name'],
+                        'category_snap' => $asset['category'],
+                        'event_date' => $date,
+                        'to_status' => $asset['status'],
+                        'performed_by' => $actor,
+                        'description' => 'Asset restored from archive.',
+                    ]);
+                    $this->recordEvent([
+                        'module' => 'Inventory',
+                        'event_type' => 'Stock Decreased',
+                        'business_id' => $inventory['inventory_id'],
+                        'related_business_id' => $businessId,
+                        'record_name_snap' => $inventory['asset_name'],
+                        'category_snap' => $inventory['category'],
+                        'event_date' => $date,
+                        'quantity_delta' => -1,
+                        'performed_by' => $actor,
+                        'description' =>
+                            'Restored Asset deducted one Inventory unit.',
+                    ]);
+
+                    return $this->findAsset($businessId);
+                }
+            );
+        } catch (PDOException $error) {
+            if ($error->getCode() === '23514') {
+                throw new PropertyCoreDomainException(
+                    'INSUFFICIENT_INVENTORY_QUANTITY',
+                    'Inventory quantity cannot be reduced below zero.',
                     409
                 );
             }
@@ -1764,7 +2247,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $statement = $this->pdo->query(
             "SELECT DISTINCT trim({$column}) AS value
              FROM assets
-             WHERE {$column} IS NOT NULL AND trim({$column}) <> ''
+             WHERE archived_at IS NULL
+               AND {$column} IS NOT NULL AND trim({$column}) <> ''
              ORDER BY value LIMIT 100"
         );
         return array_map(
@@ -1837,8 +2321,11 @@ final class PropertyCoreRepository implements PropertyCoreStore
         };
     }
 
-    private function assetLifecycleReadModel(): string
+    private function assetLifecycleReadModel(bool $archivedOnly = false): string
     {
+        $archiveCondition = $archivedOnly
+            ? 'a.archived_at IS NOT NULL'
+            : 'a.archived_at IS NULL';
         return "(
             SELECT age_model.*,
                 CASE
@@ -1870,6 +2357,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     a.brand, a.model, a.serial_number,
                     a.acquisition_date, a.supplier, a.location,
                     a.custodian, a.employee_id, a.department, a.status,
+                    a.archived_at, a.archived_by, a.archive_reason,
                     disposition.disposition_id,
                     disposition.status AS disposition_status,
                     policy.useful_life_months,
@@ -1905,6 +2393,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
                     LIMIT 1
                 ) disposition ON true
                 WHERE settings.id = 1
+                  AND {$archiveCondition}
             ) age_model
         ) asset_lifecycle";
     }
@@ -1932,6 +2421,17 @@ final class PropertyCoreRepository implements PropertyCoreStore
             $record['lifecycle_usage_percent'] === null
                 ? null
                 : (float) $record['lifecycle_usage_percent'];
+        $record['archived_at'] = $record['archived_at'] ?? null;
+        $record['archived_by'] = $record['archived_by'] ?? null;
+        $record['archive_reason'] = $record['archive_reason'] ?? null;
+        $archivedRaw = trim((string) ($record['archived_at'] ?? ''));
+        $record['archived_date'] = preg_match(
+            '/^\d{4}-\d{2}-\d{2}/',
+            $archivedRaw,
+            $matches
+        ) === 1
+            ? $matches[0]
+            : null;
         return $record;
     }
 
@@ -1992,6 +2492,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             "SELECT EXISTS(
                 SELECT 1 FROM maintenance
                 WHERE asset_id = :asset_id
+                  AND archived_at IS NULL
                   AND status IN ('Scheduled', 'In Progress')
             )"
         );
@@ -2001,6 +2502,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
             "SELECT EXISTS(
                 SELECT 1 FROM audits
                 WHERE asset_id = :asset_id
+                  AND archived_at IS NULL
                   AND status IN ('Scheduled', 'Ongoing')
             )"
         );
@@ -2009,7 +2511,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $latestAudit = $this->pdo->prepare(
             "SELECT audit_id, audit_date, result, auditor, remarks
              FROM audits
-             WHERE asset_id = :asset_id AND status = 'Completed'
+             WHERE asset_id = :asset_id AND archived_at IS NULL AND status = 'Completed'
              ORDER BY audit_date DESC NULLS LAST, id DESC
              LIMIT 1"
         );
@@ -2087,6 +2589,7 @@ final class PropertyCoreRepository implements PropertyCoreStore
         }
 
         $asset = $this->lockAssetByRowId((int) $reference['asset_id']);
+        PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
         $statement = $this->pdo->prepare(
             "SELECT id, disposition_id, asset_id, requested_by,
                     requested_at, reason, proposed_method, request_remarks,
@@ -2120,7 +2623,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $statement = $this->pdo->prepare(
             "SELECT id, asset_id, inventory_id, asset_name, category,
                     acquisition_date, status, custodian, employee_id,
-                    department, date_assigned
+                    department, date_assigned, archived_at, archived_by,
+                    archive_reason
              FROM assets WHERE id = :id FOR UPDATE"
         );
         $statement->execute(['id' => $assetRowId]);
@@ -2301,6 +2805,18 @@ final class PropertyCoreRepository implements PropertyCoreStore
             ? $matches[0]
             : null;
 
+        $record['archived_at'] = $record['archived_at'] ?? null;
+        $record['archived_by'] = $record['archived_by'] ?? null;
+        $record['archive_reason'] = $record['archive_reason'] ?? null;
+        $archivedRaw = trim((string) ($record['archived_at'] ?? ''));
+        $record['archived_date'] = preg_match(
+            '/^\d{4}-\d{2}-\d{2}/',
+            $archivedRaw,
+            $matches
+        ) === 1
+            ? $matches[0]
+            : null;
+
         return $record;
     }
 
@@ -2309,6 +2825,17 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $record['specifications'] = isset($record['specifications'])
             ? (string) $record['specifications']
             : '';
+        $record['archived_at'] = $record['archived_at'] ?? null;
+        $record['archived_by'] = $record['archived_by'] ?? null;
+        $record['archive_reason'] = $record['archive_reason'] ?? null;
+        $archivedRaw = trim((string) ($record['archived_at'] ?? ''));
+        $record['archived_date'] = preg_match(
+            '/^\d{4}-\d{2}-\d{2}/',
+            $archivedRaw,
+            $archivedMatches
+        ) === 1
+            ? $archivedMatches[0]
+            : null;
         $purchaseCost = array_key_exists('purchase_cost', $record) &&
             $record['purchase_cost'] !== null &&
             $record['purchase_cost'] !== ''
@@ -2346,7 +2873,8 @@ final class PropertyCoreRepository implements PropertyCoreStore
         $statement = $this->pdo->prepare(
             "SELECT id, asset_id, inventory_id, asset_name, category,
                     acquisition_date, status, custodian, employee_id,
-                    department, date_assigned
+                    department, date_assigned, archived_at, archived_by,
+                    archive_reason
              FROM assets
              WHERE asset_id = :asset_id
              FOR UPDATE"
@@ -2365,11 +2893,21 @@ final class PropertyCoreRepository implements PropertyCoreStore
         return $asset;
     }
 
+    private function isArchivedFilter(mixed $value): bool
+    {
+        return in_array(
+            strtolower(trim((string) ($value ?? ''))),
+            ['1', 'true', 'only', 'archived'],
+            true
+        );
+    }
+
     private function hasActiveMaintenance(int $assetRowId): bool
     {
         $statement = $this->pdo->prepare(
             "SELECT 1 FROM maintenance
              WHERE asset_id = :asset_id
+               AND archived_at IS NULL
                AND status <> 'Completed'
              LIMIT 1"
         );

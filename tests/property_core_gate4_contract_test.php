@@ -102,29 +102,62 @@ assertPropertyCoreGate4(
 $deletion = methodSource(
     $repository,
     'public function deleteAsset',
-    'private function pagedList'
+    'public function archiveAsset'
 );
-$relationship = strpos($deletion, 'SELECT inventory_id FROM assets');
-$inventoryLock = strpos($deletion, 'FROM inventory WHERE id');
-$assetLock = strpos($deletion, '$this->lockAsset');
+assertPropertyCoreGate4(
+    str_contains($deletion, 'assertArchived') &&
+    str_contains($deletion, 'SOLD_ASSET_CHANGE_FORBIDDEN') &&
+    str_contains($deletion, 'ASSET_HISTORY_DELETE_FORBIDDEN') &&
+    str_contains($deletion, "'Permanently Deleted'") &&
+    !str_contains($deletion, 'quantity = quantity + 1'),
+    'Permanent Asset deletion must require archived state and must NOT double-increment Inventory stock.'
+);
+
+$archiveAsset = methodSource(
+    $repository,
+    'public function archiveAsset',
+    'public function restoreAsset'
+);
+$relationship = strpos($archiveAsset, 'SELECT inventory_id FROM assets');
+$inventoryLock = strpos($archiveAsset, 'FROM inventory WHERE id');
+$assetLock = strpos($archiveAsset, '$this->lockAsset');
 assertPropertyCoreGate4(
     $relationship !== false &&
     $inventoryLock > $relationship &&
     $assetLock > $inventoryLock,
-    'Deletion must identify the relationship then lock Inventory before Asset.'
+    'Asset archival must identify the relationship then lock Inventory before Asset.'
 );
 assertPropertyCoreGate4(
-    str_contains($deletion, 'assertDeletable') &&
-    str_contains($deletion, "'Stock Increased'") &&
-    str_contains($deletion, 'quantity = quantity + 1'),
-    'Eligible deletion must revalidate state and restore exactly one unit.'
+    str_contains($archiveAsset, 'assertDeletable') &&
+    str_contains($archiveAsset, "'Archived'") &&
+    str_contains($archiveAsset, "'Stock Increased'") &&
+    str_contains($archiveAsset, 'quantity = quantity + 1'),
+    'Eligible Asset archival must revalidate state and restore exactly one unit to Inventory.'
 );
+
+$restoreAsset = methodSource(
+    $repository,
+    'public function restoreAsset',
+    'private function pagedList'
+);
+assertPropertyCoreGate4(
+    str_contains($restoreAsset, 'assertArchived') &&
+    str_contains($restoreAsset, 'assertNotArchived') &&
+    str_contains($restoreAsset, 'INSUFFICIENT_INVENTORY_QUANTITY') &&
+    str_contains($restoreAsset, 'quantity = quantity - 1') &&
+    str_contains($restoreAsset, "'Restored'") &&
+    str_contains($restoreAsset, "'Stock Decreased'"),
+    'Asset restore must lock Inventory before Asset, verify available stock >= 1, and deduct one unit.'
+);
+
 assertPropertyCoreGate4(
     str_contains($rules, 'ASSET_HISTORY_DELETE_FORBIDDEN') &&
     str_contains($rules, 'ASSIGNED_ASSET_DELETE_FORBIDDEN') &&
     str_contains($rules, 'ASSET_UNDER_MAINTENANCE') &&
-    str_contains($rules, 'LOST_ASSET_CHANGE_FORBIDDEN'),
-    'Deletion must preserve all existing eligibility restrictions.'
+    str_contains($rules, 'LOST_ASSET_CHANGE_FORBIDDEN') &&
+    str_contains($rules, 'RECORD_ARCHIVED') &&
+    str_contains($rules, 'RECORD_NOT_ARCHIVED'),
+    'Lifecycle rules must preserve all eligibility restrictions plus archive state guards.'
 );
 
 $assignment = methodSource(
@@ -166,16 +199,33 @@ $updateInventory = methodSource(
 $deleteInventory = methodSource(
     $repository,
     'public function deleteInventory',
+    'public function archiveInventory'
+);
+$archiveInventory = methodSource(
+    $repository,
+    'public function archiveInventory',
+    'public function restoreInventory'
+);
+$restoreInventory = methodSource(
+    $repository,
+    'public function restoreInventory',
     'public function listAssets'
 );
 assertPropertyCoreGate4(
     str_contains($createInventory, 'DUPLICATE_INVENTORY_ITEM') &&
     str_contains($createInventory, "'Added'") &&
     str_contains($updateInventory, 'FOR UPDATE') &&
+    str_contains($updateInventory, 'assertNotArchived') &&
     str_contains($updateInventory, "'Adjusted'") &&
+    str_contains($deleteInventory, 'assertArchived') &&
     str_contains($deleteInventory, 'INVENTORY_LINKED_TO_ASSETS') &&
-    str_contains($deleteInventory, "'Deleted'"),
-    'Inventory create, update, and eligible delete rules must be preserved.'
+    str_contains($deleteInventory, "'Permanently Deleted'") &&
+    str_contains($archiveInventory, 'INVENTORY_LINKED_TO_ASSETS') &&
+    str_contains($archiveInventory, "'Archived'") &&
+    str_contains($restoreInventory, 'assertArchived') &&
+    str_contains($restoreInventory, 'DUPLICATE_INVENTORY_ITEM') &&
+    str_contains($restoreInventory, "'Restored'"),
+    'Inventory create, update, archive, restore, and permanent delete rules must be preserved.'
 );
 
 assertPropertyCoreGate4(

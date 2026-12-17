@@ -47,6 +47,7 @@ function loadAiV2Evidence(PDO $pdo, string $analysisDate): array
             acquisition_date, purchase_cost, custodian, status
          FROM assets
          WHERE status <> 'Sold'
+           AND archived_at IS NULL
          ORDER BY asset_id"
     )->fetchAll();
 
@@ -84,8 +85,11 @@ function loadAiV2Evidence(PDO $pdo, string $analysisDate): array
             m.id, m.maintenance_id, m.asset_id,
             m.maintenance_type, m.scheduled_date, m.status
          FROM maintenance m
-         WHERE m.scheduled_date IS NULL
-            OR m.scheduled_date <= :analysis_date
+         WHERE m.archived_at IS NULL
+           AND (
+                m.scheduled_date IS NULL
+                OR m.scheduled_date <= :analysis_date
+           )
          ORDER BY m.scheduled_date, m.id"
     );
     $maintenanceStatement->execute(['analysis_date' => $analysisDate]);
@@ -96,8 +100,11 @@ function loadAiV2Evidence(PDO $pdo, string $analysisDate): array
             au.id, au.audit_id, au.asset_id,
             au.audit_date, au.result, au.status
          FROM audits au
-         WHERE au.audit_date IS NULL
-            OR au.audit_date <= :analysis_date
+         WHERE au.archived_at IS NULL
+           AND (
+                au.audit_date IS NULL
+                OR au.audit_date <= :analysis_date
+           )
          ORDER BY au.audit_date, au.id"
     );
     $auditStatement->execute(['analysis_date' => $analysisDate]);

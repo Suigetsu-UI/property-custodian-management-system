@@ -49,6 +49,10 @@ function procurementGatewayErrorKey(Throwable $error): string
         'DUPLICATE_PROCUREMENT_ID' => 'duplicate_id',
         'DELIVERED_PROCUREMENT_DELETE_FORBIDDEN' => 'delivered',
         'PROCUREMENT_DELETE_FORBIDDEN' => 'delete_forbidden',
+        'RECORD_ARCHIVED' => 'archived',
+        'RECORD_ALREADY_ARCHIVED' => 'already_archived',
+        'RECORD_NOT_ARCHIVED' => 'not_archived',
+        'PROCUREMENT_NOT_FOUND' => 'not_found',
         default => 'save_failed',
     };
 }
@@ -63,6 +67,7 @@ function emptyProcurementSummary(bool $available = false): array
         'delivered' => 0,
         'rejected' => 0,
         'open' => 0,
+        'archived' => 0,
         'by_supplier' => [],
         'recent' => [],
         'recently_delivered' => [],

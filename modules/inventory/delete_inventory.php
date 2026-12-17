@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../auth/check_auth.php';
 require_once __DIR__ . '/../../includes/property_core_gateway.php';
 
+requireAdministrator();
 requireValidAccessCsrfPost();
 
 $inventoryId = propertyCoreBusinessId(
@@ -11,7 +12,7 @@ $inventoryId = propertyCoreBusinessId(
 );
 
 if ($inventoryId === null) {
-    header('Location: index.php?error=invalid_id');
+    header('Location: index.php?view=archived&error=invalid_id');
     exit;
 }
 
@@ -22,12 +23,12 @@ try {
     );
 } catch (Throwable $error) {
     header(
-        'Location: index.php?error=' . rawurlencode(
+        'Location: index.php?view=archived&error=' . rawurlencode(
             inventoryGatewayErrorKey($error)
         )
     );
     exit;
 }
 
-header('Location: index.php');
+header('Location: index.php?view=archived&status_msg=deleted');
 exit;

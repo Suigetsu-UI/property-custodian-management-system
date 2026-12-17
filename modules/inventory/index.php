@@ -3,12 +3,16 @@
 require_once __DIR__ . '/../../auth/check_auth.php';
 require_once __DIR__ . '/../../includes/property_core_gateway.php';
 
+$viewMode = trim((string) ($_GET['view'] ?? '')) === 'archived' ? 'archived' : 'active';
+$isArchiveView = $viewMode === 'archived';
+
 $inventoryFilters = [
     'search' => substr(trim((string) ($_GET['search'] ?? '')), 0, 200),
     'category' => trim((string) ($_GET['category'] ?? '')),
     'condition' => trim((string) ($_GET['condition'] ?? '')),
     'start_date' => trim((string) ($_GET['start_date'] ?? '')),
     'end_date' => trim((string) ($_GET['end_date'] ?? '')),
+    'archived' => $isArchiveView ? '1' : '',
     'page' => max(1, (int) ($_GET['page'] ?? 1)),
     'per_page' => 25,
 ];
@@ -28,6 +32,7 @@ $inventorySummary = [
     'available_items' => 0,
     'low_stock_items' => 0,
     'zero_stock_items' => 0,
+    'archived_items' => 0,
 ];
 $inventoryServiceAvailable = true;
 
@@ -47,14 +52,23 @@ try {
 include __DIR__ . '/../../includes/header.php';
 
 $errorMessages = [
-    'linked' => 'Delete Validation Blocked: Cannot delete Inventory item because one or more registered Assets are linked to this stock record.',
-    'duplicate_item' => 'An Inventory item with this Asset Name and Category already exists. Please edit the existing item instead.',
+    'linked' => 'Validation Blocked: Cannot archive or permanently delete an Inventory item linked to any registered Asset (active or archived).',
+    'duplicate_item' => 'An active Inventory item with this Asset Name and Category already exists. Rename or edit the existing active item instead.',
     'invalid_id' => 'The Inventory ID is invalid or was not issued for this session. Please reopen Add Inventory and try again.',
     'not_found' => 'The requested Inventory record was not found.',
+    'archived' => 'Action Blocked: Archived Inventory records cannot be edited. Restore the record first.',
+    'already_archived' => 'This Inventory item is already in the Archive.',
+    'not_archived' => 'Only archived Inventory items can be restored or permanently deleted.',
     'save_failed' => 'The Inventory record could not be saved. Please check the entered values and try again.',
     'service_unavailable' => 'Property Core service is temporarily unavailable. Other PCMS modules remain available.',
 ];
+$statusMessages = [
+    'archived' => 'Inventory item moved to the Archive.',
+    'restored' => 'Inventory item restored to active stockroom records.',
+    'deleted' => 'Archived Inventory item permanently deleted.',
+];
 $errorKey = trim((string) ($_GET['error'] ?? ''));
+$statusMsgKey = trim((string) ($_GET['status_msg'] ?? ''));
 ?>
 
 <div class="layout">
@@ -75,6 +89,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
+                <?php if (!$isArchiveView): ?>
                 <button
                     type="button"
                     id="openInventoryModal"
@@ -84,8 +99,21 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-plus" aria-hidden="true"></i>
                     <span>Add Inventory</span>
                 </button>
+                <?php endif; ?>
             </div>
         </section>
+
+        <nav class="pcms-view-tabs" aria-label="Inventory views">
+            <a href="index.php" class="pcms-view-tab <?= !$isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-list" aria-hidden="true"></i>
+                <span>Active Stockroom</span>
+            </a>
+            <a href="index.php?view=archived" class="pcms-view-tab <?= $isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
+                <span class="pcms-view-tab-count"><?= (int) $inventorySummary['archived_items'] ?></span>
+            </a>
+        </nav>
 
         <section class="pcms-module-kpis" aria-label="Inventory summary metrics">
             <article class="pcms-module-kpi" data-tone="plum">
@@ -130,10 +158,17 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
         <div class="error-message" role="alert">
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
         </div>
+        <?php elseif (isset($statusMessages[$statusMsgKey])): ?>
+        <div class="success-message" role="status">
+            <?= htmlspecialchars($statusMessages[$statusMsgKey]) ?>
+        </div>
         <?php endif; ?>
 
 
         <form method="GET" action="index.php" class="pcms-filter-card" id="inventorySearchForm">
+            <?php if ($isArchiveView): ?>
+            <input type="hidden" name="view" value="archived">
+            <?php endif; ?>
             <div class="pcms-filter-field pcms-filter-field--search">
                 <label for="searchInput">Search Keyword</label>
                 <input
@@ -198,7 +233,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
                     <span>Search</span>
                 </button>
-                <a href="index.php" class="pcms-filter-reset">Reset</a>
+                <a href="<?= $isArchiveView ? 'index.php?view=archived' : 'index.php' ?>" class="pcms-filter-reset">Reset</a>
             </div>
         </form>
 

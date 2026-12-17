@@ -113,7 +113,8 @@ if ($isPost) {
                 next_due_date,
                 assigned_technician,
                 maintenance_checklist,
-                status
+                status,
+                archived_at
              FROM maintenance
              WHERE id = :id
              FOR UPDATE"
@@ -132,6 +133,12 @@ if ($isPost) {
             exit;
         }
 
+        if (($existing['archived_at'] ?? null) !== null) {
+            $pdo->rollBack();
+            header("Location: index.php?view=archived&error=archived");
+            exit;
+        }
+
         /*
          * Lock and read the current Asset so snapshot fields and final
          * status are calculated from persistent current state.
@@ -143,7 +150,8 @@ if ($isPost) {
                 asset_name,
                 category,
                 custodian,
-                status
+                status,
+                archived_at
              FROM assets
              WHERE id = :id
              FOR UPDATE"
@@ -159,6 +167,12 @@ if ($isPost) {
             throw new RuntimeException(
                 'MAINTENANCE_ASSET_MISSING'
             );
+        }
+
+        if (($asset['archived_at'] ?? null) !== null) {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_archived");
+            exit;
         }
 
         if (($asset['status'] ?? '') === 'Sold') {
@@ -207,6 +221,7 @@ if ($isPost) {
             "SELECT 1
              FROM maintenance
              WHERE asset_id = :asset_id
+               AND archived_at IS NULL
                AND status <> 'Completed'
              LIMIT 1"
         );
@@ -319,7 +334,8 @@ $stmt = $pdo->prepare(
      FROM maintenance m
      JOIN assets a
        ON a.id = m.asset_id
-     WHERE m.id = :id"
+     WHERE m.id = :id
+       AND m.archived_at IS NULL"
 );
 
 $stmt->execute([
@@ -329,7 +345,7 @@ $stmt->execute([
 $maintenance = $stmt->fetch();
 
 if (!$maintenance) {
-    header("Location: index.php");
+    header("Location: index.php?error=archived");
     exit;
 }
 

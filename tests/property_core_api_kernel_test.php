@@ -78,6 +78,21 @@ final class FakePropertyCoreStore implements PropertyCoreStore
         return ['inventory_id' => $businessId, 'deleted' => true];
     }
 
+    public function archiveInventory(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->called(__FUNCTION__, [$businessId, $input, $actor]);
+        return ['inventory_id' => $businessId, 'archived' => true];
+    }
+
+    public function restoreInventory(string $businessId, string $actor): array
+    {
+        $this->called(__FUNCTION__, [$businessId, $actor]);
+        return ['inventory_id' => $businessId, 'archived_at' => null];
+    }
+
     public function listAssets(array $filters): array
     {
         $this->called(__FUNCTION__, $filters);
@@ -229,6 +244,21 @@ final class FakePropertyCoreStore implements PropertyCoreStore
         $this->called(__FUNCTION__, [$businessId, $actor]);
         return ['asset_id' => $businessId, 'deleted' => true];
     }
+
+    public function archiveAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->called(__FUNCTION__, [$businessId, $input, $actor]);
+        return ['asset_id' => $businessId, 'archived' => true];
+    }
+
+    public function restoreAsset(string $businessId, string $actor): array
+    {
+        $this->called(__FUNCTION__, [$businessId, $actor]);
+        return ['asset_id' => $businessId, 'archived_at' => null];
+    }
 }
 
 $store = new FakePropertyCoreStore();
@@ -267,6 +297,12 @@ assertPropertyCoreApi($createdInventory['status'] === 201 && $createdInventory['
 
 $updatedInventory = $kernel->dispatch('POST', '/api/v1/inventory/INV-000006/update', [], ['quantity' => 4], 'admin2');
 assertPropertyCoreApi($updatedInventory['body']['data']['quantity'] === 4, 'Inventory update must route its payload.');
+
+$archivedInventory = $kernel->dispatch('POST', '/api/v1/inventory/INV-000006/archive', [], ['archive_reason' => 'Old stock'], 'custodian1');
+assertPropertyCoreApi($archivedInventory['body']['data']['archived'] === true, 'Inventory archive must use an explicit POST operation.');
+
+$restoredInventory = $kernel->dispatch('POST', '/api/v1/inventory/INV-000006/restore', [], [], 'custodian1');
+assertPropertyCoreApi($restoredInventory['body']['data']['archived_at'] === null, 'Inventory restore must use an explicit POST operation.');
 
 $deletedInventory = $kernel->dispatch('POST', '/api/v1/inventory/INV-000006/delete', [], [], 'admin3');
 assertPropertyCoreApi($deletedInventory['body']['data']['deleted'] === true, 'Inventory deletion must use an explicit POST operation.');
@@ -321,6 +357,12 @@ assertPropertyCoreApi($returned['body']['data']['status'] === 'Available', 'Retu
 
 $updated = $kernel->dispatch('POST', '/api/v1/assets/AST-000003/update', [], ['location' => 'Office'], 'admin3');
 assertPropertyCoreApi($updated['body']['data']['location'] === 'Office', 'Asset update must route its payload.');
+
+$archivedAsset = $kernel->dispatch('POST', '/api/v1/assets/AST-000003/archive', [], ['archive_reason' => 'Retagged'], 'custodian1');
+assertPropertyCoreApi($archivedAsset['body']['data']['archived'] === true, 'Asset archive must use an explicit POST operation.');
+
+$restoredAsset = $kernel->dispatch('POST', '/api/v1/assets/AST-000003/restore', [], [], 'custodian1');
+assertPropertyCoreApi($restoredAsset['body']['data']['archived_at'] === null, 'Asset restore must use an explicit POST operation.');
 
 $deleted = $kernel->dispatch('POST', '/api/v1/assets/AST-000003/delete', [], [], 'admin3');
 assertPropertyCoreApi($deleted['body']['data']['deleted'] === true, 'Asset deletion must use an explicit POST operation.');

@@ -54,7 +54,8 @@ function getDashboardKpis(PDO $pdo, array $aiSummary): array
                 WHERE status = 'Under Maintenance'
             ) AS under_maintenance,
             COUNT(*) FILTER (WHERE status = 'Lost') AS lost
-         FROM assets"
+         FROM assets
+         WHERE archived_at IS NULL"
     );
     $counts = $statement->fetch();
 
@@ -78,16 +79,19 @@ function getOperationalIndicators(PDO $pdo): array
             (
                 SELECT COUNT(*)
                 FROM maintenance
-                WHERE status IN ('Scheduled', 'In Progress')
+                WHERE archived_at IS NULL
+                  AND status IN ('Scheduled', 'In Progress')
             ) AS active_maintenance,
             (
                 SELECT COUNT(*)
                 FROM audits
-                WHERE status IN ('Scheduled', 'Ongoing')
+                WHERE archived_at IS NULL
+                  AND status IN ('Scheduled', 'Ongoing')
             ) AS pending_audits,
             (
                 SELECT COALESCE(SUM(quantity), 0)
                 FROM inventory
+                WHERE archived_at IS NULL
             ) AS inventory_units"
     );
     $counts = $statement->fetch();
@@ -166,7 +170,8 @@ function getDashboardAttentionItems(
     $lostStatement = $pdo->query(
         "SELECT asset_id, asset_name, updated_at
          FROM assets
-         WHERE status = 'Lost'"
+         WHERE status = 'Lost'
+           AND archived_at IS NULL"
     );
 
     foreach ($lostStatement->fetchAll() as $row) {
@@ -191,7 +196,9 @@ function getDashboardAttentionItems(
             COALESCE(a.asset_id, '') AS asset_business_id
          FROM maintenance m
          LEFT JOIN assets a ON a.id = m.asset_id
-         WHERE m.status = 'Scheduled'
+         WHERE m.archived_at IS NULL
+           AND (a.id IS NULL OR a.archived_at IS NULL)
+           AND m.status = 'Scheduled'
            AND m.scheduled_date < :today"
     );
     $maintenanceStatement->execute(['today' => $today]);
@@ -221,7 +228,10 @@ function getDashboardAttentionItems(
             COALESCE(a.asset_id, '') AS asset_business_id
          FROM audits au
          LEFT JOIN assets a ON a.id = au.asset_id
-         WHERE (
+         WHERE au.archived_at IS NULL
+           AND (a.id IS NULL OR a.archived_at IS NULL)
+           AND (
+            (
                 au.status = 'Completed'
                 AND au.result IN (
                     'Missing',
@@ -232,7 +242,8 @@ function getDashboardAttentionItems(
             OR (
                 au.status <> 'Completed'
                 AND au.audit_date < :today
-            )"
+            )
+           )"
     );
     $auditStatement->execute(['today' => $today]);
 
@@ -314,7 +325,8 @@ function getAssetStatusDistribution(PDO $pdo): array
                 WHERE status = 'Under Maintenance'
             ) AS under_maintenance,
             COUNT(*) FILTER (WHERE status = 'Lost') AS lost
-         FROM assets"
+         FROM assets
+         WHERE archived_at IS NULL"
     );
     $counts = $statement->fetch();
 
@@ -381,13 +393,15 @@ function getMaintenanceAuditOverview(PDO $pdo): array
             COUNT(*) FILTER (WHERE status = 'In Progress') AS active,
             COUNT(*) FILTER (WHERE status = 'Completed') AS completed
          FROM maintenance
+         WHERE archived_at IS NULL
          UNION ALL
          SELECT
             'audit' AS module,
             COUNT(*) FILTER (WHERE status = 'Scheduled') AS scheduled,
             COUNT(*) FILTER (WHERE status = 'Ongoing') AS active,
             COUNT(*) FILTER (WHERE status = 'Completed') AS completed
-         FROM audits"
+         FROM audits
+         WHERE archived_at IS NULL"
     );
 
     $overview = [

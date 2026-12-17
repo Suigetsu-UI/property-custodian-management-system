@@ -8,6 +8,7 @@
     var viewModal = document.getElementById('viewAssetModal');
     var editModal = document.getElementById('editAssetModal');
     var assignModal = document.getElementById('assignCustodianModal');
+    var archiveModal = document.getElementById('archiveAssetModal');
     var editFromView = document.getElementById('editAssetFromView');
     var filterForm = document.getElementById('assetFilterForm');
     var searchInput = document.getElementById('searchInput');
@@ -119,6 +120,22 @@
         var row = trigger.closest('tr[data-asset-id]');
         var assetId = row ? row.dataset.assetId : '';
         if (!assetId) return;
+
+        if (trigger.dataset.assetAction === 'archive' && archiveModal) {
+            event.preventDefault();
+            var nameEl = row.querySelector('.pcms-cell-title');
+            document.getElementById('archiveAssetBusinessID').value = assetId;
+            document.getElementById('archiveAssetIDText').textContent = assetId;
+            document.getElementById('archiveAssetNameText').textContent = nameEl ? nameEl.textContent.trim() : '—';
+            var reasonInput = document.getElementById('archiveAssetReason');
+            if (reasonInput) reasonInput.value = '';
+            modal.open(archiveModal, trigger);
+            return;
+        }
+
+        if (trigger.dataset.assetAction === 'permanent-delete') {
+            return;
+        }
 
         event.preventDefault();
         trigger.setAttribute('aria-busy', 'true');

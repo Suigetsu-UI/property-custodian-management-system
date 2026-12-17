@@ -296,6 +296,7 @@ function recordInventoryMovementByLogicalItem(
          FROM inventory
          WHERE lower(asset_name) = lower(:asset_name)
            AND lower(category) = lower(:category)
+           AND archived_at IS NULL
          LIMIT 1"
     );
 

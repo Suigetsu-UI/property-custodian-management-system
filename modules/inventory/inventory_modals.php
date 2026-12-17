@@ -63,7 +63,7 @@
     <div><dt>Date Added</dt><dd data-inventory-view="created_date">—</dd></div>
     <div class="pcms-detail-span-2"><dt>Item Specifications</dt><dd data-inventory-view="specifications">—</dd></div>
 </dl></section></div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editInventoryFromView">Edit Inventory</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editInventoryFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>Edit Inventory</button></footer>
 </div>
 </div>
 
@@ -127,3 +127,30 @@
     <option value="CX23 Microscope">
     <option value="FD-120 Steel Desk">
 </datalist>
+
+<div id="archiveInventoryModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="archiveInventoryTitle">
+<div class="modal-content pcms-modal-dialog">
+<form id="archiveInventoryForm" class="pcms-modal-form" method="POST" action="archive_inventory.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="archiveInventoryBusinessID" name="inventory_id">
+<header class="pcms-modal-header">
+    <div><span class="pcms-modal-eyebrow">Archive Validation</span><h2 id="archiveInventoryTitle">Archive Inventory Item</h2><p>Move an unlinked stockroom item to the Archive.</p></div>
+    <button type="button" class="close-modal" data-modal-close aria-label="Close Archive Inventory"><span aria-hidden="true">&times;</span></button>
+</header>
+<div class="pcms-modal-body">
+    <dl class="pcms-detail-grid" style="margin-bottom:12px;">
+        <div><dt>Inventory ID</dt><dd id="archiveInventoryIDText">—</dd></div>
+        <div><dt>Item Name</dt><dd id="archiveInventoryNameText">—</dd></div>
+    </dl>
+    <div class="pcms-delete-policy-box" style="margin-bottom:12px;">
+        <strong>Institutional Archive Policy:</strong> Inventory items referenced by any registered Asset (active or archived) cannot be archived. You can restore archived items later.
+    </div>
+    <div class="form-row">
+        <label for="archiveInventoryReason">Archive Reason <span class="pcms-cell-meta">(Optional)</span></label>
+        <input type="text" id="archiveInventoryReason" name="archive_reason" maxlength="500" placeholder="e.g., Discontinued stock item, duplicate entry...">
+    </div>
+</div>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn pcms-btn-archive">Confirm Archive</button></footer>
+</form>
+</div>
+</div>

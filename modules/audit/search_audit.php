@@ -11,9 +11,12 @@ $status =
 $result =
     trim($_GET['result'] ?? '');
 
+$view = trim($_GET['view'] ?? '') === 'archived' ? 'archived' : '';
+
 $query = http_build_query(
     array_filter(
         [
+            'view' => $view,
             'search' => $search,
             'status' => $status,
             'result' => $result

@@ -5,7 +5,8 @@
     var addModal = document.getElementById('maintenanceModal');
     var viewModal = document.getElementById('viewMaintenanceModal');
     var editModal = document.getElementById('editMaintenanceModal');
-    var deleteModal = document.getElementById('deleteMaintenanceModal');
+    var archiveModal = document.getElementById('archiveMaintenanceModal');
+    var permDeleteModal = document.getElementById('permanentDeleteMaintenanceModal');
     var addForm = document.getElementById('addMaintenanceForm');
     var editForm = document.getElementById('editMaintenanceForm');
     var addButton = document.getElementById('openMaintenanceModal');
@@ -146,31 +147,40 @@
         modal.setSelectValue(document.getElementById('editMaintenanceStatus'), record.status || 'Scheduled');
     }
 
-    function populateDelete(record) {
-        document.getElementById('deleteMaintenanceRowID').value = record.id || '';
-        document.getElementById('deleteMaintenanceIDText').textContent = record.maintenance_id || '—';
-        document.getElementById('deleteMaintenanceStatusText').textContent = record.status || '—';
-        document.getElementById('deleteMaintenanceAssetText').textContent = [record.asset_business_id, record.current_asset_name].filter(Boolean).join(' — ');
+    function populateArchive(record) {
+        document.getElementById('archiveMaintenanceRowID').value = record.id || '';
+        document.getElementById('archiveMaintenanceIDText').textContent = record.maintenance_id || '—';
+        document.getElementById('archiveMaintenanceStatusText').textContent = record.status || '—';
+        document.getElementById('archiveMaintenanceAssetText').textContent = [record.asset_business_id, record.current_asset_name].filter(Boolean).join(' — ');
+        var reasonInput = document.getElementById('archiveMaintenanceReason');
+        if (reasonInput) reasonInput.value = '';
 
-        var notice = document.getElementById('deleteMaintenancePolicyNotice');
-        var confirmBtn = document.getElementById('confirmDeleteMaintenanceBtn');
+        var notice = document.getElementById('archiveMaintenancePolicyNotice');
+        var confirmBtn = document.getElementById('confirmArchiveMaintenanceBtn');
         var isBlocked = record.status === 'In Progress' || record.status === 'Completed';
         if (notice) {
             if (isBlocked) {
-                notice.style.borderLeftColor = '#dc2626';
-                notice.style.background = '#fef2f2';
-                notice.innerHTML = '<strong>Delete Validation Blocked:</strong> This record has status <em>' +
+                notice.classList.add('is-danger');
+                notice.innerHTML = '<strong>Archive Blocked:</strong> This record has status <em>' +
                     (record.status || '') +
-                    '</em>. In-Progress or Completed maintenance records cannot be deleted because they are part of the Asset\'s official maintenance history.';
+                    '</em>. In-Progress or Completed maintenance records cannot be archived because they are part of the Asset\'s official maintenance history.';
             } else {
-                notice.style.borderLeftColor = '#2563eb';
-                notice.style.background = '#f8fafc';
-                notice.innerHTML = '<strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> maintenance entries that have not started may be deleted. Confirming will remove this scheduled entry and recalculate Asset status.';
+                notice.classList.remove('is-danger');
+                notice.innerHTML = '<strong>Institutional Archive Policy:</strong> Only <em>Scheduled</em> maintenance entries that have not started may be archived. Confirming moves this schedule to Archive and recalculates Asset status.';
             }
         }
         if (confirmBtn) {
-            confirmBtn.textContent = isBlocked ? 'Attempt Delete (Blocked by Policy)' : 'Confirm Delete';
+            confirmBtn.disabled = isBlocked;
+            confirmBtn.textContent = isBlocked ? 'Blocked by Policy' : 'Confirm Archive';
         }
+    }
+
+    function populatePermDelete(record) {
+        if (!permDeleteModal) return;
+        document.getElementById('permDeleteMaintenanceRowID').value = record.id || '';
+        document.getElementById('permDeleteMaintenanceIDText').textContent = record.maintenance_id || '—';
+        document.getElementById('permDeleteMaintenanceStatusText').textContent = record.status || '—';
+        document.getElementById('permDeleteMaintenanceAssetText').textContent = [record.asset_business_id, record.current_asset_name].filter(Boolean).join(' — ');
     }
 
     document.querySelectorAll('[data-maintenance-action]').forEach(function (trigger) {
@@ -187,11 +197,16 @@
                 event.preventDefault();
                 currentRecord = record;
                 modal.open(editModal, trigger);
-            } else if (trigger.dataset.maintenanceAction === 'delete' && deleteModal) {
-                populateDelete(record);
+            } else if (trigger.dataset.maintenanceAction === 'archive' && archiveModal) {
+                populateArchive(record);
                 event.preventDefault();
                 currentRecord = record;
-                modal.open(deleteModal, trigger);
+                modal.open(archiveModal, trigger);
+            } else if (trigger.dataset.maintenanceAction === 'permanent-delete' && permDeleteModal) {
+                populatePermDelete(record);
+                event.preventDefault();
+                currentRecord = record;
+                modal.open(permDeleteModal, trigger);
             }
         });
     });

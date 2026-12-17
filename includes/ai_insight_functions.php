@@ -710,6 +710,7 @@ function loadAiInsightEvidence(
             status
          FROM assets
          WHERE status <> 'Sold'
+           AND archived_at IS NULL
          ORDER BY asset_id"
     );
     $assets = $assetStatement->fetchAll();
@@ -752,6 +753,7 @@ function loadAiInsightEvidence(
             m.status
          FROM maintenance m
          WHERE m.maintenance_type = 'Corrective'
+           AND m.archived_at IS NULL
          ORDER BY m.id"
     );
     $maintenanceRows = $maintenanceStatement->fetchAll();
@@ -765,7 +767,8 @@ function loadAiInsightEvidence(
             au.result,
             au.status
          FROM audits au
-         WHERE au.audit_date <= :analysis_date
+         WHERE au.archived_at IS NULL
+           AND au.audit_date <= :analysis_date
          ORDER BY au.audit_date DESC, au.id DESC"
     );
     $auditStatement->execute([

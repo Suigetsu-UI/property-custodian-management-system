@@ -29,7 +29,8 @@ if (!$isEdit) {
             custodian,
             status
          FROM assets
-         WHERE status IN ('Available', 'Assigned')
+         WHERE archived_at IS NULL
+           AND status IN ('Available', 'Assigned')
          ORDER BY id ASC"
     );
 

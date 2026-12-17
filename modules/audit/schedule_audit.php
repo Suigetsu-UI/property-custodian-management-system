@@ -116,7 +116,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 category,
                 custodian,
                 location,
-                status
+                status,
+                archived_at
              FROM assets
              WHERE id = :id
              FOR UPDATE"
@@ -132,6 +133,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->rollBack();
 
             header("Location: index.php?error=asset");
+            exit;
+        }
+
+        if (($asset['archived_at'] ?? null) !== null) {
+            $pdo->rollBack();
+            header("Location: index.php?error=asset_archived");
             exit;
         }
 
@@ -215,6 +222,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             "SELECT 1
              FROM maintenance
              WHERE asset_id = :asset_id
+               AND archived_at IS NULL
                AND status <> 'Completed'
              LIMIT 1"
         );

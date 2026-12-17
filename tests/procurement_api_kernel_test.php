@@ -117,6 +117,25 @@ final class FakeProcurementStore implements ProcurementStore
         return ['procurement_id' => $businessId, 'deleted' => true, 'actor' => $actor];
     }
 
+    public function archive(string $businessId, array $input, string $actor): array
+    {
+        $this->find($businessId);
+        $this->records[$businessId]['archived_at'] = '2026-12-17T00:00:00Z';
+        $this->records[$businessId]['archived_by'] = $actor;
+        $this->records[$businessId]['archive_reason'] = $input['archive_reason'] ?? null;
+        return ['procurement_id' => $businessId, 'archived' => true];
+    }
+
+    public function restore(string $businessId, string $actor): array
+    {
+        $this->find($businessId);
+        $this->records[$businessId]['archived_at'] = null;
+        $this->records[$businessId]['archived_by'] = null;
+        $this->records[$businessId]['archive_reason'] = null;
+        $this->records[$businessId]['actor'] = $actor;
+        return $this->records[$businessId];
+    }
+
     public function summary(): array
     {
         return ['total' => count($this->records), 'open' => count($this->records)];
@@ -170,6 +189,12 @@ $updated = $kernel->dispatch('POST', '/api/v1/procurements/PRC-000061/update', [
     'status' => 'Approved',
 ], 'admin2');
 assertProcurementApi($updated['body']['data']['actor'] === 'admin2', 'Update must route the actor to the store.');
+
+$archived = $kernel->dispatch('POST', '/api/v1/procurements/PRC-000061/archive', [], ['archive_reason' => 'Cancelled'], 'custodian1');
+assertProcurementApi($archived['status'] === 200 && $archived['body']['data']['archived'] === true, 'Archive endpoint must route actor and reason.');
+
+$restored = $kernel->dispatch('POST', '/api/v1/procurements/PRC-000061/restore', [], [], 'custodian2');
+assertProcurementApi($restored['status'] === 200 && $restored['body']['data']['archived_at'] === null, 'Restore endpoint must clear archived state.');
 
 $deleted = $kernel->dispatch('POST', '/api/v1/procurements/PRC-000061/delete', [], [], 'admin3');
 assertProcurementApi($deleted['body']['data']['deleted'] === true, 'Delete endpoint must return an explicit deletion result.');

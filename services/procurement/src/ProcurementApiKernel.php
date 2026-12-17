@@ -51,14 +51,17 @@ final class ProcurementApiKernel
             }
 
             if (preg_match(
-                '#^/api/v1/procurements/(PRC-\d{6})/(update|delete)$#',
+                '#^/api/v1/procurements/(PRC-\d{6})/(update|archive|restore|delete)$#',
                 $path,
                 $matches
             ) === 1 && $method === 'POST') {
                 $validActor = $this->requireActor($actor);
-                $data = $matches[2] === 'update'
-                    ? $this->store->update($matches[1], $body, $validActor)
-                    : $this->store->delete($matches[1], $validActor);
+                $data = match ($matches[2]) {
+                    'update' => $this->store->update($matches[1], $body, $validActor),
+                    'archive' => $this->store->archive($matches[1], $body, $validActor),
+                    'restore' => $this->store->restore($matches[1], $validActor),
+                    'delete' => $this->store->delete($matches[1], $validActor),
+                };
                 return $this->success(200, $data);
             }
 

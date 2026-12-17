@@ -5,6 +5,7 @@
     var addModal = document.getElementById('procurementModal');
     var viewModal = document.getElementById('viewProcurementModal');
     var editModal = document.getElementById('editProcurementModal');
+    var archiveModal = document.getElementById('archiveProcurementModal');
     var addForm = document.getElementById('addProcurementForm');
     var addButton = document.getElementById('openProcurementModal');
     var editFromView = document.getElementById('editProcurementFromView');
@@ -229,6 +230,37 @@
         });
     }
 
+    function populateArchive(record) {
+        if (!archiveModal) return;
+        document.getElementById('archiveProcurementBusinessID').value = record.procurement_id || '';
+        document.getElementById('archiveProcurementIDText').textContent = record.procurement_id || '—';
+        document.getElementById('archiveProcurementStatusText').textContent = record.status || '—';
+        document.getElementById('archiveProcurementItemText').textContent = record.item_name || '—';
+        var reasonInput = document.getElementById('archiveProcurementReason');
+        if (reasonInput) reasonInput.value = '';
+
+        var notice = document.getElementById('archiveProcurementPolicyNotice');
+        var confirmBtn = document.getElementById('confirmArchiveProcurementBtn');
+        var deliveredQty = Number(record.delivered_quantity || 0);
+        var isBlocked = deliveredQty > 0 || record.status === 'Approved' || record.status === 'Delivered';
+
+        if (notice) {
+            if (isBlocked) {
+                notice.classList.add('is-danger');
+                notice.innerHTML = '<strong>Archive Blocked:</strong> This request has status <em>' +
+                    (record.status || '') +
+                    '</em> and cannot be archived because Approved or Delivered procurement history is protected.';
+            } else {
+                notice.classList.remove('is-danger');
+                notice.innerHTML = '<strong>Institutional Archive Policy:</strong> Only <em>Pending</em> or <em>Rejected</em> requests with zero delivered quantity may be archived.';
+            }
+        }
+        if (confirmBtn) {
+            confirmBtn.disabled = isBlocked;
+            confirmBtn.textContent = isBlocked ? 'Blocked by Policy' : 'Confirm Archive';
+        }
+    }
+
     document.querySelectorAll('[data-procurement-action]').forEach(function (trigger) {
         trigger.addEventListener('click', function (event) {
             var record = modal.readRowData(trigger);
@@ -244,6 +276,11 @@
                 event.preventDefault();
                 currentRecord = record;
                 modal.open(editModal, trigger);
+            } else if (trigger.dataset.procurementAction === 'archive' && archiveModal) {
+                populateArchive(record);
+                event.preventDefault();
+                currentRecord = record;
+                modal.open(archiveModal, trigger);
             }
         });
     });

@@ -46,7 +46,8 @@ function generateInventorySummary(): array
             COUNT(*) FILTER (
                 WHERE quantity > 0
             ) AS ready_for_registration
-         FROM inventory"
+         FROM inventory
+         WHERE archived_at IS NULL"
     );
 
     $counts = $stmt->fetch();
@@ -98,7 +99,8 @@ function generateAssetSummary(): array
             COUNT(*) FILTER (
                 WHERE status = 'Lost'
             ) AS lost
-         FROM assets"
+         FROM assets
+         WHERE archived_at IS NULL"
     );
 
     $counts = $stmt->fetch();
@@ -134,6 +136,7 @@ function generateAssetSummary(): array
             END AS category_name,
             COUNT(*) AS record_count
          FROM assets
+         WHERE archived_at IS NULL
          GROUP BY category_name
          ORDER BY category_name ASC"
     );
@@ -153,6 +156,7 @@ function generateAssetSummary(): array
             END AS location_name,
             COUNT(*) AS record_count
          FROM assets
+         WHERE archived_at IS NULL
          GROUP BY location_name
          ORDER BY location_name ASC"
     );
@@ -167,7 +171,8 @@ function generateAssetSummary(): array
             custodian,
             COUNT(*) AS record_count
          FROM assets
-         WHERE custodian IS NOT NULL
+         WHERE archived_at IS NULL
+           AND custodian IS NOT NULL
            AND trim(custodian) <> ''
          GROUP BY custodian
          ORDER BY custodian ASC"
@@ -200,7 +205,8 @@ function generateMaintenanceSummary(): array
             COUNT(*) FILTER (
                 WHERE status <> 'Completed'
             ) AS currently_under_maintenance
-         FROM maintenance"
+         FROM maintenance
+         WHERE archived_at IS NULL"
     );
 
     $counts = $stmt->fetch();
@@ -232,6 +238,7 @@ function generateMaintenanceSummary(): array
             scheduled_date,
             status
          FROM maintenance
+         WHERE archived_at IS NULL
          ORDER BY id DESC
          LIMIT 5"
     );
@@ -255,7 +262,8 @@ function generateAuditSummary(): array
             COUNT(*) FILTER (
                 WHERE status <> 'Completed'
             ) AS pending
-         FROM audits"
+         FROM audits
+         WHERE archived_at IS NULL"
     );
 
     $counts = $stmt->fetch();
@@ -282,6 +290,7 @@ function generateAuditSummary(): array
             status,
             result
          FROM audits
+         WHERE archived_at IS NULL
          ORDER BY id DESC
          LIMIT 5"
     );
@@ -626,10 +635,16 @@ function buildPeriodReportMetrics(
             'Rejected during period' => $countEvents('Procurement', 'Rejected'),
             'Delivered during period' => $countEvents('Procurement', 'Delivered'),
             'Procurement records updated' => $countEvents('Procurement', 'Updated'),
+            'Procurement records archived' => $countEvents('Procurement', 'Archived'),
+            'Procurement records restored' => $countEvents('Procurement', 'Restored'),
+            'Procurement records permanently deleted' => $countEvents('Procurement', 'Permanently Deleted'),
             'Delivered quantity' => $sumQuantity('Procurement', 'Delivered'),
         ],
         'Inventory Report' => [
             'Inventory events' => $countEvents('Inventory'),
+            'Inventory items archived' => $countEvents('Inventory', 'Archived'),
+            'Inventory items restored' => $countEvents('Inventory', 'Restored'),
+            'Inventory items permanently deleted' => $countEvents('Inventory', 'Permanently Deleted'),
             'Stock increased' => $sumQuantity('Inventory', null, 'positive'),
             'Stock decreased' => abs($sumQuantity('Inventory', null, 'negative')),
             'Net Inventory Stock Change' => $sumQuantity('Inventory'),
@@ -643,14 +658,20 @@ function buildPeriodReportMetrics(
             'Disposition requests' => $countEvents('Asset Registry', 'Disposition Requested'),
             'Disposition approvals' => $countEvents('Asset Registry', 'Approved for Sale/Bidding'),
             'Assets sold' => $countEvents('Asset Registry', 'Asset Sold'),
+            'Assets archived' => $countEvents('Asset Registry', 'Archived'),
+            'Assets restored' => $countEvents('Asset Registry', 'Restored'),
             'Assets deleted' => $countEvents('Asset Registry', 'Deleted'),
+            'Assets permanently deleted' => $countEvents('Asset Registry', 'Permanently Deleted'),
         ],
         'Maintenance Report' => [
             'Maintenance scheduled' => $countEvents('Maintenance', 'Scheduled'),
             'Maintenance started' => $countEvents('Maintenance', 'Started'),
             'Maintenance completed' => $countEvents('Maintenance', 'Completed'),
             'Maintenance updated' => $countEvents('Maintenance', 'Updated'),
+            'Maintenance archived' => $countEvents('Maintenance', 'Archived'),
+            'Maintenance restored' => $countEvents('Maintenance', 'Restored'),
             'Maintenance deleted' => $countEvents('Maintenance', 'Deleted'),
+            'Maintenance permanently deleted' => $countEvents('Maintenance', 'Permanently Deleted'),
         ],
 'Audit Report' => [
     'Audits scheduled' =>
@@ -698,6 +719,24 @@ function buildPeriodReportMetrics(
             'Completed',
             'For Investigation'
         ),
+
+    'Audits archived' =>
+        $countEvents(
+            'Audit',
+            'Archived'
+        ),
+
+    'Audits restored' =>
+        $countEvents(
+            'Audit',
+            'Restored'
+        ),
+
+    'Audits permanently deleted' =>
+        $countEvents(
+            'Audit',
+            'Permanently Deleted'
+        ),
 ],
         'Full System Report' => [
             'Total business events' => count($events),
@@ -706,6 +745,9 @@ function buildPeriodReportMetrics(
             'Asset Registry events' => $countEvents('Asset Registry'),
             'Maintenance events' => $countEvents('Maintenance'),
             'Audit events' => $countEvents('Audit'),
+            'Records archived' => $countEvents(null, 'Archived'),
+            'Records restored' => $countEvents(null, 'Restored'),
+            'Records permanently deleted' => $countEvents(null, 'Permanently Deleted'),
             'Procurement delivered quantity' => $sumQuantity('Procurement', 'Delivered'),
             'Net Inventory Stock Change' => $sumQuantity('Inventory'),
         ],

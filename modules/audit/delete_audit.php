@@ -4,6 +4,7 @@ require_once "../../auth/check_auth.php";
 require_once __DIR__ . "/../../includes/database.php";
 require_once __DIR__ . "/../../includes/event_functions.php";
 
+requireAdministrator();
 requireValidAccessCsrfPost();
 
 $id = filter_var(
@@ -17,7 +18,7 @@ $id = filter_var(
 );
 
 if ($id === false) {
-    header("Location: index.php");
+    header("Location: index.php?view=archived");
     exit;
 }
 
@@ -36,7 +37,8 @@ try {
             asset_name_snap,
             category_snap,
             result,
-            status
+            status,
+            archived_at
          FROM audits
          WHERE id = :id
          FOR UPDATE"
@@ -51,13 +53,19 @@ try {
     if (!$audit) {
         $pdo->rollBack();
 
-        header("Location: index.php");
+        header("Location: index.php?view=archived&error=not_found");
+        exit;
+    }
+
+    if (($audit['archived_at'] ?? null) === null) {
+        $pdo->rollBack();
+        header("Location: index.php?view=archived&error=not_archived");
         exit;
     }
 
     if (in_array($audit['status'] ?? '', ['Ongoing', 'Completed'], true)) {
         $pdo->rollBack();
-        header("Location: index.php?error=delete_forbidden");
+        header("Location: index.php?view=archived&error=delete_forbidden");
         exit;
     }
 
@@ -68,7 +76,8 @@ try {
             asset_name,
             category,
             custodian,
-            status
+            status,
+            archived_at
          FROM assets
          WHERE id = :id
          FOR UPDATE"
@@ -88,7 +97,7 @@ try {
 
     if (($asset['status'] ?? '') === 'Sold') {
         $pdo->rollBack();
-        header("Location: index.php?error=asset_sold");
+        header("Location: index.php?view=archived&error=asset_sold");
         exit;
     }
 
@@ -101,86 +110,90 @@ try {
         'id' => $id
     ]);
 
-    /*
-     * Existing rule:
-     * active Maintenance continues to own Asset status.
-     */
-    $activeMaintenanceStmt = $pdo->prepare(
-        "SELECT 1
-         FROM maintenance
-         WHERE asset_id = :asset_id
-           AND status <> 'Completed'
-         LIMIT 1"
-    );
-
-    $activeMaintenanceStmt->execute([
-        'asset_id' => $audit['asset_id']
-    ]);
-
-    $hasActiveMaintenance =
-        (bool) $activeMaintenanceStmt->fetch();
-
     $newAssetStatus = null;
 
-    if (!$hasActiveMaintenance) {
-
+    if (($asset['archived_at'] ?? null) === null) {
         /*
-         * The old session helper effectively used the last remaining
-         * Audit result. DB internal id gives us deterministic insertion
-         * order for the equivalent behavior.
+         * Existing rule:
+         * active Maintenance continues to own Asset status.
          */
-        $remainingStmt = $pdo->prepare(
-            "SELECT result
-             FROM audits
+        $activeMaintenanceStmt = $pdo->prepare(
+            "SELECT 1
+             FROM maintenance
              WHERE asset_id = :asset_id
-             ORDER BY id DESC
+               AND archived_at IS NULL
+               AND status <> 'Completed'
              LIMIT 1"
         );
 
-        $remainingStmt->execute([
+        $activeMaintenanceStmt->execute([
             'asset_id' => $audit['asset_id']
         ]);
 
-        $remaining =
-            $remainingStmt->fetch();
+        $hasActiveMaintenance =
+            (bool) $activeMaintenanceStmt->fetch();
 
-        $remainingResult =
-            $remaining['result'] ?? null;
+        if (!$hasActiveMaintenance) {
 
-        if ($remainingResult === 'Missing') {
-            $newAssetStatus = 'Lost';
-
-        } elseif ($remainingResult === 'Damaged') {
-            $newAssetStatus = 'Under Maintenance';
-
-        } else {
             /*
-             * No remaining Missing/Damaged finding.
-             * Restore according to custody.
+             * The old session helper effectively used the last remaining
+             * Audit result. DB internal id gives us deterministic insertion
+             * order for the equivalent behavior.
              */
-            $newAssetStatus =
-                !empty($asset['custodian'])
-                    ? 'Assigned'
-                    : 'Available';
+            $remainingStmt = $pdo->prepare(
+                "SELECT result
+                 FROM audits
+                 WHERE asset_id = :asset_id
+                   AND archived_at IS NULL
+                 ORDER BY id DESC
+                 LIMIT 1"
+            );
+
+            $remainingStmt->execute([
+                'asset_id' => $audit['asset_id']
+            ]);
+
+            $remaining =
+                $remainingStmt->fetch();
+
+            $remainingResult =
+                $remaining['result'] ?? null;
+
+            if ($remainingResult === 'Missing') {
+                $newAssetStatus = 'Lost';
+
+            } elseif ($remainingResult === 'Damaged') {
+                $newAssetStatus = 'Under Maintenance';
+
+            } else {
+                /*
+                 * No remaining Missing/Damaged finding.
+                 * Restore according to custody.
+                 */
+                $newAssetStatus =
+                    !empty($asset['custodian'])
+                        ? 'Assigned'
+                        : 'Available';
+            }
+
+            $updateAsset = $pdo->prepare(
+                "UPDATE assets
+                 SET
+                    status = :status,
+                    updated_at = now()
+                 WHERE id = :id"
+            );
+
+            $updateAsset->execute([
+                'status' => $newAssetStatus,
+                'id' => $audit['asset_id']
+            ]);
         }
-
-        $updateAsset = $pdo->prepare(
-            "UPDATE assets
-             SET
-                status = :status,
-                updated_at = now()
-             WHERE id = :id"
-        );
-
-        $updateAsset->execute([
-            'status' => $newAssetStatus,
-            'id' => $audit['asset_id']
-        ]);
     }
 
     recordPropertyEvent($pdo, [
         'module' => 'Audit',
-        'event_type' => 'Deleted',
+        'event_type' => 'Permanently Deleted',
         'business_id' => $audit['audit_id'],
         'related_business_id' => $asset['asset_id'],
         'record_name_snap' => $audit['asset_name_snap'],
@@ -189,6 +202,7 @@ try {
         'from_status' => $audit['status'],
         'outcome' => $audit['result'],
         'performed_by' => currentPropertyEventActor(),
+        'description' => 'Archived audit record permanently deleted.',
     ]);
 
     if ($newAssetStatus !== null) {
@@ -198,7 +212,7 @@ try {
             $newAssetStatus,
             currentPropertyEventDate(),
             $audit['audit_id'],
-            'Asset status recalculated after Audit deletion.'
+            'Asset status recalculated after permanent Audit deletion.'
         );
     }
 
@@ -213,9 +227,9 @@ try {
         $pdo->rollBack();
     }
 
-    header("Location: index.php?error=save_failed");
+    header("Location: index.php?view=archived&error=save_failed");
     exit;
 }
 
-header("Location: index.php");
+header("Location: index.php?view=archived&status_msg=deleted");
 exit;

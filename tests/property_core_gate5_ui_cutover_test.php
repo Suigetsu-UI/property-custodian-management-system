@@ -128,11 +128,15 @@ assertPropertyCoreGate5(
 
 $writeRoutes = [
     'modules/inventory/save_inventory.php' => ['createInventory(', 'updateInventory('],
+    'modules/inventory/archive_inventory.php' => ['archiveInventory('],
+    'modules/inventory/restore_inventory.php' => ['restoreInventory('],
     'modules/inventory/delete_inventory.php' => ['deleteInventory('],
     'modules/asset_registry/register_asset.php' => ['registerAsset('],
     'modules/asset_registry/update_asset.php' => ['updateAsset('],
     'modules/asset_registry/save_assignment.php' => ['assignAsset('],
     'modules/asset_registry/return_asset.php' => ['returnAsset('],
+    'modules/asset_registry/archive_asset.php' => ['archiveAsset('],
+    'modules/asset_registry/restore_asset.php' => ['restoreAsset('],
     'modules/asset_registry/delete_asset.php' => ['deleteAsset('],
 ];
 

@@ -5,7 +5,7 @@ if (!isset($auditAssets)) {
     require_once __DIR__ . "/../../includes/database.php";
     $auditPdo = getDbConnection();
     $auditAssets = $auditPdo->query(
-        "SELECT id, asset_id, asset_name, category, custodian, location, status FROM assets WHERE status <> 'Sold' ORDER BY id ASC"
+        "SELECT id, asset_id, asset_name, category, custodian, location, status FROM assets WHERE archived_at IS NULL AND status <> 'Sold' ORDER BY id ASC"
     )->fetchAll();
 }
 $auditTagOptions = [
@@ -80,7 +80,7 @@ $auditStatuses = ['Scheduled', 'Ongoing', 'Completed'];
     <div class="pcms-detail-span-2"><dt>Specific Audit Findings</dt><dd data-audit-view="specific_findings" style="white-space:pre-line;">—</dd></div>
     <div class="pcms-detail-span-2"><dt>Remarks</dt><dd data-audit-view="remarks">—</dd></div>
 </dl></section></div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editAuditFromView">Edit Audit</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editAuditFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>Edit Audit</button></footer>
 </div></div>
 
 <div id="editAuditModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="editAuditTitle">
@@ -114,20 +114,44 @@ $auditStatuses = ['Scheduled', 'Ongoing', 'Completed'];
 <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn btn-warning">Update Audit</button></footer>
 </form></div></div>
 
-<div id="deleteAuditModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="deleteAuditTitle">
-<div class="modal-content pcms-modal-dialog"><form id="deleteAuditForm" class="pcms-modal-form" method="POST" action="delete_audit.php">
+<div id="archiveAuditModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="archiveAuditTitle">
+<div class="modal-content pcms-modal-dialog"><form id="archiveAuditForm" class="pcms-modal-form" method="POST" action="archive_audit.php">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-<input type="hidden" id="deleteAuditRowID" name="id">
-<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Delete Validation</span><h2 id="deleteAuditTitle">Confirm Audit Deletion</h2><p id="deleteAuditSubtitle">Verify institutional delete eligibility before removing this audit entry.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Delete Audit"><span aria-hidden="true">&times;</span></button></header>
+<input type="hidden" id="archiveAuditRowID" name="id">
+<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Archive Validation</span><h2 id="archiveAuditTitle">Archive Audit Entry</h2><p id="archiveAuditSubtitle">Verify eligibility before moving this audit entry to the Archive.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Archive Audit"><span aria-hidden="true">&times;</span></button></header>
 <div class="pcms-modal-body">
     <dl class="pcms-detail-grid" style="margin-bottom:12px;">
-        <div><dt>Audit ID</dt><dd id="deleteAuditIDText">—</dd></div>
-        <div><dt>Current Status</dt><dd id="deleteAuditStatusText">—</dd></div>
-        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="deleteAuditAssetText">—</dd></div>
+        <div><dt>Audit ID</dt><dd id="archiveAuditIDText">—</dd></div>
+        <div><dt>Current Status</dt><dd id="archiveAuditStatusText">—</dd></div>
+        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="archiveAuditAssetText">—</dd></div>
     </dl>
-    <div id="deleteAuditPolicyNotice" class="pcms-delete-policy-box">
-        <strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> audits that have not started may be deleted. <em>Ongoing</em> or <em>Completed</em> audit records serve as official physical verification evidence and cannot be deleted.
+    <div id="archiveAuditPolicyNotice" class="pcms-delete-policy-box" style="margin-bottom:12px;">
+        <strong>Institutional Archive Policy:</strong> Only <em>Scheduled</em> audits that have not started may be archived. <em>Ongoing</em> or <em>Completed</em> audit records serve as official physical verification evidence and cannot be archived.
+    </div>
+    <div class="form-row">
+        <label for="archiveAuditReason">Archive Reason <span class="pcms-cell-meta">(Optional)</span></label>
+        <input type="text" id="archiveAuditReason" name="archive_reason" maxlength="500" placeholder="e.g., Duplicate scheduled audit, entered by mistake...">
     </div>
 </div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" id="confirmDeleteAuditBtn" class="btn btn-danger">Confirm Delete</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" id="confirmArchiveAuditBtn" class="btn pcms-btn-archive">Confirm Archive</button></footer>
 </form></div></div>
+
+<?php if (isAdministrator()): ?>
+<div id="permanentDeleteAuditModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="permDeleteAuditTitle">
+<div class="modal-content pcms-modal-dialog"><form id="permanentDeleteAuditForm" class="pcms-modal-form" method="POST" action="delete_audit.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="permDeleteAuditRowID" name="id">
+<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Administrator Action</span><h2 id="permDeleteAuditTitle">Permanently Delete Audit</h2><p>This action is permanent and cannot be undone.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Permanent Delete Audit"><span aria-hidden="true">&times;</span></button></header>
+<div class="pcms-modal-body">
+    <dl class="pcms-detail-grid" style="margin-bottom:12px;">
+        <div><dt>Audit ID</dt><dd id="permDeleteAuditIDText">—</dd></div>
+        <div><dt>Status</dt><dd id="permDeleteAuditStatusText">—</dd></div>
+        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="permDeleteAuditAssetText">—</dd></div>
+    </dl>
+    <div class="pcms-delete-policy-box is-danger">
+        <strong>Irreversible Warning:</strong> Permanently deleting this archived audit removes it from the database forever while preserving historical audit-trail events.
+    </div>
+</div>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn btn-danger">Delete Permanently</button></footer>
+</form></div></div>
+<?php endif; ?>

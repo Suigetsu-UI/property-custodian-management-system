@@ -8,6 +8,7 @@ $pdo = getDbConnection();
 $keyword = trim($_GET['search'] ?? '');
 $statusParam = trim($_GET['status'] ?? '');
 $resultParam = trim($_GET['result'] ?? '');
+$isArchiveView = ($isArchiveView ?? (trim($_GET['view'] ?? '') === 'archived'));
 
 $sql =
     "SELECT
@@ -21,7 +22,7 @@ $sql =
      FROM audits au
      JOIN assets a
        ON a.id = au.asset_id
-     WHERE 1=1";
+     WHERE " . ($isArchiveView ? "au.archived_at IS NOT NULL" : "au.archived_at IS NULL");
 
 $params = [];
 
@@ -58,7 +59,9 @@ if ($resultParam !== '') {
     $params['result'] = $resultParam;
 }
 
-$sql .= " ORDER BY au.id ASC";
+$sql .= $isArchiveView
+    ? " ORDER BY au.archived_at DESC, au.id DESC"
+    : " ORDER BY au.id ASC";
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
@@ -77,8 +80,12 @@ $auditRows = $stmt->fetchAll();
 <tr>
     <th>Audit ID</th>
     <th>Asset &amp; Inspected Location</th>
+    <?php if ($isArchiveView): ?>
+    <th>Archive Details</th>
+    <?php else: ?>
     <th>Verification Checks &amp; Findings</th>
     <th>Auditor &amp; Date</th>
+    <?php endif; ?>
     <th>Status</th>
     <th>Result</th>
     <th>Actions</th>
@@ -109,8 +116,16 @@ $statusVal = trim((string) ($item['status'] ?? 'Scheduled')) ?: 'Scheduled';
 $statusSlug = strtolower(str_replace(' ', '-', $statusVal));
 $resultVal = trim((string) ($item['result'] ?? 'Verified')) ?: 'Verified';
 $resultSlug = strtolower(str_replace(' ', '-', $resultVal));
-$deleteConfirmMsg = sprintf(
-    "Delete Audit Record %s (%s)?\n\nInstitutional Delete Validation Policy:\nOnly 'Scheduled' audits that have not started may be deleted. Ongoing or Completed audit records serve as official physical verification evidence and cannot be deleted.",
+$archivedDate = substr(trim((string) ($item['archived_at'] ?? '')), 0, 10);
+$archivedBy = trim((string) ($item['archived_by'] ?? '')) ?: '—';
+$archiveReason = trim((string) ($item['archive_reason'] ?? ''));
+$archiveConfirmMsg = sprintf(
+    "Archive Audit Record %s (%s)?\n\nInstitutional Archive Policy:\nOnly 'Scheduled' audits that have not started may be archived. Ongoing or Completed audit records serve as official physical verification evidence and cannot be archived.",
+    (string) ($item['audit_id'] ?? ''),
+    (string) ($item['asset_name_snap'] ?? '')
+);
+$permDeleteConfirmMsg = sprintf(
+    "PERMANENTLY DELETE Audit Record %s (%s)?\n\nThis action is IRREVERSIBLE and removes the audit record from the database.",
     (string) ($item['audit_id'] ?? ''),
     (string) ($item['asset_name_snap'] ?? '')
 );
@@ -132,6 +147,16 @@ $deleteConfirmMsg = sprintf(
     <span class="pcms-cell-meta"><?= htmlspecialchars(($item['asset_business_id'] ?? '') . ' · ' . $inspectedLoc) ?></span>
 </td>
 
+<?php if ($isArchiveView): ?>
+<td>
+    <div class="pcms-archive-meta">
+        <span class="pcms-cell-title"><?= htmlspecialchars($archivedDate !== '' ? $archivedDate : '—') ?> · by <?= htmlspecialchars($archivedBy) ?></span>
+        <div class="pcms-cell-clamp" title="<?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No archive reason recorded') ?>">
+            <?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No reason provided') ?>
+        </div>
+    </div>
+</td>
+<?php else: ?>
 <td>
     <div class="pcms-audit-checks">
         <span class="pcms-check-pill">Tag: <?= htmlspecialchars($tagCheck) ?></span>
@@ -149,6 +174,7 @@ $deleteConfirmMsg = sprintf(
     <span class="pcms-cell-title"><?= htmlspecialchars($item['auditor']) ?></span>
     <span class="pcms-cell-meta"><?= htmlspecialchars($item['audit_date'] ?? '—') ?></span>
 </td>
+<?php endif; ?>
 
 <td class="pcms-nowrap">
     <span class="pcms-status-badge" data-status="<?= htmlspecialchars($statusSlug) ?>">
@@ -163,7 +189,7 @@ $deleteConfirmMsg = sprintf(
 </td>
 
 <td class="actions-cell">
-    <div class="action-buttons pcms-action-bar">
+    <div class="action-buttons pcms-action-bar <?= $isArchiveView ? 'pcms-action-bar--archived' : '' ?>">
         <a
             href="view_audit.php?id=<?= (int) $item['id'] ?>"
             class="btn pcms-btn-view"
@@ -173,6 +199,33 @@ $deleteConfirmMsg = sprintf(
             <span>View</span>
         </a>
 
+        <?php if ($isArchiveView): ?>
+        <form method="POST" action="restore_audit.php" class="pcms-inline-action" onsubmit="return confirm('Restore Audit Record <?= htmlspecialchars($item['audit_id'], ENT_QUOTES, 'UTF-8') ?> to active audits?');">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <button type="submit" class="btn pcms-btn-restore" title="Restore Audit Record" aria-label="Restore Audit Record">
+                <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                <span>Restore</span>
+            </button>
+        </form>
+        <?php if (isAdministrator()): ?>
+        <form
+            method="POST"
+            action="delete_audit.php"
+            class="pcms-inline-action"
+            onsubmit="return confirm(<?= htmlspecialchars(json_encode($permDeleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
+        >
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
+            <button type="submit" class="btn btn-danger pcms-btn-perm-delete" data-audit-action="permanent-delete" title="Delete Permanently" aria-label="Delete Permanently">
+                <i class="fas fa-trash-can" aria-hidden="true"></i>
+                <span>Delete Permanently</span>
+            </button>
+        </form>
+        <?php else: ?>
+        <span class="pcms-admin-only-note">Permanent deletion requires a System Administrator</span>
+        <?php endif; ?>
+        <?php else: ?>
         <a
             href="edit_audit.php?id=<?= (int) $item['id'] ?>"
             class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit"
@@ -186,21 +239,22 @@ $deleteConfirmMsg = sprintf(
 
         <form
             method="POST"
-            action="delete_audit.php"
+            action="archive_audit.php"
             class="pcms-inline-action"
-            data-delete-policy-form="audit"
+            data-archive-policy-form="audit"
             data-business-id="<?= htmlspecialchars($item['audit_id']) ?>"
             data-record-name="<?= htmlspecialchars($item['asset_name_snap']) ?>"
             data-record-status="<?= htmlspecialchars($item['status']) ?>"
-            onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
+            onsubmit="return confirm(<?= htmlspecialchars(json_encode($archiveConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);"
         >
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="id" value="<?= (int) $item['id'] ?>">
-            <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" data-audit-action="delete" title="Delete Audit Record" aria-label="Delete Audit Record">
-                <i class="fas fa-trash-can" aria-hidden="true"></i>
-                <span>Delete</span>
+            <button type="submit" class="btn pcms-icon-btn pcms-icon-btn--archive" data-audit-action="archive" title="Archive Audit Record" aria-label="Archive Audit Record">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
             </button>
         </form>
+        <?php endif; ?>
     </div>
 </td>
 
@@ -210,8 +264,8 @@ $deleteConfirmMsg = sprintf(
 
 <?php if (empty($auditRows)): ?>
 <tr>
-    <td colspan="7" style="text-align:center; padding:40px;">
-        No audit records found.
+    <td colspan="<?= $isArchiveView ? 6 : 7 ?>" style="text-align:center; padding:40px;">
+        <?= $isArchiveView ? 'No archived audit records found.' : 'No audit records found.' ?>
     </td>
 </tr>
 <?php endif; ?>

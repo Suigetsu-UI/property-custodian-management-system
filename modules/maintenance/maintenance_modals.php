@@ -5,7 +5,7 @@ if (!isset($maintenanceAssets)) {
     require_once __DIR__ . "/../../includes/database.php";
     $maintenancePdo = getDbConnection();
     $maintenanceAssets = $maintenancePdo->query(
-        "SELECT id, asset_id, asset_name, category, custodian, status FROM assets WHERE status IN ('Available', 'Assigned') ORDER BY id ASC"
+        "SELECT id, asset_id, asset_name, category, custodian, status FROM assets WHERE archived_at IS NULL AND status IN ('Available', 'Assigned') ORDER BY id ASC"
     )->fetchAll();
 }
 $maintenanceTypes = ['Preventive', 'Corrective'];
@@ -68,7 +68,7 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
     <div><dt>Assigned Technician</dt><dd data-maintenance-view="assigned_technician">—</dd></div><div><dt>Status</dt><dd data-maintenance-view="status">—</dd></div>
     <div class="pcms-detail-span-2"><dt>Maintenance Task Checklist</dt><dd data-maintenance-view="maintenance_checklist" style="white-space:pre-line;">—</dd></div>
 </dl></section></div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editMaintenanceFromView">Edit Maintenance</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Close</button><button type="button" class="btn btn-warning" id="editMaintenanceFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>Edit Maintenance</button></footer>
 </div></div>
 
 <div id="editMaintenanceModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="editMaintenanceTitle">
@@ -109,20 +109,44 @@ $checklistPlaceholder = "1. Physical cleaning & dust removal\n2. Power & cable s
 <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn btn-warning">Update Maintenance</button></footer>
 </form></div></div>
 
-<div id="deleteMaintenanceModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="deleteMaintenanceTitle">
-<div class="modal-content pcms-modal-dialog"><form id="deleteMaintenanceForm" class="pcms-modal-form" method="POST" action="delete_maintenance.php">
+<div id="archiveMaintenanceModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="archiveMaintenanceTitle">
+<div class="modal-content pcms-modal-dialog"><form id="archiveMaintenanceForm" class="pcms-modal-form" method="POST" action="archive_maintenance.php">
 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-<input type="hidden" id="deleteMaintenanceRowID" name="id">
-<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Delete Validation</span><h2 id="deleteMaintenanceTitle">Confirm Maintenance Deletion</h2><p id="deleteMaintenanceSubtitle">Verify institutional delete eligibility before removing this schedule.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Delete Maintenance"><span aria-hidden="true">&times;</span></button></header>
+<input type="hidden" id="archiveMaintenanceRowID" name="id">
+<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Archive Validation</span><h2 id="archiveMaintenanceTitle">Archive Maintenance Schedule</h2><p id="archiveMaintenanceSubtitle">Verify eligibility before moving this maintenance record to the Archive.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Archive Maintenance"><span aria-hidden="true">&times;</span></button></header>
 <div class="pcms-modal-body">
     <dl class="pcms-detail-grid" style="margin-bottom:12px;">
-        <div><dt>Maintenance ID</dt><dd id="deleteMaintenanceIDText">—</dd></div>
-        <div><dt>Current Status</dt><dd id="deleteMaintenanceStatusText">—</dd></div>
-        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="deleteMaintenanceAssetText">—</dd></div>
+        <div><dt>Maintenance ID</dt><dd id="archiveMaintenanceIDText">—</dd></div>
+        <div><dt>Current Status</dt><dd id="archiveMaintenanceStatusText">—</dd></div>
+        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="archiveMaintenanceAssetText">—</dd></div>
     </dl>
-    <div id="deleteMaintenancePolicyNotice" class="pcms-delete-policy-box">
-        <strong>Institutional Delete Validation Policy:</strong> Only <em>Scheduled</em> maintenance entries that have not started may be deleted. <em>In Progress</em> or <em>Completed</em> maintenance records are protected as part of the Asset's official maintenance history.
+    <div id="archiveMaintenancePolicyNotice" class="pcms-delete-policy-box" style="margin-bottom:12px;">
+        <strong>Institutional Archive Policy:</strong> Only <em>Scheduled</em> maintenance entries that have not started may be archived. <em>In Progress</em> or <em>Completed</em> maintenance records are protected as part of the Asset's official maintenance history.
+    </div>
+    <div class="form-row">
+        <label for="archiveMaintenanceReason">Archive Reason <span class="pcms-cell-meta">(Optional)</span></label>
+        <input type="text" id="archiveMaintenanceReason" name="archive_reason" maxlength="500" placeholder="e.g., Superseded schedule, entered by mistake...">
     </div>
 </div>
-<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" id="confirmDeleteMaintenanceBtn" class="btn btn-danger">Confirm Delete</button></footer>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" id="confirmArchiveMaintenanceBtn" class="btn pcms-btn-archive">Confirm Archive</button></footer>
 </form></div></div>
+
+<?php if (isAdministrator()): ?>
+<div id="permanentDeleteMaintenanceModal" class="modal pcms-modal pcms-modal--sm" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="permDeleteMaintenanceTitle">
+<div class="modal-content pcms-modal-dialog"><form id="permanentDeleteMaintenanceForm" class="pcms-modal-form" method="POST" action="delete_maintenance.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="permDeleteMaintenanceRowID" name="id">
+<header class="pcms-modal-header"><div><span class="pcms-modal-eyebrow">Administrator Action</span><h2 id="permDeleteMaintenanceTitle">Permanently Delete Maintenance</h2><p>This action is permanent and cannot be undone.</p></div><button type="button" class="close-modal" data-modal-close aria-label="Close Permanent Delete Maintenance"><span aria-hidden="true">&times;</span></button></header>
+<div class="pcms-modal-body">
+    <dl class="pcms-detail-grid" style="margin-bottom:12px;">
+        <div><dt>Maintenance ID</dt><dd id="permDeleteMaintenanceIDText">—</dd></div>
+        <div><dt>Status</dt><dd id="permDeleteMaintenanceStatusText">—</dd></div>
+        <div class="pcms-detail-span-2"><dt>Linked Asset</dt><dd id="permDeleteMaintenanceAssetText">—</dd></div>
+    </dl>
+    <div class="pcms-delete-policy-box is-danger">
+        <strong>Irreversible Warning:</strong> Permanently deleting this archived record removes it from the database forever while preserving historical audit-trail events.
+    </div>
+</div>
+<footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn btn-danger">Delete Permanently</button></footer>
+</form></div></div>
+<?php endif; ?>

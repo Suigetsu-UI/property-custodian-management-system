@@ -67,6 +67,12 @@ assertProcurementClient(str_ends_with($requests[3]['path'], '/update'), 'Update 
 $client->delete('PRC-000101', 'admin3');
 assertProcurementClient(str_ends_with($requests[4]['path'], '/delete'), 'Delete must use an explicit POST mutation endpoint.');
 
+$client->archive('PRC-000101', ['archive_reason' => 'Cancelled'], 'custodian1');
+assertProcurementClient(str_ends_with($requests[5]['path'], '/archive'), 'Archive must use an explicit POST mutation endpoint.');
+
+$client->restore('PRC-000101', 'custodian1');
+assertProcurementClient(str_ends_with($requests[6]['path'], '/restore'), 'Restore must use an explicit POST mutation endpoint.');
+
 $errorClient = new ProcurementServiceClient(
     'http://127.0.0.1:8101',
     str_repeat('t', 32),

@@ -30,7 +30,8 @@ if (!$isEdit) {
             location,
             status
          FROM assets
-         WHERE status <> 'Sold'
+         WHERE archived_at IS NULL
+           AND status <> 'Sold'
          ORDER BY id ASC"
     );
 

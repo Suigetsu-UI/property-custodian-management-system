@@ -14,6 +14,12 @@ interface PropertyCoreStore
         string $actor
     ): array;
     public function deleteInventory(string $businessId, string $actor): array;
+    public function archiveInventory(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array;
+    public function restoreInventory(string $businessId, string $actor): array;
 
     public function listAssets(array $filters): array;
     public function findAsset(string $businessId): array;
@@ -66,4 +72,10 @@ interface PropertyCoreStore
     ): array;
     public function returnAsset(string $businessId, string $actor): array;
     public function deleteAsset(string $businessId, string $actor): array;
+    public function archiveAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array;
+    public function restoreAsset(string $businessId, string $actor): array;
 }

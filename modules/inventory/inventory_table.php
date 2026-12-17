@@ -15,10 +15,15 @@ $totalRecords = max(0, (int) ($pagination['total'] ?? 0));
 $firstRecord = $totalRecords === 0 ? 0 : (($currentPage - 1) * $perPage) + 1;
 $lastRecord = min($totalRecords, $currentPage * $perPage);
 
-$pageUrl = static function (int $page) use ($inventoryFilters): string {
+$isArchiveView = ($isArchiveView ?? (trim((string) ($_GET['view'] ?? '')) === 'archived'));
+
+$pageUrl = static function (int $page) use ($inventoryFilters, $isArchiveView): string {
     $query = $inventoryFilters;
     $query['page'] = $page;
-    unset($query['per_page']);
+    unset($query['per_page'], $query['archived']);
+    if ($isArchiveView) {
+        $query['view'] = 'archived';
+    }
     $query = array_filter(
         $query,
         static fn (mixed $value): bool => $value !== '' && $value !== null
@@ -40,7 +45,11 @@ $pageEnd = min($totalPages, $currentPage + 2);
     <th>Inventory ID</th>
     <th>Item &amp; Brand / Model</th>
     <th>Category</th>
+    <?php if ($isArchiveView): ?>
+    <th>Archive Details</th>
+    <?php else: ?>
     <th>Specifications</th>
+    <?php endif; ?>
     <th>Qty &amp; Unit</th>
     <th>Condition</th>
     <th>Date Added</th>
@@ -68,8 +77,14 @@ $dateAdded = trim((string) ($item['created_date'] ?? ''));
 if ($dateAdded === '' && !empty($item['created_at'])) {
     $dateAdded = substr((string) $item['created_at'], 0, 10);
 }
-$deleteConfirmMsg = sprintf(
-    "Delete Inventory Record %s (%s)?\n\nInstitutional Delete Validation Policy:\nInventory items linked to any registered Asset cannot be deleted. Only unlinked stock entries may be removed.",
+$archivedDate = trim((string) ($item['archived_date'] ?? ''));
+if ($archivedDate === '' && !empty($item['archived_at'])) {
+    $archivedDate = substr((string) $item['archived_at'], 0, 10);
+}
+$archivedBy = trim((string) ($item['archived_by'] ?? '')) ?: '—';
+$archiveReason = trim((string) ($item['archive_reason'] ?? ''));
+$permDeleteConfirmMsg = sprintf(
+    "PERMANENTLY DELETE Inventory Record %s (%s)?\n\nThis action is IRREVERSIBLE and permanently removes the archived inventory record.",
     (string) ($item['inventory_id'] ?? ''),
     (string) ($item['asset_name'] ?? '')
 );
@@ -83,11 +98,22 @@ $deleteConfirmMsg = sprintf(
         <span class="pcms-cell-meta"><?= htmlspecialchars($brandModel !== '' ? $brandModel : '—') ?></span>
     </td>
     <td class="pcms-nowrap"><?= htmlspecialchars($item['category']) ?></td>
+    <?php if ($isArchiveView): ?>
+    <td>
+        <div class="pcms-archive-meta">
+            <span class="pcms-cell-title"><?= htmlspecialchars($archivedDate !== '' ? $archivedDate : '—') ?> · by <?= htmlspecialchars($archivedBy) ?></span>
+            <div class="pcms-cell-clamp" title="<?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No archive reason recorded') ?>">
+                <?= htmlspecialchars($archiveReason !== '' ? $archiveReason : 'No reason provided') ?>
+            </div>
+        </div>
+    </td>
+    <?php else: ?>
     <td>
         <div class="pcms-cell-clamp" title="<?= htmlspecialchars($specs !== '' ? $specs : 'No specifications recorded') ?>">
             <?= htmlspecialchars($specs !== '' ? $specs : '—') ?>
         </div>
     </td>
+    <?php endif; ?>
     <td class="pcms-nowrap">
         <span class="pcms-check-pill">
             <strong><?= (int) $item['quantity'] ?></strong>&nbsp;<?= htmlspecialchars($unitLabel) ?>
@@ -100,11 +126,33 @@ $deleteConfirmMsg = sprintf(
     </td>
     <td class="pcms-nowrap"><?= htmlspecialchars($dateAdded !== '' ? $dateAdded : '—') ?></td>
     <td class="actions-cell">
-        <div class="action-buttons pcms-action-bar">
+        <div class="action-buttons pcms-action-bar <?= $isArchiveView ? 'pcms-action-bar--archived' : '' ?>">
             <a href="view_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn pcms-btn-view" data-inventory-action="view">
                 <i class="fas fa-eye" aria-hidden="true"></i>
                 <span>View</span>
             </a>
+            <?php if ($isArchiveView): ?>
+            <form method="POST" action="restore_inventory.php" class="pcms-inline-action" onsubmit="return confirm('Restore Inventory Item <?= htmlspecialchars($item['inventory_id'], ENT_QUOTES, 'UTF-8') ?> to the active stockroom?');">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
+                <button type="submit" class="btn pcms-btn-restore" title="Restore Inventory" aria-label="Restore Inventory">
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                    <span>Restore</span>
+                </button>
+            </form>
+            <?php if (isAdministrator()): ?>
+            <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($permDeleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+                <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
+                <button type="submit" class="btn btn-danger pcms-btn-perm-delete" data-inventory-action="permanent-delete" title="Delete Permanently" aria-label="Delete Permanently">
+                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                    <span>Delete Permanently</span>
+                </button>
+            </form>
+            <?php else: ?>
+            <span class="pcms-admin-only-note">Permanent deletion requires a System Administrator</span>
+            <?php endif; ?>
+            <?php else: ?>
             <a href="edit_inventory.php?inventory_id=<?= rawurlencode($item['inventory_id']) ?>" class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit" data-inventory-action="edit" title="Edit Inventory" aria-label="Edit Inventory">
                 <i class="fas fa-pen" aria-hidden="true"></i>
                 <span>Edit</span>
@@ -119,14 +167,11 @@ $deleteConfirmMsg = sprintf(
                 <i class="fas fa-ban" aria-hidden="true"></i>
             </span>
             <?php endif; ?>
-            <form method="POST" action="delete_inventory.php" class="pcms-inline-action" onsubmit="return confirm(<?= htmlspecialchars(json_encode($deleteConfirmMsg), ENT_QUOTES, 'UTF-8') ?>);">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
-                <input type="hidden" name="inventory_id" value="<?= htmlspecialchars($item['inventory_id']) ?>">
-                <button type="submit" class="btn btn-danger pcms-icon-btn pcms-icon-btn--delete" title="Delete Inventory" aria-label="Delete Inventory">
-                    <i class="fas fa-trash-can" aria-hidden="true"></i>
-                    <span>Delete</span>
-                </button>
-            </form>
+            <button type="button" class="btn pcms-icon-btn pcms-icon-btn--archive" data-inventory-action="archive" title="Archive Inventory" aria-label="Archive Inventory">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
+            </button>
+            <?php endif; ?>
         </div>
     </td>
 </tr>
@@ -136,7 +181,7 @@ $deleteConfirmMsg = sprintf(
 <tr>
     <td colspan="8" style="text-align:center;padding:40px;">
         <?= $inventoryServiceAvailable
-            ? 'No inventory records found.'
+            ? ($isArchiveView ? 'No archived inventory records found.' : 'No inventory records found.')
             : 'Inventory records are temporarily unavailable.' ?>
     </td>
 </tr>

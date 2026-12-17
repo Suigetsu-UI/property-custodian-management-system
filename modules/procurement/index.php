@@ -3,10 +3,14 @@
 require_once __DIR__ . '/../../auth/check_auth.php';
 require_once __DIR__ . '/../../includes/procurement_gateway.php';
 
+$viewMode = trim((string) ($_GET['view'] ?? '')) === 'archived' ? 'archived' : 'active';
+$isArchiveView = $viewMode === 'archived';
+
 $procurementFilters = [
     'search' => substr(trim((string) ($_GET['search'] ?? '')), 0, 100),
     'status' => trim((string) ($_GET['status'] ?? '')),
     'supplier' => substr(trim((string) ($_GET['supplier'] ?? '')), 0, 150),
+    'archived' => $isArchiveView ? '1' : '',
     'page' => max(1, (int) ($_GET['page'] ?? 1)),
     'per_page' => 25,
 ];
@@ -26,6 +30,7 @@ $procurementSummary = [
     'approved' => 0,
     'delivered' => 0,
     'rejected' => 0,
+    'archived' => 0,
 ];
 $procurementServiceAvailable = true;
 
@@ -45,17 +50,27 @@ try {
 include __DIR__ . '/../../includes/header.php';
 
 $errorMessages = [
-    'delivered' => 'Delete Validation Failed: Approved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history.',
-    'delete_forbidden' => 'Delete Validation Failed: Approved or Delivered procurement requests cannot be deleted to preserve institutional acquisition and stock history.',
+    'delivered' => 'Validation Blocked: Approved or Delivered procurement requests cannot be archived or permanently deleted to preserve institutional acquisition and stock history.',
+    'delete_forbidden' => 'Validation Blocked: Approved or Delivered procurement requests cannot be archived or permanently deleted to preserve institutional acquisition and stock history.',
     'invalid_status' => 'That status change is not allowed for this procurement record.',
     'delivery_date' => 'A Delivery Date is required when Procurement status is Delivered.',
     'inventory_negative' => 'This change would reduce Inventory below zero. No changes were made.',
     'invalid_id' => 'The Procurement ID is invalid or was not issued for this session. Please reopen Add Procurement and try again.',
     'duplicate_id' => 'This Procurement ID has already been used. Please reopen Add Procurement if you intended to create a new record.',
+    'not_found' => 'The requested Procurement record was not found.',
+    'archived' => 'Action Blocked: Archived procurement requests cannot be modified until restored.',
+    'already_archived' => 'This procurement request is already in the Archive.',
+    'not_archived' => 'Only archived procurement requests can be restored or permanently deleted.',
     'save_failed' => 'The procurement record could not be saved. Please try again.',
     'service_unavailable' => 'Procurement service is temporarily unavailable. Other PCMS modules remain available.',
 ];
+$statusMessages = [
+    'archived' => 'Procurement request moved to the Archive.',
+    'restored' => 'Procurement request restored to active records.',
+    'deleted' => 'Archived procurement request permanently deleted.',
+];
 $errorKey = trim((string) ($_GET['error'] ?? ''));
+$statusMsgKey = trim((string) ($_GET['status_msg'] ?? ''));
 ?>
 
 <div class="layout">
@@ -76,6 +91,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                 </div>
             </div>
             <div class="pcms-module-hero-actions">
+                <?php if (!$isArchiveView): ?>
                 <button
                     type="button"
                     id="openProcurementModal"
@@ -85,8 +101,21 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-plus" aria-hidden="true"></i>
                     <span>New Procurement Request</span>
                 </button>
+                <?php endif; ?>
             </div>
         </section>
+
+        <nav class="pcms-view-tabs" aria-label="Procurement views">
+            <a href="index.php" class="pcms-view-tab <?= !$isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-list" aria-hidden="true"></i>
+                <span>Active Requests</span>
+            </a>
+            <a href="index.php?view=archived" class="pcms-view-tab <?= $isArchiveView ? 'is-active' : '' ?>">
+                <i class="fas fa-box-archive" aria-hidden="true"></i>
+                <span>Archive</span>
+                <span class="pcms-view-tab-count"><?= (int) $procurementSummary['archived'] ?></span>
+            </a>
+        </nav>
 
         <section class="pcms-module-kpis" aria-label="Procurement summary metrics">
             <article class="pcms-module-kpi" data-tone="plum">
@@ -133,9 +162,17 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
             <?= htmlspecialchars($errorMessages[$errorKey]) ?>
         </div>
 
+        <?php elseif (isset($statusMessages[$statusMsgKey])): ?>
+        <div class="success-message" role="status">
+            <?= htmlspecialchars($statusMessages[$statusMsgKey]) ?>
+        </div>
+
         <?php endif; ?>
 
         <form method="GET" action="index.php" class="pcms-filter-card" id="procurementFilterForm">
+            <?php if ($isArchiveView): ?>
+            <input type="hidden" name="view" value="archived">
+            <?php endif; ?>
             <div class="pcms-filter-field pcms-filter-field--search">
                 <label for="searchInput">Search Keyword</label>
                 <input
@@ -176,7 +213,7 @@ $errorKey = trim((string) ($_GET['error'] ?? ''));
                     <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
                     <span>Search</span>
                 </button>
-                <a href="index.php" class="pcms-filter-reset">Reset</a>
+                <a href="<?= $isArchiveView ? 'index.php?view=archived' : 'index.php' ?>" class="pcms-filter-reset">Reset</a>
             </div>
         </form>
 
