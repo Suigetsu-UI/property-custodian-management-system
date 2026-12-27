@@ -142,6 +142,23 @@ $lastRequest = $requests[array_key_last($requests)];
 assertPropertyCoreClient($lastRequest['path'] === '/api/v1/dispositions/DSP-000001/approve', 'Disposition transitions must use explicit endpoints.');
 assertPropertyCoreClient($lastRequest['actor'] === 'custodian1', 'Disposition mutation actor must reach the service.');
 
+$client->transferAsset($assetId, [
+    'employee_id' => 'EMP-1002',
+    'custodian' => 'Mr. Marco Santos',
+    'department' => 'Science Laboratory',
+    'location' => 'Science Lab 2',
+    'date_assigned' => '2026-12-27',
+    'transfer_reason' => 'Department transfer',
+], 'custodian1');
+$transferRequest = $requests[array_key_last($requests)];
+assertPropertyCoreClient(
+    $transferRequest['method'] === 'POST' &&
+    $transferRequest['path'] === '/api/v1/assets/' . $assetId . '/transfer' &&
+    $transferRequest['body']['location'] === 'Science Lab 2' &&
+    $transferRequest['actor'] === 'custodian1',
+    'Direct asset transfer must POST to /api/v1/assets/{id}/transfer with actor forwarding.'
+);
+
 $errorClient = new PropertyCoreServiceClient(
     'http://127.0.0.1:8102',
     str_repeat('t', 32),

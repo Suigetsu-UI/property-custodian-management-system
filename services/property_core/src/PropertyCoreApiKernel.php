@@ -232,6 +232,10 @@ final class PropertyCoreApiKernel
             return $this->success(200, $this->store->assetSuggestions($query));
         }
 
+        if ($method === 'GET' && $path === '/api/v1/employees/options') {
+            return $this->success(200, $this->store->employeeOptions($query));
+        }
+
         if ($method === 'POST' && $path === '/api/v1/assets/next-id') {
             $this->requireActor($actor);
             return $this->success(200, [
@@ -305,6 +309,21 @@ final class PropertyCoreApiKernel
                 )
                 : $this->store->restoreAsset($businessId, $validActor);
             return $this->success(200, $data);
+        }
+
+        if (preg_match(
+            '#^/api/v1/assets/(AST-\d{6})/transfer$#',
+            $path,
+            $matches
+        ) === 1 && $method === 'POST') {
+            return $this->success(
+                200,
+                $this->store->transferAsset(
+                    $matches[1],
+                    $body,
+                    $this->requireActor($actor)
+                )
+            );
         }
 
         return null;

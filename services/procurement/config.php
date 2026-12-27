@@ -31,6 +31,7 @@ function loadProcurementServiceEnv(string $path): void
 }
 
 loadProcurementServiceEnv(__DIR__ . '/.env');
+date_default_timezone_set('Asia/Manila');
 
 function getProcurementServiceDatabaseConfig(): array
 {

@@ -135,6 +135,7 @@ $writeRoutes = [
     'modules/asset_registry/update_asset.php' => ['updateAsset('],
     'modules/asset_registry/save_assignment.php' => ['assignAsset('],
     'modules/asset_registry/return_asset.php' => ['returnAsset('],
+    'modules/asset_registry/transfer_asset.php' => ['transferAsset('],
     'modules/asset_registry/archive_asset.php' => ['archiveAsset('],
     'modules/asset_registry/restore_asset.php' => ['restoreAsset('],
     'modules/asset_registry/delete_asset.php' => ['deleteAsset('],

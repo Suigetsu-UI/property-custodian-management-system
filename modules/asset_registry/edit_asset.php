@@ -16,6 +16,11 @@ try {
     exit;
 }
 
+if (($asset['archived_at'] ?? null) !== null) {
+    header('Location: index.php?error=archived');
+    exit;
+}
+
 if (($asset['status'] ?? '') === 'Sold') {
     header('Location: index.php?error=sold');
     exit;

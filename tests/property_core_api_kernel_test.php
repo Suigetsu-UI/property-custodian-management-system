@@ -239,6 +239,19 @@ final class FakePropertyCoreStore implements PropertyCoreStore
         return ['asset_id' => $businessId, 'status' => 'Available'];
     }
 
+    public function transferAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->called(__FUNCTION__, [$businessId, $input, $actor]);
+        return [
+            'asset_id' => $businessId,
+            'status' => 'Assigned',
+            'actor' => $actor,
+        ] + $input;
+    }
+
     public function deleteAsset(string $businessId, string $actor): array
     {
         $this->called(__FUNCTION__, [$businessId, $actor]);
@@ -258,6 +271,24 @@ final class FakePropertyCoreStore implements PropertyCoreStore
     {
         $this->called(__FUNCTION__, [$businessId, $actor]);
         return ['asset_id' => $businessId, 'archived_at' => null];
+    }
+
+    public function employeeOptions(array $filters): array
+    {
+        $this->called(__FUNCTION__, $filters);
+        return [
+            'options' => [
+                [
+                    'hr_employee_id' => 'EMP-1001',
+                    'full_name' => 'Ms. Yuna Reyes',
+                    'department' => 'ICT Office',
+                    'employment_status' => 'Active',
+                ],
+            ],
+            'source' => 'employees_cache',
+            'search' => (string) ($filters['search'] ?? ''),
+            'limit' => (int) ($filters['limit'] ?? 25),
+        ];
     }
 }
 
@@ -387,5 +418,85 @@ assertPropertyCoreApi($method['status'] === 405 && $method['body']['error']['cod
 
 $invalidId = $kernel->dispatch('GET', '/api/v1/assets/1');
 assertPropertyCoreApi($invalidId['status'] === 405, 'Internal numeric IDs must not be accepted by the public contract.');
+
+$employees = $kernel->dispatch('GET', '/api/v1/employees/options', ['limit' => 50, 'search' => 'Yuna']);
+assertPropertyCoreApi(
+    $employees['status'] === 200 &&
+    $employees['body']['data']['source'] === 'employees_cache' &&
+    $employees['body']['data']['options'][0]['hr_employee_id'] === 'EMP-1001',
+    'Employee options route must expose cached HR directory options.'
+);
+
+$transferred = $kernel->dispatch('POST', '/api/v1/assets/AST-000003/transfer', [], [
+    'employee_id' => 'EMP-1002',
+    'custodian' => 'Mr. Marco Santos',
+    'department' => 'Science Laboratory',
+    'location' => 'Science Lab 2',
+    'date_assigned' => '2026-12-27',
+    'transfer_reason' => 'Department reassignment',
+], 'custodian1');
+assertPropertyCoreApi(
+    $transferred['status'] === 200 &&
+    $transferred['body']['data']['status'] === 'Assigned' &&
+    $transferred['body']['data']['location'] === 'Science Lab 2' &&
+    $transferred['body']['data']['actor'] === 'custodian1',
+    'Direct asset transfer must route payload and actor via POST /transfer.'
+);
+
+// Direct unit checks for atomic transfer rules and repository invariants
+require_once __DIR__ . '/../services/property_core/src/PropertyCoreLifecycleRules.php';
+$transferPayload = PropertyCoreLifecycleRules::transferInput([
+    'employee_id' => 'EMP-1002',
+    'custodian' => 'Mr. Marco Santos',
+    'department' => 'Science Laboratory',
+    'location' => 'Science Lab 2',
+    'date_assigned' => '2026-12-27',
+    'transfer_reason' => 'Lab relocation',
+]);
+assertPropertyCoreApi(
+    $transferPayload['location'] === 'Science Lab 2' &&
+    $transferPayload['transfer_reason'] === 'Lab relocation',
+    'transferInput must accept and return all transfer fields.'
+);
+PropertyCoreLifecycleRules::assertTransferable(
+    ['status' => 'Assigned', 'archived_at' => null],
+    false
+);
+foreach ([
+    [['status' => 'Sold', 'archived_at' => null], false, 'SOLD_ASSET_CHANGE_FORBIDDEN'],
+    [['status' => 'Assigned', 'archived_at' => '2026-12-27T00:00:00Z'], false, 'RECORD_ARCHIVED'],
+    [['status' => 'Available', 'archived_at' => null], false, 'ASSET_NOT_TRANSFERABLE'],
+    [['status' => 'Under Maintenance', 'archived_at' => null], false, 'ASSET_UNDER_MAINTENANCE'],
+    [['status' => 'Lost', 'archived_at' => null], false, 'LOST_ASSET_CHANGE_FORBIDDEN'],
+    [['status' => 'Assigned', 'archived_at' => null], true, 'ASSET_UNDER_MAINTENANCE'],
+] as [$assetState, $activeMaint, $expectedCode]) {
+    $caught = '';
+    try {
+        PropertyCoreLifecycleRules::assertTransferable($assetState, $activeMaint);
+    } catch (PropertyCoreDomainException $e) {
+        $caught = $e->getDomainCode();
+    }
+    assertPropertyCoreApi(
+        $caught === $expectedCode,
+        "assertTransferable must throw {$expectedCode} (got {$caught})."
+    );
+}
+$repoSource = file_get_contents(__DIR__ . '/../services/property_core/src/PropertyCoreRepository.php') ?: '';
+$transferStart = strpos($repoSource, 'public function transferAsset(');
+$transferEnd = $transferStart !== false ? strpos($repoSource, 'public function deleteAsset(', $transferStart) : false;
+$transferMethod = ($transferStart !== false && $transferEnd !== false)
+    ? substr($repoSource, $transferStart, $transferEnd - $transferStart)
+    : '';
+assertPropertyCoreApi(
+    $transferMethod !== '' &&
+    str_contains($transferMethod, 'employee_id = :employee_id') &&
+    str_contains($transferMethod, 'custodian = :custodian') &&
+    str_contains($transferMethod, 'department = :department') &&
+    str_contains($transferMethod, 'location = :location') &&
+    str_contains($transferMethod, 'date_assigned = :date_assigned') &&
+    str_contains($transferMethod, "'event_type' => 'Transferred'") &&
+    !str_contains($transferMethod, 'UPDATE inventory'),
+    'PropertyCoreRepository::transferAsset must atomically update all 5 fields, record a Transferred event, and leave inventory unchanged.'
+);
 
 echo "Property Core API kernel tests passed: {$testsRun}" . PHP_EOL;

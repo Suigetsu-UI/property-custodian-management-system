@@ -42,6 +42,15 @@ function loadEnv(string $path): void
 
 loadEnv(__DIR__ . '/../.env');
 
+date_default_timezone_set('Asia/Manila');
+
+if (!function_exists('pcmsToday')) {
+    function pcmsToday(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d');
+    }
+}
+
 /*
 |--------------------------------------------------------------------------
 | Public Application Path

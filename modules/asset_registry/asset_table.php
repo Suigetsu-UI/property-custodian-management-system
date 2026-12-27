@@ -179,6 +179,15 @@ $permDeleteConfirmMsg = sprintf(
             </a>
             <?php endif; ?>
 
+            <?php if ($status === 'Assigned'): ?>
+            <a href="transfer_asset.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline pcms-icon-btn pcms-icon-btn--transfer" data-asset-action="transfer" title="Transfer Custody &amp; Location" aria-label="Transfer Custody &amp; Location">
+                <i class="fas fa-right-left" aria-hidden="true"></i>
+                <span>Transfer</span>
+            </a>
+            <?php else: ?>
+            <span class="pcms-action-placeholder" aria-hidden="true">—</span>
+            <?php endif; ?>
+
             <a href="<?= BASE_URL ?>modules/dispositions/review.php?asset_id=<?= rawurlencode($asset['asset_id']) ?>" class="btn btn-outline pcms-icon-btn pcms-icon-btn--disposition" title="Disposition Review" aria-label="Disposition Review">
                 <i class="fas fa-scale-balanced" aria-hidden="true"></i>
                 <span>Disposition</span>

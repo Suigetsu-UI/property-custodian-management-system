@@ -1,0 +1,286 @@
+openapi: 3.0.3
+info:
+  title: Smart AssetTrack PCMS — SMS 1 Integration API
+  version: 1.0.0
+  description: >
+    Read-only query and idempotent intake contract between Smart AssetTrack
+    (Property Custodian Management System) and peer SMS 1 subsystems
+    (Academic HR, Finance, School Events, Clinic, and OSAS).
+    All records respect soft-delete archive exclusion (`archived_at IS NULL`)
+    and AI decision-support remains strictly read-only.
+servers:
+  - url: /api/sms/v1
+    description: Relative SMS 1 integration base path (prefixed by PCMS_BASE_URL when applicable)
+security:
+  - BearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Integration API health and subsystem readiness check
+      operationId: getSmsHealth
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+      responses:
+        '200':
+          description: Service healthy
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /assets/available:
+    get:
+      summary: List active, non-archived Available assets
+      operationId: listAvailableAssets
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Available assets retrieved
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /assets/employee/{employee_id}:
+    get:
+      summary: List non-archived Assigned/Under Maintenance/Lost assets for HR clearance
+      operationId: listEmployeeAssets
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - name: employee_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9._-]+$'
+      responses:
+        '200':
+          description: Employee custody accountability snapshot
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /finance/valuation:
+    get:
+      summary: Non-archived active asset valuation totals plus Sold disposition read-backs
+      operationId: getFinanceValuation
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+      responses:
+        '200':
+          description: Straight-line depreciation valuation summary (PHP) and Sold dispositions
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /requests:
+    post:
+      summary: Submit an idempotent external property request for custodian review
+      operationId: createExternalRequest
+      parameters:
+        - $ref: '#/components/parameters/XRequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternalRequestInput'
+      responses:
+        '201':
+          description: Request recorded (or replayed identically within 24 hours)
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/XRequestId'
+            X-Idempotent-Replay:
+              description: Present with value "true" when returning a cached 24-hour replay.
+              schema:
+                type: string
+                enum: ['true']
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Envelope'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: Constant-time verified token stored in SMS_INTEGRATION_TOKEN (min 32 characters).
+  parameters:
+    XRequestId:
+      name: X-Request-Id
+      in: header
+      required: false
+      description: Optional correlation ID echoed in responses (auto-generated if omitted or invalid).
+      schema:
+        type: string
+        maxLength: 100
+        pattern: '^[A-Za-z0-9._-]+$'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Required 24-hour replay-protection key for POST /requests.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  headers:
+    XRequestId:
+      description: Correlation ID echoed or generated by PCMS.
+      schema:
+        type: string
+    RetryAfter:
+      description: Seconds to wait before retrying after a 429 response.
+      schema:
+        type: integer
+  schemas:
+    ExternalRequestInput:
+      type: object
+      required: [source_system, request_type, payload]
+      properties:
+        source_system:
+          type: string
+          enum: [academic_hr, finance, school_events, clinic, osas]
+        request_type:
+          type: string
+          minLength: 1
+          maxLength: 80
+        payload:
+          type: object
+          additionalProperties: true
+    ErrorBody:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_JSON
+            - IDEMPOTENCY_KEY_REQUIRED
+            - AUTHENTICATION_REQUIRED
+            - ROUTE_NOT_FOUND
+            - METHOD_NOT_ALLOWED
+            - IDEMPOTENCY_KEY_CONFLICT
+            - INVALID_REQUEST_PAYLOAD
+            - RATE_LIMIT_EXCEEDED
+            - SERVICE_NOT_CONFIGURED
+            - SMS_INTEGRATION_UNAVAILABLE
+        message:
+          type: string
+    Envelope:
+      type: object
+      required: [success, data, error, request_id]
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          nullable: true
+          additionalProperties: true
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+          nullable: true
+        request_id:
+          type: string
+  responses:
+    BadRequest:
+      description: Missing Idempotency-Key or invalid JSON body (INVALID_JSON, IDEMPOTENCY_KEY_REQUIRED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    Unauthorized:
+      description: Missing or invalid Bearer token (AUTHENTICATION_REQUIRED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    Conflict:
+      description: Idempotency-Key reused with a different request payload (IDEMPOTENCY_KEY_CONFLICT)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    UnprocessableEntity:
+      description: Payload validation failed (INVALID_REQUEST_PAYLOAD)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    RateLimited:
+      description: Advisory-lock rate limit exceeded (RATE_LIMIT_EXCEEDED)
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+    ServiceUnavailable:
+      description: Inbound integration token missing or backing service unavailable (SERVICE_NOT_CONFIGURED, SMS_INTEGRATION_UNAVAILABLE)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'

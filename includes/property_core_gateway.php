@@ -68,6 +68,22 @@ function assetAssignmentGatewayPayload(array $source): array
     ];
 }
 
+function assetTransferGatewayPayload(array $source): array
+{
+    return [
+        'employee_id' => trim((string) ($source['employee_id'] ?? '')),
+        'custodian' => trim((string) ($source['custodian'] ?? '')),
+        'department' => trim((string) ($source['department'] ?? '')),
+        'location' => trim((string) ($source['location'] ?? '')),
+        'date_assigned' => trim((string) (
+            $source['date_assigned'] ?? ''
+        )),
+        'transfer_reason' => trim((string) (
+            $source['transfer_reason'] ?? ''
+        )),
+    ];
+}
+
 function dispositionRequestGatewayPayload(array $source): array
 {
     return [
@@ -161,6 +177,7 @@ function assetGatewayErrorKey(Throwable $error): string
         'ASSET_NOT_FOUND' => 'not_found',
         'ASSET_NOT_ASSIGNABLE',
         'ASSET_NOT_RETURNABLE',
+        'ASSET_NOT_TRANSFERABLE',
         'ASSET_DELETE_FORBIDDEN',
         'ASSET_STATE_CHANGED' => 'state_changed',
         'RECORD_ARCHIVED' => 'archived',

@@ -1461,6 +1461,59 @@ final class PropertyCoreRepository implements PropertyCoreStore
         ];
     }
 
+    public function employeeOptions(array $filters): array
+    {
+        $search = $this->search($filters['search'] ?? '');
+        $limit = $this->limit($filters['limit'] ?? 25, 50);
+
+        $where = ["lower(employment_status) = 'active'"];
+        $params = [];
+
+        if ($search !== '') {
+            $where[] = "lower(
+                coalesce(hr_employee_id, '') || ' ' ||
+                coalesce(full_name, '') || ' ' ||
+                coalesce(department, '')
+            ) LIKE :search";
+            $params['search'] = '%' . $this->lower($search) . '%';
+        }
+
+        try {
+            $statement = $this->pdo->prepare(
+                'SELECT hr_employee_id, full_name, department,
+                        employment_status, last_synced_at
+                 FROM employees_cache
+                 WHERE ' . implode(' AND ', $where) . '
+                 ORDER BY lower(full_name), hr_employee_id
+                 LIMIT :limit'
+            );
+
+            foreach ($params as $key => $value) {
+                $statement->bindValue(':' . $key, $value, PDO::PARAM_STR);
+            }
+            $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+            $statement->execute();
+
+            return [
+                'options' => $statement->fetchAll(),
+                'source' => 'employees_cache',
+                'search' => $search,
+                'limit' => $limit,
+            ];
+        } catch (PDOException $error) {
+            if (in_array((string) $error->getCode(), ['42P01', '42501'], true)) {
+                return [
+                    'options' => [],
+                    'source' => 'unavailable',
+                    'search' => $search,
+                    'limit' => $limit,
+                ];
+            }
+
+            throw $error;
+        }
+    }
+
     public function nextAssetBusinessId(): string
     {
         $this->assertWritesAllowed();
@@ -1789,6 +1842,83 @@ final class PropertyCoreRepository implements PropertyCoreStore
             ]);
             return $this->findAsset($businessId);
         });
+    }
+
+    public function transferAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array {
+        $this->assertWritesAllowed();
+        PropertyCoreLifecycleRules::businessId(
+            $businessId,
+            'AST',
+            'INVALID_ASSET_ID'
+        );
+        $record = PropertyCoreLifecycleRules::transferInput($input);
+
+        return $this->transaction(
+            function () use ($businessId, $record, $actor): array {
+                $asset = $this->lockAsset($businessId);
+                PropertyCoreLifecycleRules::assertNotArchived($asset, 'Asset');
+                PropertyCoreLifecycleRules::assertTransferable(
+                    $asset,
+                    $this->hasActiveMaintenance((int) $asset['id'])
+                );
+
+                $update = $this->pdo->prepare(
+                    "UPDATE assets SET
+                        employee_id = :employee_id,
+                        custodian = :custodian,
+                        department = :department,
+                        location = :location,
+                        date_assigned = :date_assigned,
+                        status = 'Assigned',
+                        updated_at = now()
+                     WHERE id = :id"
+                );
+                $update->execute([
+                    'employee_id' => $record['employee_id'],
+                    'custodian' => $record['custodian'],
+                    'department' => $record['department'],
+                    'location' => $record['location'],
+                    'date_assigned' => $record['date_assigned'],
+                    'id' => $asset['id'],
+                ]);
+
+                $fromCustodian = trim((string) ($asset['custodian'] ?? '')) ?: 'Unassigned';
+                $fromDept = trim((string) ($asset['department'] ?? ''));
+                $fromLoc = trim((string) ($asset['location'] ?? '')) ?: 'Unspecified';
+                $description = sprintf(
+                    'Transferred from %s%s (%s) to %s (%s) at %s.',
+                    $fromCustodian,
+                    $fromDept !== '' ? ' [' . $fromDept . ']' : '',
+                    $fromLoc,
+                    $record['custodian'],
+                    $record['department'],
+                    $record['location']
+                );
+                if ($record['transfer_reason'] !== '') {
+                    $description .= ' Reason: ' . $record['transfer_reason'];
+                }
+
+                $this->recordEvent([
+                    'module' => 'Asset Registry',
+                    'event_type' => 'Transferred',
+                    'business_id' => $businessId,
+                    'related_business_id' => $record['employee_id'],
+                    'record_name_snap' => $asset['asset_name'],
+                    'category_snap' => $asset['category'],
+                    'event_date' => $record['date_assigned'],
+                    'from_status' => $asset['status'],
+                    'to_status' => 'Assigned',
+                    'performed_by' => $actor,
+                    'description' => $description,
+                ]);
+
+                return $this->findAsset($businessId);
+            }
+        );
     }
 
     public function deleteAsset(string $businessId, string $actor): array

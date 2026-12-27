@@ -13,12 +13,21 @@ if (preg_match('/^PRC-\d{6}$/', $id) === 1) {
         header('Location: index.php?error=service_unavailable');
         exit;
     } catch (ProcurementServiceException $error) {
+        if (procurementGatewayErrorKey($error) === 'archived') {
+            header('Location: index.php?error=archived');
+            exit;
+        }
         $procurement = null;
     }
 }
 
 if (!$procurement) {
     header('Location: index.php');
+    exit;
+}
+
+if (($procurement['archived_at'] ?? null) !== null) {
+    header('Location: index.php?error=archived');
     exit;
 }
 

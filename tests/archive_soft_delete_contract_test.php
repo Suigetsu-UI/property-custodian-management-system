@@ -210,4 +210,86 @@ foreach ([
     );
 }
 
+// 8. GET-load archive guards & disposition error rendering
+foreach ([
+    'modules/asset_registry/edit_asset.php',
+    'modules/asset_registry/assign_custodian.php',
+    'modules/inventory/edit_inventory.php',
+    'modules/procurement/edit_procurement.php',
+    'modules/dispositions/review.php',
+] as $guardFile) {
+    $src = file_get_contents($root . '/' . $guardFile) ?: '';
+    assertArchiveContract(
+        str_contains($src, "['archived_at'] ?? null) !== null") &&
+        str_contains($src, 'error=archived'),
+        "{$guardFile} must redirect cleanly with error=archived when loading an archived record."
+    );
+}
+$dispIndex = file_get_contents($root . '/modules/dispositions/index.php') ?: '';
+assertArchiveContract(
+    str_contains($dispIndex, "'archived' =>") &&
+    str_contains($dispIndex, '$errorMessages[$errorKey]') &&
+    str_contains($dispIndex, 'role="alert"'),
+    'modules/dispositions/index.php must handle and render archived error notices.'
+);
+
+// 9. Maintenance archive/delete status recalculation preserves Completed audit outcomes
+foreach ([
+    'modules/maintenance/archive_maintenance.php',
+    'modules/maintenance/delete_maintenance.php',
+] as $maintFile) {
+    $src = file_get_contents($root . '/' . $maintFile) ?: '';
+    assertArchiveContract(
+        str_contains($src, 'FROM audits') &&
+        str_contains($src, "AND archived_at IS NULL") &&
+        str_contains($src, "AND status = 'Completed'") &&
+        str_contains($src, "=== 'Missing'") &&
+        str_contains($src, "'Lost'") &&
+        str_contains($src, "=== 'Damaged'"),
+        "{$maintFile} must check the latest Completed non-archived audit before defaulting to Assigned/Available."
+    );
+}
+
+// 10. Audit archive/restore/delete filter remaining audits to Completed + non-archived and respect active maintenance
+foreach ([
+    'modules/audit/archive_audit.php',
+    'modules/audit/restore_audit.php',
+    'modules/audit/delete_audit.php',
+] as $auditFile) {
+    $src = file_get_contents($root . '/' . $auditFile) ?: '';
+    assertArchiveContract(
+        str_contains($src, 'FROM maintenance') &&
+        str_contains($src, "AND archived_at IS NULL") &&
+        str_contains($src, "AND status <> 'Completed'") &&
+        str_contains($src, "AND status = 'Completed'") &&
+        str_contains($src, 'ORDER BY audit_date DESC NULLS LAST, id DESC'),
+        "{$auditFile} must respect active non-archived maintenance and filter remaining audits by status = 'Completed' and archived_at IS NULL."
+    );
+}
+
+// 11. Asia/Manila timezone consistency
+require_once $root . '/config/config.php';
+assertArchiveContract(
+    date_default_timezone_get() === 'Asia/Manila',
+    'config/config.php must set default timezone to Asia/Manila.'
+);
+assertArchiveContract(
+    function_exists('pcmsToday') &&
+    pcmsToday() === (new DateTimeImmutable('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d'),
+    'pcmsToday() must return the current date in Asia/Manila.'
+);
+foreach ([
+    'modules/asset_registry/assign_custodian.php',
+    'modules/audit/audit_form.php',
+    'modules/dispositions/review.php',
+    'modules/procurement/procurement_form.php',
+    'modules/procurement/procurement_modals.php',
+] as $dateFile) {
+    $src = file_get_contents($root . '/' . $dateFile) ?: '';
+    assertArchiveContract(
+        str_contains($src, 'pcmsToday()') && !str_contains($src, "date('Y-m-d')"),
+        "{$dateFile} must use pcmsToday() instead of date('Y-m-d')."
+    );
+}
+
 echo "Archive soft-delete contract tests passed: {$testsRun}" . PHP_EOL;

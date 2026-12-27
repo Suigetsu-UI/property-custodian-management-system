@@ -71,6 +71,11 @@ interface PropertyCoreStore
         string $actor
     ): array;
     public function returnAsset(string $businessId, string $actor): array;
+    public function transferAsset(
+        string $businessId,
+        array $input,
+        string $actor
+    ): array;
     public function deleteAsset(string $businessId, string $actor): array;
     public function archiveAsset(
         string $businessId,
@@ -78,4 +83,5 @@ interface PropertyCoreStore
         string $actor
     ): array;
     public function restoreAsset(string $businessId, string $actor): array;
+    public function employeeOptions(array $filters): array;
 }

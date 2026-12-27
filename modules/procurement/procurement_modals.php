@@ -12,7 +12,7 @@ $procurementCategories = [
 $procurementStatuses = ['Pending', 'Approved', 'Rejected', 'Delivered'];
 $procurementUnits = ['Unit', 'Set', 'Piece', 'Box', 'Pack'];
 $defaultRequester = $_SESSION['user']['name'] ?? 'Property Custodian';
-$defaultToday = date('Y-m-d');
+$defaultToday = pcmsToday();
 ?>
 
 <div id="procurementModal" class="modal pcms-modal pcms-modal--lg" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="addProcurementTitle">

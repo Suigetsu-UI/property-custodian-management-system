@@ -24,6 +24,11 @@ try {
     exit;
 }
 
+if (($inventory['archived_at'] ?? null) !== null) {
+    header('Location: index.php?error=archived');
+    exit;
+}
+
 $id = $inventoryId;
 include __DIR__ . '/../../includes/header.php';
 ?>

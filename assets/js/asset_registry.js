@@ -8,6 +8,7 @@
     var viewModal = document.getElementById('viewAssetModal');
     var editModal = document.getElementById('editAssetModal');
     var assignModal = document.getElementById('assignCustodianModal');
+    var transferModal = document.getElementById('transferAssetModal');
     var archiveModal = document.getElementById('archiveAssetModal');
     var editFromView = document.getElementById('editAssetFromView');
     var filterForm = document.getElementById('assetFilterForm');
@@ -97,6 +98,29 @@
         if (dateField) dateField.value = todayStr;
     }
 
+    function populateTransfer(asset) {
+        if (!transferModal) return;
+        document.getElementById('transferAssetBusinessID').value = asset.asset_id || '';
+        document.getElementById('transferAssetLabel').textContent = [
+            asset.asset_id, asset.asset_name
+        ].filter(Boolean).join(' — ');
+        var currentCustody = document.getElementById('transferCurrentCustody');
+        if (currentCustody) {
+            currentCustody.textContent = 'From: ' + (asset.custodian || 'Unassigned') +
+                (asset.department ? ' (' + asset.department + ')' : '') +
+                (asset.location ? ' · ' + asset.location : '');
+        }
+        document.getElementById('transferEmployeeID').value = '';
+        document.getElementById('transferCustodianName').value = '';
+        document.getElementById('transferLocation').value = asset.location || '';
+        var reasonField = document.getElementById('transferReason');
+        if (reasonField) reasonField.value = '';
+        var dateField = document.getElementById('transferDate');
+        if (dateField) {
+            dateField.value = dateField.dataset.today || dateField.max || new Date().toISOString().split('T')[0];
+        }
+    }
+
     async function loadAsset(assetId) {
         var response = await fetch(
             'view_asset.php?' + new URLSearchParams({
@@ -156,6 +180,12 @@
                 }
                 populateAssignment(asset);
                 modal.open(assignModal, trigger);
+            } else if (trigger.dataset.assetAction === 'transfer' && transferModal) {
+                if (asset.status !== 'Assigned') {
+                    throw new Error('Only Assigned Assets can be transferred.');
+                }
+                populateTransfer(asset);
+                modal.open(transferModal, trigger);
             }
         } catch (error) {
             alert('Asset details are temporarily unavailable. Please refresh and try again.');
@@ -432,6 +462,18 @@
         if (empField) empField.value = chip.dataset.empId || '';
         if (nameField) nameField.value = chip.dataset.staffName || '';
         if (deptField && chip.dataset.dept) {
+            if (deptField.tagName === 'SELECT') {
+                var targetDept = chip.dataset.dept;
+                var hasOption = Array.prototype.some.call(deptField.options, function (opt) {
+                    return opt.value === targetDept;
+                });
+                if (!hasOption) {
+                    var opt = document.createElement('option');
+                    opt.value = targetDept;
+                    opt.textContent = targetDept;
+                    deptField.appendChild(opt);
+                }
+            }
             deptField.value = chip.dataset.dept;
         }
         if (dateField && !dateField.value) {

@@ -676,13 +676,24 @@ function calculateAiAssetDepreciation(
             ? (int) $asset['useful_life_months']
             : null;
 
+    $salvageValue = array_key_exists('salvage_value', $asset) &&
+        $asset['salvage_value'] !== null &&
+        $asset['salvage_value'] !== ''
+            ? (float) $asset['salvage_value']
+            : 0.0;
+    $inServiceDate = isset($asset['in_service_date']) && trim((string) $asset['in_service_date']) !== ''
+        ? (string) $asset['in_service_date']
+        : null;
+
     return AssetLifecycleCalculator::calculateDepreciation(
         $purchaseCost,
         isset($asset['acquisition_date'])
             ? (string) $asset['acquisition_date']
             : null,
         $usefulLifeMonths,
-        $analysis
+        $analysis,
+        $salvageValue,
+        $inServiceDate
     );
 }
 

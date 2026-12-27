@@ -83,6 +83,21 @@ if (in_array($firstSegment, $blockedSegments, true) || $hasHiddenSegment) {
     return true;
 }
 
+if ($relativePath === 'api/sms/v1' || str_starts_with($relativePath, 'api/sms/v1/')) {
+    $smsFrontController = $projectRoot . '/api/sms/v1/index.php';
+    if (is_file($smsFrontController)) {
+        $_SERVER['SCRIPT_FILENAME'] = $smsFrontController;
+        $_SERVER['SCRIPT_NAME'] = $requestPath;
+        $_SERVER['PHP_SELF'] = $requestPath;
+        chdir(dirname($smsFrontController));
+        require $smsFrontController;
+        return true;
+    }
+    http_response_code(404);
+    echo 'Not Found';
+    return true;
+}
+
 $publicPath = $projectRoot . '/' . $relativePath;
 
 if (is_file($publicPath) || is_dir($publicPath)) {

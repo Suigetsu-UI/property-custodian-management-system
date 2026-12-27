@@ -92,18 +92,46 @@ final class AssetLifecycleCalculator
         return $years . 'y ' . $remainingMonths . 'm';
     }
 
+    public static function resolveDepreciationStartDate(
+        ?string $inServiceDate,
+        ?string $acquisitionDate
+    ): ?string {
+        $trimmedInService = trim((string) $inServiceDate);
+
+        if (
+            $trimmedInService !== '' &&
+            self::ageInMonths($trimmedInService) !== null
+        ) {
+            return $trimmedInService;
+        }
+
+        $trimmedAcquisition = trim((string) $acquisitionDate);
+
+        return $trimmedAcquisition !== '' ? $trimmedAcquisition : null;
+    }
+
     public static function calculateDepreciation(
         ?float $purchaseCost,
         ?string $acquisitionDate,
         ?int $usefulLifeMonths,
-        ?DateTimeImmutable $asOf = null
+        ?DateTimeImmutable $asOf = null,
+        ?float $salvageValue = 0.0,
+        ?string $inServiceDate = null
     ): array {
-        $ageMonths = self::ageInMonths($acquisitionDate, $asOf);
+        $startDate = self::resolveDepreciationStartDate(
+            $inServiceDate,
+            $acquisitionDate
+        );
+        $ageMonths = self::ageInMonths($startDate, $asOf);
+        $normalizedSalvage = round(max(0.0, (float) ($salvageValue ?? 0.0)), 2);
 
         if ($purchaseCost === null || $purchaseCost <= 0) {
             return [
                 'status' => 'Cost Not Recorded',
                 'purchase_cost' => $purchaseCost,
+                'salvage_value' => $normalizedSalvage,
+                'depreciable_base' => null,
+                'depreciation_start_date' => $startDate,
                 'age_months' => $ageMonths,
                 'useful_life_months' => $usefulLifeMonths,
                 'monthly_depreciation' => null,
@@ -114,10 +142,17 @@ final class AssetLifecycleCalculator
             ];
         }
 
+        $roundedCost = round($purchaseCost, 2);
+        $effectiveSalvage = min($roundedCost, $normalizedSalvage);
+        $depreciableBase = round(max(0.0, $roundedCost - $effectiveSalvage), 2);
+
         if ($ageMonths === null) {
             return [
                 'status' => 'Age Not Recorded',
-                'purchase_cost' => round($purchaseCost, 2),
+                'purchase_cost' => $roundedCost,
+                'salvage_value' => $effectiveSalvage,
+                'depreciable_base' => $depreciableBase,
+                'depreciation_start_date' => null,
                 'age_months' => null,
                 'useful_life_months' => $usefulLifeMonths,
                 'monthly_depreciation' => null,
@@ -131,7 +166,10 @@ final class AssetLifecycleCalculator
         if ($usefulLifeMonths === null || $usefulLifeMonths < 1) {
             return [
                 'status' => 'Useful Life Not Configured',
-                'purchase_cost' => round($purchaseCost, 2),
+                'purchase_cost' => $roundedCost,
+                'salvage_value' => $effectiveSalvage,
+                'depreciable_base' => $depreciableBase,
+                'depreciation_start_date' => $startDate,
                 'age_months' => $ageMonths,
                 'useful_life_months' => $usefulLifeMonths,
                 'monthly_depreciation' => null,
@@ -142,20 +180,22 @@ final class AssetLifecycleCalculator
             ];
         }
 
-        $monthlyDepreciation = round($purchaseCost / $usefulLifeMonths, 2);
-        $rawAccumulated = ($purchaseCost / $usefulLifeMonths) * $ageMonths;
+        $monthlyDepreciation = round($depreciableBase / $usefulLifeMonths, 2);
+        $rawAccumulated = ($depreciableBase / $usefulLifeMonths) * $ageMonths;
         $accumulatedDepreciation = round(
-            min($purchaseCost, max(0.0, $rawAccumulated)),
+            min($depreciableBase, max(0.0, $rawAccumulated)),
             2
         );
         $currentBookValue = round(
-            max(0.0, $purchaseCost - $accumulatedDepreciation),
+            max($effectiveSalvage, $roundedCost - $accumulatedDepreciation),
             2
         );
-        $depreciationRatePercent = (int) min(
-            100,
-            max(0, round(($accumulatedDepreciation / $purchaseCost) * 100))
-        );
+        $depreciationRatePercent = $depreciableBase > 0.0
+            ? (int) min(
+                100,
+                max(0, round(($accumulatedDepreciation / $depreciableBase) * 100))
+            )
+            : 0;
         $retentionRatePercent = 100 - $depreciationRatePercent;
 
         $status = match (true) {
@@ -167,7 +207,10 @@ final class AssetLifecycleCalculator
 
         return [
             'status' => $status,
-            'purchase_cost' => round($purchaseCost, 2),
+            'purchase_cost' => $roundedCost,
+            'salvage_value' => $effectiveSalvage,
+            'depreciable_base' => $depreciableBase,
+            'depreciation_start_date' => $startDate,
             'age_months' => $ageMonths,
             'useful_life_months' => $usefulLifeMonths,
             'monthly_depreciation' => $monthlyDepreciation,

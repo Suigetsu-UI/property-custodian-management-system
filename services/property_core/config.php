@@ -33,6 +33,7 @@ function loadPropertyCoreServiceEnv(string $path): void
 if (getenv('PROPERTY_CORE_SKIP_ENV_FILE') !== 'true') {
     loadPropertyCoreServiceEnv(__DIR__ . '/.env');
 }
+date_default_timezone_set('Asia/Manila');
 
 function getPropertyCoreServiceDatabaseConfig(): array
 {

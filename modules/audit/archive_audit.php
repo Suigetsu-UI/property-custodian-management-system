@@ -130,7 +130,8 @@ try {
                  FROM audits
                  WHERE asset_id = :asset_id
                    AND archived_at IS NULL
-                 ORDER BY id DESC
+                   AND status = 'Completed'
+                 ORDER BY audit_date DESC NULLS LAST, id DESC
                  LIMIT 1"
             );
             $remainingStmt->execute(['asset_id' => $audit['asset_id']]);

@@ -2,6 +2,8 @@
 
 set -eu
 
+export TZ="${TZ:-Asia/Manila}"
+
 role="${APP_ROLE:-web}"
 port="${PORT:-8080}"
 
@@ -20,6 +22,7 @@ fi
 case "$role" in
     web)
         exec php \
+            -d date.timezone=Asia/Manila \
             -d session.save_path=/tmp/pcms-sessions \
             -S "0.0.0.0:${port}" \
             -t /srv \
@@ -27,11 +30,13 @@ case "$role" in
         ;;
     procurement)
         exec php \
+            -d date.timezone=Asia/Manila \
             -S "0.0.0.0:${port}" \
             services/procurement/router.php
         ;;
     property_core)
         exec php \
+            -d date.timezone=Asia/Manila \
             -S "0.0.0.0:${port}" \
             services/property_core/router.php
         ;;

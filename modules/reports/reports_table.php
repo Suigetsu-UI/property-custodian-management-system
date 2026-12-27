@@ -147,14 +147,25 @@ $query = http_build_query([
 </a>
 
 <a
-    href="download_report.php?<?= htmlspecialchars($query) ?>"
+    href="download_report.php?<?= htmlspecialchars($query . '&format=txt') ?>"
     class="btn btn-warning pcms-icon-btn pcms-icon-btn--edit"
     data-report-action="download"
-    title="Download Report"
-    aria-label="Download Report"
+    title="Download TXT Report"
+    aria-label="Download TXT Report"
 >
     <i class="fas fa-download" aria-hidden="true"></i>
     <span>Download</span>
+</a>
+
+<a
+    href="download_report.php?<?= htmlspecialchars($query . '&format=csv') ?>"
+    class="btn btn-success pcms-icon-btn pcms-icon-btn--csv"
+    data-report-action="download-csv"
+    title="Export CSV (Excel)"
+    aria-label="Export CSV (Excel)"
+>
+    <i class="fas fa-file-csv" aria-hidden="true"></i>
+    <span>CSV</span>
 </a>
 
 </div>

@@ -21,7 +21,19 @@ try {
     $serviceAvailable = false;
 }
 
-$records = is_array($result['records'] ?? null) ? $result['records'] : [];
+$records = array_values(array_filter(
+    is_array($result['records'] ?? null) ? $result['records'] : [],
+    static fn (mixed $r): bool => is_array($r) && ($r['archived_at'] ?? $r['asset_archived_at'] ?? null) === null
+));
+$errorMessages = [
+    'archived' => 'Action Blocked: Archived Assets cannot enter or continue Disposition Reviews until restored.',
+    'not_found' => 'The requested Asset or disposition record was not found.',
+    'sold' => 'This Asset is Sold and retained as a terminal read-only historical record.',
+    'state_changed' => 'The Asset or disposition state changed before the request completed. Refresh and try again.',
+    'save_failed' => 'The disposition action could not be saved. Please try again.',
+    'service_unavailable' => 'Property Core service is temporarily unavailable. Disposition records cannot be loaded.',
+];
+$errorKey = trim((string) ($_GET['error'] ?? ''));
 $pagination = is_array($result['pagination'] ?? null) ? $result['pagination'] : [];
 $currentPage = max(1, (int) ($pagination['page'] ?? 1));
 $totalPages = max(1, (int) ($pagination['total_pages'] ?? 1));
@@ -134,6 +146,10 @@ include __DIR__ . '/../../includes/header.php';
 
     <?php if (!$serviceAvailable): ?>
     <div class="error-message" role="alert">Property Core service is temporarily unavailable. Disposition records cannot be loaded.</div>
+    <?php endif; ?>
+
+    <?php if (isset($errorMessages[$errorKey]) && !(!$serviceAvailable && $errorKey === 'service_unavailable')): ?>
+    <div class="error-message" role="alert"><?= htmlspecialchars($errorMessages[$errorKey]) ?></div>
     <?php endif; ?>
 
     <form method="GET" class="pcms-filter-card">

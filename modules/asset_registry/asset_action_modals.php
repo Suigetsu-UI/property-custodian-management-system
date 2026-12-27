@@ -279,11 +279,11 @@
 
 <div class="pcms-preset-bar" style="margin-bottom:12px;">
     <span class="pcms-preset-label">⚡ 1-Click Custodian:</span>
-    <button type="button" class="pcms-preset-chip" data-staff-preset="yuna" data-emp-id="EMP-2024-001" data-staff-name="Ms. Yuna Reyes" data-dept="ICT Office">Ms. Yuna Reyes - ICT</button>
-    <button type="button" class="pcms-preset-chip" data-staff-preset="marco" data-emp-id="EMP-2024-002" data-staff-name="Mr. Marco Santos" data-dept="ICT Office">Mr. Marco Santos - Science Lab</button>
-    <button type="button" class="pcms-preset-chip" data-staff-preset="clara" data-emp-id="EMP-2024-003" data-staff-name="Ms. Clara Mendoza" data-dept="Registrar">Ms. Clara Mendoza - Registrar</button>
-    <button type="button" class="pcms-preset-chip" data-staff-preset="david" data-emp-id="EMP-2024-004" data-staff-name="Mr. David Villanueva" data-dept="Library">Mr. David Villanueva - Library</button>
-    <button type="button" class="pcms-preset-chip" data-staff-preset="elena" data-emp-id="EMP-2024-005" data-staff-name="Ms. Elena Cruz" data-dept="Accounting">Ms. Elena Cruz - Accounting</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="yuna" data-emp-id="EMP-1001" data-staff-name="Ms. Yuna Reyes" data-dept="ICT Office">Ms. Yuna Reyes - ICT</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="marco" data-emp-id="EMP-1002" data-staff-name="Mr. Marco Santos" data-dept="Science Laboratory">Mr. Marco Santos - Science Lab</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="clara" data-emp-id="EMP-1003" data-staff-name="Ms. Clara Mendoza" data-dept="Registrar">Ms. Clara Mendoza - Registrar</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="david" data-emp-id="EMP-1004" data-staff-name="Mr. David Villanueva" data-dept="Library">Mr. David Villanueva - Library</button>
+    <button type="button" class="pcms-preset-chip" data-staff-preset="elena" data-emp-id="EMP-1005" data-staff-name="Ms. Elena Cruz" data-dept="Accounting">Ms. Elena Cruz - Accounting</button>
 </div>
 
 <div class="pcms-selected-asset" aria-label="Selected asset">
@@ -319,6 +319,7 @@
     <label for="assignDepartment">Department</label>
     <select id="assignDepartment" name="department" required>
         <option value="ICT Office">ICT Office</option>
+        <option value="Science Laboratory">Science Laboratory</option>
         <option value="Registrar">Registrar</option>
         <option value="Accounting">Accounting</option>
         <option value="Library">Library</option>
@@ -384,5 +385,83 @@
 </div>
 <footer class="pcms-modal-footer"><button type="button" class="btn btn-outline" data-modal-close>Cancel</button><button type="submit" class="btn pcms-btn-archive">Confirm Archive</button></footer>
 </form>
+</div>
+</div>
+
+<div
+    id="transferAssetModal"
+    class="modal pcms-modal pcms-modal--md"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="transferAssetTitle"
+>
+<div class="modal-content pcms-modal-dialog">
+<form id="transferAssetForm" class="pcms-modal-form" method="POST" action="transfer_asset.php">
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
+<input type="hidden" id="transferAssetBusinessID" name="asset_id">
+<header class="pcms-modal-header">
+    <div>
+        <span class="pcms-modal-eyebrow">Direct Custody Transfer</span>
+        <h2 id="transferAssetTitle">Transfer Asset</h2>
+        <p>Reassign custodian, department, and location atomically without modifying Inventory.</p>
+    </div>
+    <button type="button" class="close-modal" data-modal-close aria-label="Close Transfer Asset">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</header>
+<div class="pcms-modal-body">
+    <div class="pcms-preset-bar" style="margin-bottom:12px;">
+        <span class="pcms-preset-label">⚡ Transfer To:</span>
+        <button type="button" class="pcms-preset-chip" data-staff-preset="yuna" data-emp-id="EMP-1001" data-staff-name="Ms. Yuna Reyes" data-dept="ICT Office">Ms. Yuna Reyes - ICT</button>
+        <button type="button" class="pcms-preset-chip" data-staff-preset="marco" data-emp-id="EMP-1002" data-staff-name="Mr. Marco Santos" data-dept="Science Laboratory">Mr. Marco Santos - Science Lab</button>
+        <button type="button" class="pcms-preset-chip" data-staff-preset="clara" data-emp-id="EMP-1003" data-staff-name="Ms. Clara Mendoza" data-dept="Registrar">Ms. Clara Mendoza - Registrar</button>
+        <button type="button" class="pcms-preset-chip" data-staff-preset="david" data-emp-id="EMP-1004" data-staff-name="Mr. David Villanueva" data-dept="Library">Mr. David Villanueva - Library</button>
+        <button type="button" class="pcms-preset-chip" data-staff-preset="elena" data-emp-id="EMP-1005" data-staff-name="Ms. Elena Cruz" data-dept="Accounting">Ms. Elena Cruz - Accounting</button>
+    </div>
+    <div class="pcms-selected-asset" aria-label="Selected asset for transfer">
+        <span id="transferCurrentCustody">Current custody</span>
+        <strong id="transferAssetLabel">—</strong>
+    </div>
+    <div class="pcms-form-grid">
+        <div class="form-row">
+            <label for="transferEmployeeID">New Employee ID</label>
+            <input type="text" id="transferEmployeeID" name="employee_id" placeholder="EMP-1001" required>
+        </div>
+        <div class="form-row">
+            <label for="transferCustodianName">New Custodian Name</label>
+            <input type="text" id="transferCustodianName" name="custodian" placeholder="Enter new custodian" required>
+        </div>
+        <div class="form-row">
+            <label for="transferDepartment">New Department</label>
+            <select id="transferDepartment" name="department" required>
+                <option value="ICT Office">ICT Office</option>
+                <option value="Science Laboratory">Science Laboratory</option>
+                <option value="Registrar">Registrar</option>
+                <option value="Accounting">Accounting</option>
+                <option value="Library">Library</option>
+                <option value="Guidance Office">Guidance Office</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <label for="transferLocation">New Location</label>
+            <input type="text" id="transferLocation" name="location" maxlength="150" placeholder="Room / Building" required>
+        </div>
+        <div class="form-row">
+            <label for="transferDate">Transfer Date</label>
+            <input type="date" id="transferDate" name="date_assigned" value="<?= htmlspecialchars(pcmsToday(), ENT_QUOTES, 'UTF-8') ?>" max="<?= htmlspecialchars(pcmsToday(), ENT_QUOTES, 'UTF-8') ?>" data-today="<?= htmlspecialchars(pcmsToday(), ENT_QUOTES, 'UTF-8') ?>" required>
+        </div>
+        <div class="form-row pcms-form-span-2">
+            <label for="transferReason">Transfer Reason <span class="pcms-cell-meta">(Optional)</span></label>
+            <input type="text" id="transferReason" name="transfer_reason" maxlength="500" placeholder="e.g., Department reassignment or room relocation">
+        </div>
+    </div>
+</div>
+<footer class="pcms-modal-footer">
+    <button type="button" class="btn btn-outline" data-modal-close>Cancel</button>
+    <button type="submit" class="btn btn-primary">Confirm Transfer</button>
+</footer>
+</form>
+</div>
 </div>
 </div>

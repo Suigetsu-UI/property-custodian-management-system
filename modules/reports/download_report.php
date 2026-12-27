@@ -51,7 +51,31 @@ $periodLabel = formatReportPeriodLabel(
     $dateRange['start_date'],
     $dateRange['end_date']
 );
+$format = strtolower(trim((string) ($_GET['format'] ?? 'txt')));
+if ($format !== 'csv') {
+    $format = 'txt';
+}
+
 $fileBase = preg_replace('/[^A-Za-z0-9_-]+/', '_', $type);
+
+if ($format === 'csv') {
+    $fileName = $fileBase . '_' . $dateRange['start_date'] . '_to_' .
+        $dateRange['end_date'] . '.csv';
+
+    header('Content-Type: text/csv; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="' . $fileName . '"');
+    header('X-Content-Type-Options: nosniff');
+
+    echo buildHistoricalReportCsv(
+        $type,
+        $reportPeriod,
+        $dateRange,
+        $history,
+        $signatories
+    );
+    exit;
+}
+
 $fileName = $fileBase . '_' . $dateRange['start_date'] . '_to_' .
     $dateRange['end_date'] . '.txt';
 

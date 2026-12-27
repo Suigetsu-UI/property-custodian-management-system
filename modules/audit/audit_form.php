@@ -260,7 +260,7 @@ $selectedCustodianVerified = $audit['custodian_verified'] ?? 'Custodian Confirme
 <input
     type="date"
     name="audit_date"
-    value="<?= htmlspecialchars($audit['audit_date'] ?? date('Y-m-d')) ?>"
+    value="<?= htmlspecialchars($audit['audit_date'] ?? pcmsToday(), ENT_QUOTES, 'UTF-8') ?>"
     required
 >
 </div>

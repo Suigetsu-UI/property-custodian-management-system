@@ -5925,7 +5925,7 @@ html[data-theme="dark"] .pcms-signatory-date {
 
 /* Per-Table Exact Vertical Action Column Tracks */
 #assetTable .pcms-action-bar {
-    grid-template-columns: 62px 30px 92px 30px 30px;
+    grid-template-columns: 62px 30px 92px 30px 30px 30px;
 }
 
 #inventoryTable .pcms-action-bar {
@@ -5949,7 +5949,7 @@ html[data-theme="dark"] .pcms-signatory-date {
 }
 
 #reportTable .pcms-action-bar {
-    grid-template-columns: 62px 30px;
+    grid-template-columns: 62px 30px 30px;
 }
 
 #dispositionTable .pcms-action-bar {
@@ -6484,6 +6484,18 @@ html[data-theme="dark"] .pcms-action-lock {
     color: #16a34a !important;
     border-color: #86efac !important;
     background: rgba(22, 163, 74, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--transfer:hover {
+    color: #0f766e !important;
+    border-color: #99f6e4 !important;
+    background: rgba(15, 118, 110, 0.08) !important;
+}
+
+.pcms-action-bar .pcms-icon-btn--csv:hover {
+    color: #166534 !important;
+    border-color: #86efac !important;
+    background: rgba(22, 163, 74, 0.1) !important;
 }
 
 .pcms-action-bar .pcms-icon-btn--disposition:hover {

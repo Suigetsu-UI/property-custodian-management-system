@@ -19,7 +19,7 @@ if (!in_array($currentUnit, $unitOptions, true)) {
     $unitOptions[] = $currentUnit;
 }
 $defaultRequester = $_SESSION['user']['name'] ?? 'Property Custodian';
-$defaultToday = date('Y-m-d');
+$defaultToday = pcmsToday();
 ?>
 <form class="asset-form" method="POST" action="save_procurement.php" data-default-requester="<?= htmlspecialchars($defaultRequester, ENT_QUOTES, 'UTF-8') ?>" data-today="<?= htmlspecialchars($defaultToday, ENT_QUOTES, 'UTF-8') ?>">
 

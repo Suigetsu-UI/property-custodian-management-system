@@ -64,6 +64,8 @@ $downloadQuery = http_build_query([
     'approved_by_name' => $signatories['approved_by_name'],
     'approved_by_title' => $signatories['approved_by_title'],
 ]);
+$txtDownloadQuery = $downloadQuery . '&format=txt';
+$csvDownloadQuery = $downloadQuery . '&format=csv';
 
 include "../../includes/header.php";
 
@@ -95,10 +97,14 @@ include "../../includes/header.php";
         <i class="fas fa-arrow-left" aria-hidden="true"></i>
         <span>Back to Reports</span>
     </a>
-    <div style="display:inline-flex;gap:8px;">
-        <a href="download_report.php?<?= htmlspecialchars($downloadQuery) ?>" class="btn btn-warning">
+    <div style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+        <a href="download_report.php?<?= htmlspecialchars($txtDownloadQuery) ?>" class="btn btn-warning">
             <i class="fas fa-download" aria-hidden="true"></i>
-            <span>Download</span>
+            <span>Download TXT</span>
+        </a>
+        <a href="download_report.php?<?= htmlspecialchars($csvDownloadQuery) ?>" class="btn btn-success">
+            <i class="fas fa-file-csv" aria-hidden="true"></i>
+            <span>Export CSV (Excel)</span>
         </a>
         <button type="button" class="btn btn-primary pcms-print-trigger" onclick="window.print()">
             <i class="fas fa-print" aria-hidden="true"></i>
@@ -296,9 +302,13 @@ include "../../includes/header.php";
         <i class="fas fa-arrow-left" aria-hidden="true"></i>
         <span>Back to Reports</span>
     </a>
-    <a href="download_report.php?<?= htmlspecialchars($downloadQuery) ?>" class="btn btn-warning">
+    <a href="download_report.php?<?= htmlspecialchars($txtDownloadQuery) ?>" class="btn btn-warning">
         <i class="fas fa-download" aria-hidden="true"></i>
-        <span>Download</span>
+        <span>Download TXT</span>
+    </a>
+    <a href="download_report.php?<?= htmlspecialchars($csvDownloadQuery) ?>" class="btn btn-success">
+        <i class="fas fa-file-csv" aria-hidden="true"></i>
+        <span>Export CSV (Excel)</span>
     </a>
     <button type="button" class="btn btn-primary pcms-print-trigger" onclick="window.print()">
         <i class="fas fa-print" aria-hidden="true"></i>

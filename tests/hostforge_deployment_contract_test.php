@@ -52,5 +52,16 @@ assertHostForgeDeployment(
     str_contains($dockerignore, 'services/property_core/.env'),
     'Secret environment files must be excluded from the Docker context.'
 );
+assertHostForgeDeployment(
+    str_contains($dockerfile, 'tzdata') &&
+    str_contains($dockerfile, 'date.timezone = Asia/Manila') &&
+    str_contains($dockerfile, 'ENV TZ=Asia/Manila'),
+    'The deployment image must install tzdata and configure Asia/Manila timezone.'
+);
+assertHostForgeDeployment(
+    str_contains($entrypoint, 'TZ="${TZ:-Asia/Manila}"') &&
+    substr_count($entrypoint, '-d date.timezone=Asia/Manila') === 3,
+    'The entrypoint must export TZ=Asia/Manila and pass date.timezone=Asia/Manila to all PHP runtimes.'
+);
 
 echo "HostForge deployment contract tests passed: {$assertions}\n";

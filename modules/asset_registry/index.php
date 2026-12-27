@@ -79,6 +79,7 @@ $errorMessages = [
     'service_unavailable' => 'Property Core service is temporarily unavailable. Other PCMS modules remain available.',
 ];
 $statusMessages = [
+    'transferred' => 'Asset custody and location transferred in one atomic step.',
     'archived' => 'Asset moved to the Archive and 1 unit was restored to Inventory stock.',
     'restored' => 'Asset restored to active registry and 1 unit was deducted from Inventory stock.',
     'deleted' => 'Archived Asset permanently deleted.',

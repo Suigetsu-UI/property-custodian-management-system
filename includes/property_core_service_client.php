@@ -219,6 +219,15 @@ final class PropertyCoreServiceClient
         );
     }
 
+    public function employeeOptions(array $filters = []): array
+    {
+        return $this->request(
+            'GET',
+            '/api/v1/employees/options',
+            $filters
+        );
+    }
+
     public function lifecycleConfiguration(): array
     {
         return $this->request('GET', '/api/v1/lifecycle/configuration');
@@ -365,6 +374,20 @@ final class PropertyCoreServiceClient
             '/api/v1/assets/' . rawurlencode($businessId) . '/return',
             [],
             [],
+            $actor
+        );
+    }
+
+    public function transferAsset(
+        string $businessId,
+        array $transfer,
+        string $actor
+    ): array {
+        return $this->request(
+            'POST',
+            '/api/v1/assets/' . rawurlencode($businessId) . '/transfer',
+            [],
+            $transfer,
             $actor
         );
     }

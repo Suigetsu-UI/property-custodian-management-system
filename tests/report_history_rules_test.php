@@ -117,6 +117,64 @@ assertReportHistory(
     'buildReportSignatories must return deterministic institutional signatory metadata.'
 );
 
+// CSV formula-injection neutralization & UTF-8 BOM checks
+foreach (['=SUM(A1:A2)', '+1+1', '-2+3', '@cmd|calc', "\tlead", "\rlead"] as $dangerous) {
+    $sanitized = sanitizeReportCsvCell($dangerous);
+    assertReportHistory(
+        str_starts_with($sanitized, "'"),
+        'sanitizeReportCsvCell must prefix dangerous formula/control starters with a single quote.'
+    );
+    $row = formatReportCsvRow([$dangerous]);
+    assertReportHistory(
+        str_starts_with($row, '"\'') && str_ends_with($row, "\"\r\n"),
+        'formatReportCsvRow must quote formula-escaped CSV cells.'
+    );
+}
+assertReportHistory(
+    sanitizeReportCsvCell('₱52,000.00 — Señorita Niño') === '₱52,000.00 — Señorita Niño' &&
+    formatReportCsvRow(['₱52,000.00', 'Quoted "Item"']) === "\"₱52,000.00\",\"Quoted \"\"Item\"\"\"\r\n",
+    'CSV formatting must preserve peso signs and Filipino characters while RFC-4180 quoting commas and quotes.'
+);
+$sampleCsv = buildHistoricalReportCsv(
+    'Asset Report',
+    'Monthly',
+    ['start_date' => '2026-12-01', 'end_date' => '2026-12-31'],
+    [
+        'total_events' => 1,
+        'period_metrics' => ['Assets transferred' => 1],
+        'events' => [[
+            'event_date' => '2026-12-15',
+            'module' => 'Asset Registry',
+            'event_type' => 'Transferred',
+            'business_id' => 'AST-000001',
+            'record_name_snap' => '=HYPERLINK("http://evil")',
+            'category_snap' => 'Computer',
+            'related_business_id' => 'EMP-1002',
+            'quantity_delta' => null,
+            'from_status' => 'Assigned',
+            'to_status' => 'Assigned',
+            'outcome' => '',
+            'performed_by' => 'custodian',
+            'description' => 'Dell OptiPlex — ₱52,000.00',
+        ]],
+    ],
+    $signatories
+);
+assertReportHistory(
+    str_starts_with($sampleCsv, "\xEF\xBB\xBF") &&
+    str_contains($sampleCsv, '₱52,000.00') &&
+    str_contains($sampleCsv, 'Assets transferred,1') &&
+    str_contains($sampleCsv, 'REPORT VALIDITY & OFFICIAL SIGNATORIES') &&
+    str_contains($sampleCsv, '"\'=HYPERLINK(""http://evil"")"'),
+    'buildHistoricalReportCsv must emit UTF-8 BOM, preserve peso symbols, escape formula cells, and include signatories.'
+);
+assertReportHistory(
+    str_contains($downloadSource, "format'] ?? 'txt'") &&
+    str_contains($downloadSource, "text/csv; charset=UTF-8") &&
+    str_contains($downloadSource, 'buildHistoricalReportCsv('),
+    'download_report.php must default to txt and support csv export with text/csv UTF-8 headers.'
+);
+
 $propertyCoreSource = file_get_contents(
     __DIR__ . '/../services/property_core/src/PropertyCoreRepository.php'
 );

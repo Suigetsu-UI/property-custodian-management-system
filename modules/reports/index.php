@@ -10,6 +10,19 @@ $defaultHistory = generateHistoricalActivityReport(
     $defaultRange['start_date'],
     $defaultRange['end_date']
 );
+$monthCsvQuery = http_build_query([
+    'report_type' => 'Full System Report',
+    'report_period' => $defaultRange['report_period'],
+    'start_date' => $defaultRange['start_date'],
+    'end_date' => $defaultRange['end_date'],
+    'prepared_by_name' => $signatories['prepared_by_name'],
+    'prepared_by_title' => $signatories['prepared_by_title'],
+    'verified_by_name' => $signatories['verified_by_name'],
+    'verified_by_title' => $signatories['verified_by_title'],
+    'approved_by_name' => $signatories['approved_by_name'],
+    'approved_by_title' => $signatories['approved_by_title'],
+    'format' => 'csv',
+]);
 
 include "../../includes/header.php";
 
@@ -34,7 +47,15 @@ include "../../includes/header.php";
             <p>Generate and print signed period activity reports.</p>
         </div>
     </div>
-    <div class="pcms-module-hero-actions">
+    <div class="pcms-module-hero-actions" style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+        <a
+            href="download_report.php?<?= htmlspecialchars($monthCsvQuery) ?>"
+            class="btn btn-outline"
+            title="Export Full System Report for current month as Excel-friendly CSV"
+        >
+            <i class="fas fa-file-csv" aria-hidden="true"></i>
+            <span>Export Month CSV</span>
+        </a>
         <button
             type="button"
             id="openReportModal"

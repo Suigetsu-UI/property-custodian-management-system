@@ -171,6 +171,42 @@ final class PropertyCoreLifecycleRules
         ];
     }
 
+    public static function transferInput(array $input): array
+    {
+        return [
+            'employee_id' => self::requiredString(
+                $input,
+                'employee_id',
+                50
+            ),
+            'custodian' => self::requiredString(
+                $input,
+                'custodian',
+                150
+            ),
+            'department' => self::requiredString(
+                $input,
+                'department',
+                150
+            ),
+            'location' => self::requiredString(
+                $input,
+                'location',
+                150
+            ),
+            'date_assigned' => self::date(
+                $input['date_assigned'] ?? null,
+                'TRANSFER_DATE_REQUIRED',
+                'A valid Transfer Date is required.'
+            ),
+            'transfer_reason' => self::optionalString(
+                $input,
+                'transfer_reason',
+                500
+            ),
+        ];
+    }
+
     public static function assertAssignable(
         array $asset,
         bool $activeMaintenance
@@ -196,6 +232,22 @@ final class PropertyCoreLifecycleRules
             throw new PropertyCoreDomainException(
                 'ASSET_NOT_RETURNABLE',
                 'Only an Assigned Asset can be returned.',
+                409
+            );
+        }
+    }
+
+    public static function assertTransferable(
+        array $asset,
+        bool $activeMaintenance
+    ): void {
+        self::assertNotArchived($asset, 'Asset');
+        self::assertNotMaintenanceOrLost($asset, $activeMaintenance);
+
+        if (($asset['status'] ?? '') !== 'Assigned') {
+            throw new PropertyCoreDomainException(
+                'ASSET_NOT_TRANSFERABLE',
+                'Only an Assigned Asset can be transferred directly.',
                 409
             );
         }

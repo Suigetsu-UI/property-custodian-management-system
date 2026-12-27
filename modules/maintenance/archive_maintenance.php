@@ -122,9 +122,30 @@ try {
         $activeStmt->execute(['asset_id' => $maintenance['asset_id']]);
         $hasActiveMaintenance = (bool) $activeStmt->fetch();
 
-        $newAssetStatus = $hasActiveMaintenance
-            ? 'Under Maintenance'
-            : (!empty($asset['custodian']) ? 'Assigned' : 'Available');
+        if ($hasActiveMaintenance) {
+            $newAssetStatus = 'Under Maintenance';
+        } else {
+            $latestAuditStmt = $pdo->prepare(
+                "SELECT result
+                 FROM audits
+                 WHERE asset_id = :asset_id
+                   AND archived_at IS NULL
+                   AND status = 'Completed'
+                 ORDER BY audit_date DESC NULLS LAST, id DESC
+                 LIMIT 1"
+            );
+            $latestAuditStmt->execute(['asset_id' => $maintenance['asset_id']]);
+            $latestAudit = $latestAuditStmt->fetch();
+            $latestAuditResult = $latestAudit['result'] ?? null;
+
+            if ($latestAuditResult === 'Missing') {
+                $newAssetStatus = 'Lost';
+            } elseif ($latestAuditResult === 'Damaged') {
+                $newAssetStatus = 'Under Maintenance';
+            } else {
+                $newAssetStatus = !empty($asset['custodian']) ? 'Assigned' : 'Available';
+            }
+        }
 
         $updateAsset = $pdo->prepare(
             "UPDATE assets

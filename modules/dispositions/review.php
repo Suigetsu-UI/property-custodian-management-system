@@ -17,6 +17,10 @@ try {
 }
 
 $asset = is_array($review['asset'] ?? null) ? $review['asset'] : [];
+if (($asset['archived_at'] ?? null) !== null) {
+    header('Location: index.php?error=archived');
+    exit;
+}
 $audit = is_array($review['latest_completed_audit'] ?? null)
     ? $review['latest_completed_audit']
     : null;
@@ -40,7 +44,9 @@ $messageMap = [
     'not_eligible' => ['error-message', 'The Asset is not currently eligible for that disposition step. Review the readiness checks below.'],
     'state_changed' => ['error-message', 'The Asset or disposition state changed. Review the latest information and try again.'],
     'save_failed' => ['error-message', 'The disposition action could not be saved. Please try again.'],
+    'archived' => ['error-message', 'Action Blocked: Archived Assets cannot enter or continue Disposition Reviews until restored.'],
 ];
+$manilaToday = pcmsToday();
 $message = $messageMap[(string) ($_GET['message'] ?? '')] ?? null;
 $status = (string) ($disposition['status'] ?? '');
 $statusStyleMap = [
@@ -160,14 +166,14 @@ include __DIR__ . '/../../includes/header.php';
     <section class="lifecycle-settings-card">
         <div class="lifecycle-settings-card-header"><div><p class="section-heading">Step 2</p><h2>Record External Institutional Approval</h2></div></div>
         <div class="pcms-preset-bar" style="margin-bottom:12px;">
-            <button type="button" class="pcms-preset-chip" id="autoFillApprovalBtn">⚡ Auto-Fill Board Approval Details</button>
+            <button type="button" class="pcms-preset-chip" id="autoFillApprovalBtn" data-today="<?= htmlspecialchars($manilaToday, ENT_QUOTES, 'UTF-8') ?>">⚡ Auto-Fill Board Approval Details</button>
         </div>
         <form method="POST" action="approve.php" class="pcms-form-grid">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(getAccessCsrfToken(), ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="asset_id" value="<?= htmlspecialchars($assetId) ?>">
             <input type="hidden" name="disposition_id" value="<?= htmlspecialchars((string) ($disposition['disposition_id'] ?? '')) ?>">
             <div class="form-row"><label>Approval reference</label><input name="institutional_approval_reference" maxlength="150" required></div>
-            <div class="form-row"><label>Approval date</label><input type="date" name="institutional_approval_date" max="<?= date('Y-m-d') ?>" required></div>
+            <div class="form-row"><label>Approval date</label><input type="date" name="institutional_approval_date" max="<?= htmlspecialchars($manilaToday, ENT_QUOTES, 'UTF-8') ?>" required></div>
             <div class="form-row"><label>External approver name</label><input name="institutional_approver_name" maxlength="150" required></div>
             <div class="form-row"><label>External approver position</label><input name="institutional_approver_position" maxlength="150" required></div>
             <div class="form-row pcms-form-span-2"><label>Approval remarks (optional)</label><textarea name="approval_remarks" maxlength="2000"></textarea></div>
@@ -239,7 +245,7 @@ if (autoApprovalBtn) {
         var rem = document.querySelector('[name="approval_remarks"]');
         var randNum = Math.floor(100 + Math.random() * 900);
         if (ref) ref.value = 'BOT-RES-2026-' + randNum + ' (Board of Trustees Resolution)';
-        if (dt) dt.value = new Date().toISOString().split('T')[0];
+        if (dt) dt.value = autoApprovalBtn.getAttribute('data-today') || dt.getAttribute('max') || '';
         if (name) name.value = 'Sr. Maria Teresa Gomez, OP';
         if (pos) pos.value = 'Chairperson, St. Agnes Academy Board of Trustees';
         if (rem) rem.value = 'Approved for public auction / bidding in compliance with institutional property disposition guidelines.';
