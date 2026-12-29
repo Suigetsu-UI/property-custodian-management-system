@@ -78,7 +78,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 require_once __DIR__ . '/../config/config.php';
 
-$loginCss = BASE_URL . 'auth/login.css?v=20260729';
+$loginCss = BASE_URL . 'auth/login.css?v=20261229';
 $mfaCss = BASE_URL . 'auth/mfa_enroll.css?v=20260827';
 
 ?>
@@ -86,7 +86,8 @@ $mfaCss = BASE_URL . 'auth/mfa_enroll.css?v=20260827';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#2b1222">
     <title>Verify MFA | Property Custodian Management System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

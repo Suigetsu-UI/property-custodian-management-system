@@ -4,6 +4,7 @@
     var sidebar = document.getElementById('sidebar');
     var overlay = document.getElementById('sidebarOverlay');
     var toggle = document.getElementById('menuToggle');
+    var mobileMenuTrigger = document.getElementById('pcmsMobileMenuTrigger');
     var closeButton = document.getElementById('sidebarClose');
     var dateEl = document.getElementById('headerDate');
     var storageKey = 'pcmsSidebarOpenV4';
@@ -42,6 +43,11 @@
             if (toggleIcon) {
                 toggleIcon.className = isOpen ? 'fas fa-xmark' : 'fas fa-bars';
             }
+        }
+
+        if (mobileMenuTrigger) {
+            mobileMenuTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            mobileMenuTrigger.classList.toggle('is-open', isOpen);
         }
 
         if (sidebar) {
@@ -106,6 +112,10 @@
         toggle.addEventListener('click', toggleSidebar);
     }
 
+    if (mobileMenuTrigger) {
+        mobileMenuTrigger.addEventListener('click', toggleSidebar);
+    }
+
     if (overlay) {
         overlay.addEventListener('click', function () {
             closeSidebar(true);
@@ -164,6 +174,10 @@
         }
         if (themeIcon) {
             themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        var themeMeta = document.getElementById('pcmsThemeColorMeta');
+        if (themeMeta) {
+            themeMeta.setAttribute('content', isDark ? '#0f1520' : '#3a0a2e');
         }
         if (themeLabel) {
             themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
@@ -760,4 +774,144 @@
     }
 
     initFilterChips();
+
+    /* ======================================================================
+       Mobile Card Table Column Labels (attr(data-col-label))
+       ====================================================================== */
+    function initMobileTableLabels() {
+        document.querySelectorAll('.pcms-mobile-card-table').forEach(function (table) {
+            var headers = Array.prototype.map.call(
+                table.querySelectorAll('thead th'),
+                function (th) {
+                    return (th.textContent || '').replace(/\s+/g, ' ').trim();
+                }
+            );
+            if (!headers.length) return;
+
+            table.querySelectorAll('tbody > tr').forEach(function (row) {
+                var cells = row.children;
+                for (var i = 0; i < cells.length; i++) {
+                    var cell = cells[i];
+                    if (cell.tagName !== 'TD' || cell.hasAttribute('colspan')) continue;
+                    if (!cell.getAttribute('data-col-label') && headers[i]) {
+                        cell.setAttribute('data-col-label', headers[i]);
+                    }
+                }
+            });
+        });
+    }
+
+    /* ======================================================================
+       Horizontal Scroll Cue for Touch Table Containers
+       ====================================================================== */
+    function initTableScrollHints() {
+        var containers = document.querySelectorAll('.pcms-table-scroll');
+        if (!containers.length) return;
+
+        function updateContainer(el) {
+            var scrollable = el.scrollWidth > el.clientWidth + 4;
+            var atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+            el.classList.toggle('is-scrollable-x', scrollable);
+            el.classList.toggle('is-scrolled-end', !scrollable || atEnd);
+        }
+
+        function updateAll() {
+            containers.forEach(updateContainer);
+        }
+
+        containers.forEach(function (el) {
+            el.addEventListener('scroll', function () {
+                updateContainer(el);
+            }, { passive: true });
+        });
+
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            if (resizeTimer) window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(updateAll, 120);
+        });
+
+        updateAll();
+    }
+
+    /* ======================================================================
+       Collapsible Mobile Filter Bar (<= 768px; Always Expanded on Desktop)
+       ====================================================================== */
+    function initMobileCollapsibleFilters() {
+        document.querySelectorAll('.pcms-filter-card').forEach(function (card, index) {
+            var allFields = Array.prototype.slice.call(card.querySelectorAll('.pcms-filter-field'));
+            if (allFields.length < 2) return;
+
+            var primaryField = card.querySelector('.pcms-filter-field--search') || allFields[0];
+            var secondaryFields = allFields.filter(function (field) {
+                return field !== primaryField;
+            });
+            if (!secondaryFields.length) return;
+
+            card.classList.add('pcms-filter-card--collapsible');
+            secondaryFields.forEach(function (field) {
+                field.classList.add('pcms-filter-secondary');
+            });
+
+            var toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'pcms-mobile-filter-toggle';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.setAttribute('aria-label', 'Toggle additional filters');
+            toggleBtn.innerHTML =
+                '<i class="fas fa-sliders" aria-hidden="true"></i>' +
+                '<span>Filters</span>' +
+                '<span class="pcms-mobile-filter-badge" hidden>0</span>' +
+                '<i class="fas fa-chevron-down pcms-mobile-filter-chevron" aria-hidden="true"></i>';
+
+            var badge = toggleBtn.querySelector('.pcms-mobile-filter-badge');
+            primaryField.insertAdjacentElement('afterend', toggleBtn);
+
+            function countActiveSecondary() {
+                var count = 0;
+                secondaryFields.forEach(function (wrapper) {
+                    var controls = wrapper.querySelectorAll('input[type="text"], input[type="search"], input[type="date"], select');
+                    controls.forEach(function (ctrl) {
+                        var val = (ctrl.value || '').trim();
+                        if (!val) return;
+                        if (ctrl.tagName === 'SELECT' && ctrl.id === 'aiInsightSort' && val === 'score') {
+                            return;
+                        }
+                        count++;
+                    });
+                });
+                return count;
+            }
+
+            function updateBadge() {
+                var count = countActiveSecondary();
+                if (badge) {
+                    badge.textContent = String(count);
+                    badge.hidden = count === 0;
+                }
+                toggleBtn.classList.toggle('has-active-filters', count > 0);
+            }
+
+            toggleBtn.addEventListener('click', function () {
+                var expanded = card.classList.toggle('is-filters-expanded');
+                toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            });
+
+            card.addEventListener('input', updateBadge);
+            card.addEventListener('change', updateBadge);
+
+            var resetEl = card.querySelector('.pcms-filter-reset');
+            if (resetEl && resetEl.tagName === 'BUTTON') {
+                resetEl.addEventListener('click', function () {
+                    window.setTimeout(updateBadge, 0);
+                });
+            }
+
+            updateBadge();
+        });
+    }
+
+    initMobileTableLabels();
+    initTableScrollHints();
+    initMobileCollapsibleFilters();
 })();

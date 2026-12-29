@@ -3,6 +3,7 @@
 body.pcms-login {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
     color: #111;
     background: #1a0a18;
@@ -63,6 +64,7 @@ body.pcms-login .login-shell {
     position: relative;
     z-index: 1;
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -294,6 +296,26 @@ body.pcms-login .login-footnote {
 body.pcms-login .login-footnote i {
     margin-right: 6px;
     color: #c084fc;
+}
+
+@media (max-width: 768px) {
+    body.pcms-login .login-shell {
+        padding: max(20px, env(safe-area-inset-top, 0px)) 16px max(20px, env(safe-area-inset-bottom, 0px));
+    }
+
+    body.pcms-login .login-input input {
+        font-size: 16px;
+        min-height: 46px;
+    }
+
+    body.pcms-login .login-submit {
+        min-height: 48px;
+    }
+
+    body.pcms-login .mfa-cancel-button {
+        min-height: 44px;
+        padding: 10px 14px;
+    }
 }
 
 @media (max-width: 480px) {

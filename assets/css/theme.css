@@ -5600,6 +5600,7 @@ html[data-theme="dark"] .pcms-filter-actions .btn-outline:hover {
 }
 
 /* All Status Badges in Dark Mode (no more pastel/white clashes) */
+html[data-theme="dark"] .pcms-status-badge[data-status="available"],
 html[data-theme="dark"] .pcms-status-badge[data-status="delivered"],
 html[data-theme="dark"] .pcms-status-badge[data-status="completed"],
 html[data-theme="dark"] .pcms-status-badge[data-status="verified"],
@@ -6607,9 +6608,17 @@ html[data-theme="dark"] .pcms-action-bar .pcms-btn-view:hover {
     color: #f8fafc !important;
 }
 
+html[data-theme="dark"] .asset-table td:last-child .btn-outline,
+html[data-theme="dark"] .action-buttons .btn-outline,
+html[data-theme="dark"] .pcms-action-bar .btn-outline,
 html[data-theme="dark"] .pcms-action-bar .pcms-icon-btn {
+    background: #1c2637 !important;
     border-color: #334155 !important;
-    color: #94a3b8 !important;
+    color: #e2e8f0 !important;
+}
+
+html[data-theme="dark"] .pcms-action-bar .pcms-icon-btn:hover {
+    color: #f8fafc !important;
 }
 
 /* ==========================================================================
@@ -7580,4 +7589,801 @@ html[data-theme="dark"] .pcms-delete-policy-box.is-danger {
     border-left-color: #f87171 !important;
     background: rgba(220, 38, 38, 0.16) !important;
     color: #fecaca !important;
+}
+
+/* ==========================================================================
+   MOBILE BOTTOM NAVIGATION BAR & COMPACT MOBILE HEADER
+   ========================================================================== */
+.pcms-mobile-bottom-nav,
+.pcms-mobile-header-title {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .pcms-mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 2px;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1200;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--borders);
+        box-shadow: 0 -4px 20px rgba(43, 18, 34, 0.08);
+    }
+
+    .pcms-mobile-nav-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        min-width: 0;
+        padding: 4px 2px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--muted);
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 1.1;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pcms-mobile-nav-item i {
+        font-size: 17px;
+        line-height: 1;
+    }
+
+    .pcms-mobile-nav-item span {
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pcms-mobile-nav-item:hover,
+    .pcms-mobile-nav-item:focus-visible {
+        color: #3a0a2e;
+        background: rgba(58, 10, 46, 0.06);
+        outline: none;
+    }
+
+    .pcms-mobile-nav-item.is-active,
+    .pcms-mobile-nav-item.is-open {
+        color: #3a0a2e;
+        background: rgba(58, 10, 46, 0.08);
+        font-weight: 700;
+    }
+
+    .pcms-mobile-nav-item.is-active::before,
+    .pcms-mobile-nav-item.is-open::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24%;
+        right: 24%;
+        height: 2.5px;
+        border-radius: 0 0 999px 999px;
+        background: #3a0a2e;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-bottom-nav {
+        background: rgba(15, 21, 32, 0.96) !important;
+        border-top-color: #263349 !important;
+        box-shadow: 0 -4px 22px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-nav-item {
+        color: #94a3b8;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-nav-item:hover,
+    html[data-theme="dark"] .pcms-mobile-nav-item:focus-visible {
+        color: #f8fafc;
+        background: rgba(148, 163, 184, 0.14);
+    }
+
+    html[data-theme="dark"] .pcms-mobile-nav-item.is-active,
+    html[data-theme="dark"] .pcms-mobile-nav-item.is-open {
+        color: #f472b6 !important;
+        background: rgba(244, 114, 182, 0.14) !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-nav-item.is-active::before,
+    html[data-theme="dark"] .pcms-mobile-nav-item.is-open::before {
+        background: #f472b6 !important;
+    }
+
+    .main-content {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #pcmsToastContainer {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+@media (max-width: 600px) {
+    .top-header {
+        padding: 0 12px !important;
+        gap: 8px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .top-header-left {
+        gap: 8px !important;
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+    }
+
+    .top-header-right {
+        gap: 6px !important;
+        flex: 0 0 auto;
+    }
+
+    .pcms-service-pill-label,
+    .top-header .header-date,
+    .header-profile-pill .user-info,
+    .pcms-cmd-trigger span,
+    .pcms-cmd-trigger kbd {
+        display: none !important;
+    }
+
+    .pcms-service-pill {
+        padding: 0 !important;
+        gap: 0 !important;
+        flex: 0 0 auto;
+    }
+
+    .pcms-mobile-header-title {
+        display: inline-block;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-header-title {
+        color: #f8fafc !important;
+    }
+
+    .pcms-cmd-trigger {
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        justify-content: center;
+    }
+
+    #pcmsThemeToggle.pcms-theme-toggle {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .header-profile-pill {
+        padding: 2px !important;
+        gap: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+@media print {
+    .pcms-mobile-bottom-nav {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   MOBILE TABLES (360px-640px), TOUCH TAP TARGETS & COLLAPSIBLE FILTER BAR
+   ========================================================================== */
+
+/* 1. Page-level overflow clipping (preserves position: sticky) & smooth touch scrolling */
+html,
+body,
+.layout {
+    overflow-x: clip;
+}
+
+.pcms-table-scroll {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+}
+
+.pcms-table-scroll::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+.pcms-table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.pcms-table-scroll::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.32);
+    border-radius: 999px;
+}
+
+.pcms-table-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.52);
+}
+
+html[data-theme="dark"] .pcms-table-scroll {
+    scrollbar-color: rgba(148, 163, 184, 0.32) transparent;
+}
+
+html[data-theme="dark"] .pcms-table-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+}
+
+.pcms-table-scroll.is-scrollable-x:not(.is-scrolled-end):not(.pcms-card-table-shell) {
+    box-shadow: inset -14px 0 12px -12px rgba(43, 18, 34, 0.16);
+}
+
+html[data-theme="dark"] .pcms-table-scroll.is-scrollable-x:not(.is-scrolled-end):not(.pcms-card-table-shell) {
+    box-shadow: inset -14px 0 12px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Desktop default: hide mobile filter toggle button */
+.pcms-mobile-filter-toggle {
+    display: none;
+}
+
+/* 2. Touch-friendly tap targets & collapsible mobile filter bar (<= 768px) */
+@media (max-width: 768px) {
+    .asset-table td:last-child .btn,
+    .asset-table td:last-child button,
+    .action-buttons .btn,
+    .action-buttons button,
+    .pcms-action-bar .btn,
+    .pcms-action-bar button,
+    .pcms-action-bar .pcms-icon-btn,
+    .pcms-action-bar .pcms-action-lock,
+    .pcms-action-bar .pcms-btn-perm-delete {
+        min-height: 40px !important;
+        height: auto !important;
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+    }
+
+    .pcms-pagination a,
+    .pcms-pagination button,
+    .pcms-pagination span {
+        min-height: 42px;
+        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pcms-preset-chip {
+        min-height: 40px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+    }
+
+    .pcms-module-hero-actions .btn,
+    .pcms-filter-actions .btn,
+    .pcms-filter-reset,
+    .pcms-view-tab {
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pcms-filter-card.pcms-filter-card--collapsible {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: flex-end !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    .pcms-filter-card.pcms-filter-card--collapsible .pcms-filter-field--search {
+        flex: 1 1 calc(100% - 122px) !important;
+        min-width: 180px !important;
+    }
+
+    .pcms-mobile-filter-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex: 0 0 auto;
+        min-height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid var(--borders);
+        background: var(--bg-content);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pcms-mobile-filter-toggle.has-active-filters {
+        border-color: #3a0a2e;
+        background: rgba(58, 10, 46, 0.08);
+        color: #3a0a2e;
+    }
+
+    .pcms-mobile-filter-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #3a0a2e;
+        color: #ffffff;
+        font-size: 10.5px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .pcms-mobile-filter-badge[hidden] {
+        display: none !important;
+    }
+
+    .pcms-mobile-filter-chevron {
+        font-size: 11px;
+        transition: transform 0.18s ease;
+    }
+
+    .pcms-filter-card--collapsible.is-filters-expanded .pcms-mobile-filter-chevron {
+        transform: rotate(180deg);
+    }
+
+    .pcms-filter-card--collapsible:not(.is-filters-expanded) .pcms-filter-secondary {
+        display: none !important;
+    }
+
+    .pcms-filter-card--collapsible.is-filters-expanded .pcms-filter-secondary {
+        flex: 1 1 calc(50% - 6px) !important;
+        min-width: 140px !important;
+    }
+
+    .pcms-filter-card--collapsible .pcms-filter-field input,
+    .pcms-filter-card--collapsible .pcms-filter-field select {
+        min-height: 40px !important;
+        height: 40px !important;
+        max-height: 40px !important;
+    }
+
+    .pcms-filter-card--collapsible:not(.is-filters-expanded) .pcms-filter-actions {
+        flex: 1 1 100% !important;
+        display: flex !important;
+        gap: 8px !important;
+    }
+
+    .pcms-filter-card--collapsible.is-filters-expanded .pcms-filter-actions {
+        flex: 1 1 100% !important;
+        display: flex !important;
+        gap: 8px !important;
+        padding-top: 2px;
+    }
+
+    .pcms-filter-card--collapsible .pcms-filter-actions > * {
+        flex: 1 1 auto;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-filter-toggle {
+        background: #1c2433 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-filter-toggle.has-active-filters {
+        border-color: #f472b6 !important;
+        background: rgba(244, 114, 182, 0.16) !important;
+        color: #fbcfe8 !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-filter-badge {
+        background: #db2777 !important;
+        color: #ffffff !important;
+    }
+}
+
+/* 3. Responsive Card Layout & Wrapped Action Bars (<= 640px) */
+@media (max-width: 640px) {
+    .pcms-view-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .pcms-view-tab {
+        flex: 1 1 auto;
+    }
+
+    .pcms-table-scroll.pcms-card-table-shell {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+
+    .pcms-card-table-shell::before {
+        display: none !important;
+        content: none !important;
+    }
+
+    .pcms-mobile-card-table,
+    .pcms-table-scroll .pcms-mobile-card-table {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .pcms-mobile-card-table thead {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0 0 0 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    .pcms-mobile-card-table tbody {
+        display: grid !important;
+        gap: 12px !important;
+        width: 100% !important;
+    }
+
+    .pcms-mobile-card-table tbody > tr {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        overflow: hidden !important;
+        border: 1px solid var(--borders) !important;
+        border-radius: 14px !important;
+        background: var(--card-bg) !important;
+        box-shadow: 0 2px 10px rgba(43, 18, 34, 0.06) !important;
+    }
+
+    .pcms-mobile-card-table tbody > tr[hidden] {
+        display: none !important;
+    }
+
+    .pcms-mobile-card-table td {
+        display: block !important;
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 11px 12px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--borders-soft) !important;
+        overflow-wrap: anywhere;
+        text-align: left !important;
+    }
+
+    .pcms-mobile-card-table td::before {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .pcms-mobile-card-table td[data-col-label]::before {
+        content: attr(data-col-label) !important;
+    }
+
+    .pcms-mobile-card-table td[colspan] {
+        grid-column: 1 / -1 !important;
+        border-bottom: 0 !important;
+        text-align: center !important;
+    }
+
+    .pcms-mobile-card-table td[colspan]::before {
+        display: none !important;
+        content: none !important;
+    }
+
+    .pcms-mobile-card-table td:last-child,
+    .pcms-mobile-card-table .actions-cell {
+        grid-column: 1 / -1 !important;
+        width: auto !important;
+        border-bottom: 0 !important;
+        padding: 12px !important;
+        background: rgba(246, 241, 231, 0.45);
+    }
+
+    .pcms-action-bar,
+    #assetTable .pcms-action-bar,
+    #inventoryTable .pcms-action-bar,
+    #procurementTable .pcms-action-bar,
+    #maintenanceTable .pcms-action-bar,
+    #auditTable .pcms-action-bar,
+    #reportTable .pcms-action-bar,
+    #dispositionTable .pcms-action-bar,
+    #userTable .pcms-action-bar,
+    #assetTable .pcms-action-bar.pcms-action-bar--archived,
+    #inventoryTable .pcms-action-bar.pcms-action-bar--archived,
+    #procurementTable .pcms-action-bar.pcms-action-bar--archived,
+    #maintenanceTable .pcms-action-bar.pcms-action-bar--archived,
+    #auditTable .pcms-action-bar.pcms-action-bar--archived {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .pcms-action-bar > .pcms-inline-action {
+        display: inline-flex !important;
+        width: auto !important;
+        margin: 0 !important;
+    }
+
+    .pcms-action-bar > *,
+    .pcms-action-bar .btn,
+    .pcms-action-bar button,
+    .pcms-action-bar .pcms-icon-btn,
+    .pcms-action-bar .pcms-action-lock,
+    .pcms-action-bar .pcms-btn-perm-delete {
+        width: auto !important;
+        margin: 0 !important;
+        min-height: 40px !important;
+        padding: 8px 12px !important;
+    }
+
+    .pcms-action-bar .pcms-icon-btn span {
+        display: inline !important;
+    }
+
+    .pcms-action-bar .pcms-action-placeholder {
+        display: none !important;
+    }
+
+    .pcms-action-bar .pcms-admin-only-note {
+        width: 100% !important;
+        justify-content: flex-start !important;
+    }
+
+    .pcms-truncate {
+        max-width: 100%;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-card-table tbody > tr {
+        background: #151d2a !important;
+        border-color: #263349 !important;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-card-table td {
+        border-bottom-color: #1e293b !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-card-table td::before {
+        color: #94a3b8 !important;
+    }
+
+    html[data-theme="dark"] .pcms-mobile-card-table td:last-child,
+    html[data-theme="dark"] .pcms-mobile-card-table .actions-cell {
+        background: rgba(15, 21, 32, 0.65) !important;
+    }
+}
+
+@media print {
+    .pcms-mobile-bottom-nav,
+    .pcms-mobile-filter-toggle {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   MOBILE BOTTOM-SHEET MODALS, ANTI-ZOOM 16PX INPUTS & ONE-HANDED FORMS
+   ========================================================================== */
+
+/* 1. Prevent iOS Safari auto-zoom on form focus (<= 768px) */
+@media (max-width: 768px) {
+    .main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+    .main-content select,
+    .main-content textarea,
+    .pcms-modal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+    .pcms-modal select,
+    .pcms-modal textarea,
+    .pcms-filter-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    .pcms-filter-card select,
+    .asset-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+    .asset-form select,
+    .asset-form textarea {
+        font-size: 16px !important;
+    }
+
+    .pcms-modal input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+    .pcms-modal select,
+    .asset-form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]):not([type="range"]),
+    .asset-form select,
+    .pcms-filter-card--collapsible .pcms-filter-field input,
+    .pcms-filter-card--collapsible .pcms-filter-field select {
+        min-height: 42px !important;
+        height: auto !important;
+        max-height: none !important;
+        line-height: 1.35 !important;
+    }
+}
+
+/* 2. Near-full-width bottom-sheet modals & single-column stacked forms (<= 640px) */
+@media (max-width: 640px) {
+    body.pcms-modal-open {
+        overflow: hidden !important;
+    }
+
+    .modal.pcms-modal {
+        align-items: flex-end !important;
+        justify-content: center !important;
+        padding: 0 !important;
+    }
+
+    .pcms-modal .pcms-modal-dialog,
+    .pcms-modal--sm .pcms-modal-dialog,
+    .pcms-modal--md .pcms-modal-dialog,
+    .pcms-modal--xl .pcms-modal-dialog {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 90vh !important;
+        max-height: min(90dvh, calc(var(--pcms-modal-vh, 100dvh) - 12px)) !important;
+        margin: 0 !important;
+        border-radius: 16px 16px 0 0 !important;
+        box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.28) !important;
+        overflow: hidden !important;
+    }
+
+    .pcms-modal-form {
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: inherit !important;
+        min-height: 0 !important;
+        width: 100% !important;
+    }
+
+    .pcms-modal-header {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 4 !important;
+        flex: 0 0 auto !important;
+        padding: 20px 16px 14px !important;
+        gap: 12px !important;
+        border-radius: 16px 16px 0 0 !important;
+    }
+
+    .pcms-modal-header::before {
+        content: "";
+        position: absolute;
+        top: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.35);
+    }
+
+    .pcms-modal-header h2 {
+        font-size: 18px !important;
+        line-height: 1.25 !important;
+    }
+
+    .pcms-modal .close-modal {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        font-size: 24px !important;
+    }
+
+    .pcms-modal-body {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+        padding: 16px !important;
+    }
+
+    .pcms-modal-footer {
+        position: sticky !important;
+        bottom: 0 !important;
+        z-index: 4 !important;
+        flex: 0 0 auto !important;
+        display: flex !important;
+        flex-direction: column-reverse !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        border-top: 1px solid var(--borders-soft) !important;
+        background: var(--card-bg) !important;
+    }
+
+    .pcms-modal-footer .btn,
+    .pcms-modal-footer button {
+        width: 100% !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        white-space: normal !important;
+        justify-content: center !important;
+    }
+
+    .pcms-form-grid,
+    .pcms-detail-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .pcms-form-span-2,
+    .pcms-detail-span-2 {
+        grid-column: auto !important;
+    }
+
+    .pcms-fallback-actions {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+    }
+
+    .pcms-fallback-actions .btn,
+    .pcms-fallback-actions button,
+    .pcms-fallback-actions a.btn {
+        width: 100% !important;
+        min-height: 44px !important;
+        justify-content: center !important;
+    }
+
+    html[data-theme="dark"] .pcms-modal-header::before {
+        background: rgba(148, 163, 184, 0.45);
+    }
+
+    html[data-theme="dark"] .pcms-modal-header,
+    html[data-theme="dark"] .pcms-modal-footer {
+        background: #151d2a !important;
+        border-color: #263349 !important;
+    }
+
+    html[data-theme="dark"] .pcms-modal .close-modal {
+        background: #1c2637 !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+
+    html[data-theme="dark"] .pcms-modal .close-modal:hover,
+    html[data-theme="dark"] .pcms-modal .close-modal:focus-visible {
+        background: #27354f !important;
+        border-color: #f472b6 !important;
+        color: #fbcfe8 !important;
+    }
 }

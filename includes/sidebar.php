@@ -93,3 +93,59 @@ function pcmsNavIsActive(string $requestUri, string $match): bool
     </div>
 
 </aside>
+
+<?php
+$mobileNavDashboardActive = pcmsNavIsActive($requestUri, 'dashboard.php');
+$mobileNavAssetsActive = pcmsNavIsActive($requestUri, '/asset_registry/');
+$mobileNavInventoryActive = pcmsNavIsActive($requestUri, '/inventory/');
+$mobileNavAuditActive = pcmsNavIsActive($requestUri, '/audit/');
+$mobileNavMenuActive = !$mobileNavDashboardActive &&
+    !$mobileNavAssetsActive &&
+    !$mobileNavInventoryActive &&
+    !$mobileNavAuditActive;
+?>
+<nav class="pcms-mobile-bottom-nav" id="pcmsMobileBottomNav" aria-label="Mobile quick navigation">
+    <a
+        href="<?= htmlspecialchars(BASE_URL . 'dashboard.php', ENT_QUOTES, 'UTF-8') ?>"
+        class="pcms-mobile-nav-item <?= $mobileNavDashboardActive ? 'is-active' : '' ?>"
+        <?= $mobileNavDashboardActive ? 'aria-current="page"' : '' ?>
+    >
+        <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+        <span>Dashboard</span>
+    </a>
+    <a
+        href="<?= htmlspecialchars(BASE_URL . 'modules/asset_registry/index.php', ENT_QUOTES, 'UTF-8') ?>"
+        class="pcms-mobile-nav-item <?= $mobileNavAssetsActive ? 'is-active' : '' ?>"
+        <?= $mobileNavAssetsActive ? 'aria-current="page"' : '' ?>
+    >
+        <i class="fas fa-boxes-stacked" aria-hidden="true"></i>
+        <span>Assets</span>
+    </a>
+    <a
+        href="<?= htmlspecialchars(BASE_URL . 'modules/inventory/index.php', ENT_QUOTES, 'UTF-8') ?>"
+        class="pcms-mobile-nav-item <?= $mobileNavInventoryActive ? 'is-active' : '' ?>"
+        <?= $mobileNavInventoryActive ? 'aria-current="page"' : '' ?>
+    >
+        <i class="fas fa-warehouse" aria-hidden="true"></i>
+        <span>Inventory</span>
+    </a>
+    <a
+        href="<?= htmlspecialchars(BASE_URL . 'modules/audit/index.php', ENT_QUOTES, 'UTF-8') ?>"
+        class="pcms-mobile-nav-item <?= $mobileNavAuditActive ? 'is-active' : '' ?>"
+        <?= $mobileNavAuditActive ? 'aria-current="page"' : '' ?>
+    >
+        <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+        <span>Audit</span>
+    </a>
+    <button
+        type="button"
+        id="pcmsMobileMenuTrigger"
+        class="pcms-mobile-nav-item <?= $mobileNavMenuActive ? 'is-active' : '' ?>"
+        aria-controls="sidebar"
+        aria-expanded="false"
+        aria-label="Open full navigation menu"
+    >
+        <i class="fas fa-bars" aria-hidden="true"></i>
+        <span>Menu</span>
+    </button>
+</nav>

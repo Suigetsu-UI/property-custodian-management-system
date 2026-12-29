@@ -32,13 +32,25 @@ if ($headerInitials === '') {
 
     <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3a0a2e" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1520" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" id="pcmsThemeColorMeta" content="#3a0a2e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AssetTrack">
+    <link rel="manifest" href="<?= BASE_URL ?>assets/manifest.json">
+    <link rel="apple-touch-icon" href="<?= BASE_URL ?>assets/images/logo.png">
         <script>
         (function() {
             try {
                 var saved = localStorage.getItem('pcms_theme');
                 var theme = saved === 'dark' ? 'dark' : 'light';
                 document.documentElement.setAttribute('data-theme', theme);
+                var themeMeta = document.getElementById('pcmsThemeColorMeta');
+                if (themeMeta) {
+                    themeMeta.setAttribute('content', theme === 'dark' ? '#0f1520' : '#3a0a2e');
+                }
             } catch (e) {}
         })();
     </script>
@@ -88,8 +100,10 @@ if ($headerInitials === '') {
 
         <span class="pcms-service-pill" title="Web Core, Procurement, and Property Core services active">
             <span class="pcms-live-dot" aria-hidden="true"></span>
-            Online
+            <span class="pcms-service-pill-label">Online</span>
         </span>
+
+        <span class="pcms-mobile-header-title">AssetTrack</span>
     </div>
 
     <div class="top-header-right">

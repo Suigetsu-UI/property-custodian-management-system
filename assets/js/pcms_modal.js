@@ -22,6 +22,18 @@
         });
     }
 
+    function syncModalViewportHeight() {
+        if (!window.visualViewport) return;
+        document.documentElement.style.setProperty(
+            '--pcms-modal-vh',
+            Math.round(window.visualViewport.height) + 'px'
+        );
+    }
+
+    function clearModalViewportHeight() {
+        document.documentElement.style.removeProperty('--pcms-modal-vh');
+    }
+
     function close(modal, restoreFocus) {
         modal = modal || activeModal;
         if (!modal) return;
@@ -33,6 +45,7 @@
 
         if (!document.querySelector('.pcms-modal.is-open')) {
             document.body.classList.remove('pcms-modal-open');
+            clearModalViewportHeight();
         }
 
         if (
@@ -58,11 +71,29 @@
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('pcms-modal-open');
         activeModal = modal;
+        syncModalViewportHeight();
+
+        var body = modal.querySelector('.pcms-modal-body');
+        if (body) body.scrollTop = 0;
 
         window.requestAnimationFrame(function () {
             var preferred = modal.querySelector('[data-modal-autofocus]');
+            if (preferred) {
+                preferred.focus();
+                return;
+            }
+            if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+                var dialog = modal.querySelector('.pcms-modal-dialog');
+                if (dialog) {
+                    if (!dialog.hasAttribute('tabindex')) {
+                        dialog.setAttribute('tabindex', '-1');
+                    }
+                    dialog.focus({ preventScroll: true });
+                    return;
+                }
+            }
             var focusable = getFocusable(modal);
-            var target = preferred || focusable[0];
+            var target = focusable[0];
             if (target) target.focus();
         });
     }
@@ -174,6 +205,28 @@
         } else if (!event.shiftKey && document.activeElement === last) {
             event.preventDefault();
             first.focus();
+        }
+    });
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', function () {
+            if (activeModal) {
+                syncModalViewportHeight();
+            }
+        });
+    }
+
+    document.addEventListener('focusin', function (event) {
+        if (!activeModal) return;
+        if (!window.matchMedia || !window.matchMedia('(max-width: 640px)').matches) return;
+        var target = event.target;
+        if (!target || !activeModal.contains(target)) return;
+        var body = activeModal.querySelector('.pcms-modal-body');
+        if (!body || !body.contains(target)) return;
+        if (typeof target.scrollIntoView === 'function') {
+            window.setTimeout(function () {
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 180);
         }
     });
 
