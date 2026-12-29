@@ -59,7 +59,13 @@ include __DIR__ . '/../../includes/header.php';
                     <p>Tagged institutional asset details, custodian custody, and straight-line depreciation valuation.</p>
                 </div>
             </div>
-            <div class="pcms-module-hero-actions">
+            <div class="pcms-module-hero-actions" style="display:inline-flex;gap:8px;flex-wrap:wrap;">
+                <?php if (($asset['archived_at'] ?? null) === null): ?>
+                <a href="print_accountability.php?asset_id=<?= rawurlencode($assetId) ?>" class="btn btn-primary">
+                    <i class="fas fa-print" aria-hidden="true"></i>
+                    <span>Print PAR / Slip</span>
+                </a>
+                <?php endif; ?>
                 <a href="index.php" class="btn btn-outline">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
                     <span>Back to Asset Registry</span>

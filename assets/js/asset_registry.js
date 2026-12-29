@@ -66,6 +66,15 @@
             asset.asset_id, asset.asset_name
         ].filter(Boolean).join(' — ');
         modal.setStatus(document.getElementById('viewAssetStatus'), asset.status);
+        var printParBtn = document.getElementById('printAssetParFromView');
+        if (printParBtn) {
+            if (asset.asset_id && !asset.archived_at) {
+                printParBtn.href = 'print_accountability.php?asset_id=' + encodeURIComponent(asset.asset_id);
+                printParBtn.hidden = false;
+            } else {
+                printParBtn.hidden = true;
+            }
+        }
     }
 
     function populateEdit(asset) {

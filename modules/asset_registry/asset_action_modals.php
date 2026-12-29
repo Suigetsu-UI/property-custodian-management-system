@@ -93,6 +93,11 @@
     Close
 </button>
 
+<a href="#" class="btn btn-primary" id="printAssetParFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>
+    <i class="fas fa-print" aria-hidden="true"></i>
+    <span>Print PAR / Slip</span>
+</a>
+
 <button type="button" class="btn btn-warning" id="editAssetFromView" <?= !empty($isArchiveView) ? 'hidden' : '' ?>>
     Edit Asset
 </button>
